@@ -11,3 +11,5 @@ export * from "./domain/valeurs/prenom.js";
 export * from "./domain/comptes/compte.js";
 export * from "./domain/sessions/lien-connexion.js";
 export * from "./domain/sessions/session.js";
+export * from "./domain/invites/invite.js";
+export * from "./domain/partages/partage.js";
