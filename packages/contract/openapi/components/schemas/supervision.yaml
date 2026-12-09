@@ -1,0 +1,41 @@
+# Schémas du domaine « supervision ».
+Sante:
+  type: object
+  required:
+    - statut
+  properties:
+    statut:
+      type: string
+      const: ok
+  additionalProperties: false
+EtatDependance:
+  type: string
+  enum:
+    - ok
+    - ko
+SantePret:
+  type: object
+  required:
+    - statut
+    - dependances
+  properties:
+    statut:
+      type: string
+      enum:
+        - ok
+        - ko
+    dependances:
+      type: object
+      required:
+        - base
+        - stockage
+        - taches
+      properties:
+        base:
+          $ref: "#/EtatDependance"
+        stockage:
+          $ref: "#/EtatDependance"
+        taches:
+          $ref: "#/EtatDependance"
+      additionalProperties: false
+  additionalProperties: false

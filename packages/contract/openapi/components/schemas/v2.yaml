@@ -1,0 +1,162 @@
+# Schémas du domaine « v2 ».
+CreationAbonnement:
+  type: object
+  required:
+    - artisteSlug
+  properties:
+    artisteSlug:
+      $ref: ./communs.yaml#/Slug
+  additionalProperties: false
+Abonnement:
+  type: object
+  required:
+    - id
+    - artiste
+    - creeLe
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdAbonnement
+    artiste:
+      $ref: ./communs.yaml#/ArtisteResume
+    creeLe:
+      type: string
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
+Notification:
+  type: object
+  required:
+    - id
+    - type
+    - texte
+    - lue
+    - creeLe
+  properties:
+    id:
+      type: string
+      minLength: 1
+      maxLength: 40
+      pattern: ^[^\x00-\x1F\x7F]*$
+    type:
+      type: string
+      minLength: 1
+      maxLength: 40
+      pattern: ^[^\x00-\x1F\x7F]*$
+    texte:
+      type: string
+      minLength: 1
+      maxLength: 300
+      pattern: ^[^\x00-\x1F\x7F]*$
+    lue:
+      type: boolean
+    creeLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+ListeNotifications:
+  type: object
+  required:
+    - elements
+    - pagination
+  properties:
+    elements:
+      type: array
+      maxItems: 100
+      items:
+        $ref: "#/Notification"
+    pagination:
+      $ref: ./communs.yaml#/PaginationCurseur
+  additionalProperties: false
+Appareil:
+  type: object
+  required:
+    - id
+    - appareil
+    - derniereActiviteLe
+    - courante
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdSession
+    appareil:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    derniereActiviteLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    courante:
+      type: boolean
+  additionalProperties: false
+ListeAppareils:
+  type: object
+  required:
+    - elements
+  properties:
+    elements:
+      type: array
+      maxItems: 50
+      items:
+        $ref: "#/Appareil"
+  additionalProperties: false
+CodeDoubleAuthentification:
+  type: object
+  required:
+    - code
+  properties:
+    code:
+      type: string
+      minLength: 6
+      maxLength: 6
+      pattern: ^[0-9]{6}$
+  additionalProperties: false
+DoubleAuthentification:
+  type: object
+  required:
+    - activeeLe
+  properties:
+    activeeLe:
+      type: string
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
+CreationSoiree:
+  type: object
+  required:
+    - projetId
+    - debutLe
+  properties:
+    projetId:
+      $ref: ./communs.yaml#/IdProjet
+    debutLe:
+      type: string
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
+Soiree:
+  type: object
+  required:
+    - id
+    - projetId
+    - debutLe
+    - code
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdSoiree
+    projetId:
+      $ref: ./communs.yaml#/IdProjet
+    debutLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    code:
+      type: string
+      description: Code à 6 chiffres saisi sur la tablette.
+      minLength: 6
+      maxLength: 6
+      pattern: ^[0-9]{6}$
+  additionalProperties: false

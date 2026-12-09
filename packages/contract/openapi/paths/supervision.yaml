@@ -1,0 +1,83 @@
+# Points d'entrée du domaine « supervision ». Une clé par chemin, référencée depuis openapi.yaml.
+sante:
+  get:
+    operationId: lireSante
+    summary: Vérifier que le service répond
+    description: |-
+      Vivacité, pour la supervision (bloc 4).
+
+      **Qui :** tous. Accessible sans authentification.
+    tags:
+      - Supervision
+    x-version: V1
+    x-ligne-contrat: 77
+    security: []
+    x-acces-public: "Sonde de supervision : aucune donnée exposée."
+    responses:
+      "200":
+        description: Le service répond.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/supervision.yaml#/Sante
+            example:
+              statut: ok
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+sante-pret:
+  get:
+    operationId: lireDisponibilite
+    summary: Vérifier que les dépendances répondent
+    description: |-
+      Disponibilité des dépendances.
+
+      **Qui :** supervision. Accessible sans authentification.
+    tags:
+      - Supervision
+    x-version: V1
+    x-ligne-contrat: 78
+    security: []
+    x-acces-public: "Sonde de supervision : aucune donnée exposée."
+    responses:
+      "200":
+        description: Base, stockage et file de tâches joignables.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/supervision.yaml#/SantePret
+            example:
+              statut: ok
+              dependances:
+                base: ok
+                stockage: ok
+                taches: ok
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+      "503":
+        $ref: ../components/responses/problemes.yaml#/ServiceIndisponible

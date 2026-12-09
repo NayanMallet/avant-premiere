@@ -1,0 +1,186 @@
+# Schémas du domaine « statistiques ».
+StatistiquesSon:
+  type: object
+  required:
+    - sonId
+    - versionId
+    - periode
+    - ecoutes
+    - auditeurs
+    - auditeursAnonymes
+    - tauxEcouteComplete
+    - retention
+    - lecturesParPassage
+    - pic
+    - assezDeDonnees
+  properties:
+    sonId:
+      $ref: ./communs.yaml#/IdSon
+    versionId:
+      oneOf:
+        - $ref: ./communs.yaml#/IdVersion
+        - type: "null"
+    periode:
+      type: object
+      required:
+        - depuis
+        - jusqua
+      properties:
+        depuis:
+          type:
+            - string
+            - "null"
+          format: date-time
+          maxLength: 35
+        jusqua:
+          type:
+            - string
+            - "null"
+          format: date-time
+          maxLength: 35
+      additionalProperties: false
+    ecoutes:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+    auditeurs:
+      description: Comptes et invités distincts.
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+    auditeursAnonymes:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+    tauxEcouteComplete:
+      description: Écoutes couvrant au moins 90 % du son / écoutes ayant au moins un segment.
+      type:
+        - number
+        - "null"
+      format: double
+      minimum: 0
+      maximum: 1
+    dureeMoyenneEcouteMs:
+      oneOf:
+        - $ref: ./communs.yaml#/DureeMs
+        - type: "null"
+    retention:
+      type: array
+      description: Part des écoutes qui ont joué chaque position.
+      maxItems: 1000
+      items:
+        type: object
+        required:
+          - positionMs
+          - part
+        properties:
+          positionMs:
+            $ref: ./communs.yaml#/PositionMs
+          part:
+            type: number
+            format: double
+            minimum: 0
+            maximum: 1
+        additionalProperties: false
+    lecturesParPassage:
+      type: object
+      required:
+        - pasMs
+        - valeurs
+      properties:
+        pasMs:
+          description: Largeur d'une tranche.
+          type: integer
+          format: int32
+          minimum: 1000
+          maximum: 1000
+        valeurs:
+          type: array
+          description: "Nombre de lectures de chaque tranche : la carte de chaleur."
+          maxItems: 86400
+          items:
+            type: integer
+            format: int32
+            minimum: 0
+            maximum: 1000000000
+      additionalProperties: false
+    pic:
+      type:
+        - object
+        - "null"
+      description: Fenêtre de 15 s la plus jouée.
+      required:
+        - debutMs
+        - finMs
+        - lectures
+      properties:
+        debutMs:
+          $ref: ./communs.yaml#/PositionMs
+        finMs:
+          $ref: ./communs.yaml#/PositionMs
+        lectures:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1000000000
+      additionalProperties: false
+    assezDeDonnees:
+      description: false sous 5 auditeurs (R21).
+      type: boolean
+  additionalProperties: false
+Comparaison:
+  type: object
+  required:
+    - sonId
+    - versions
+  properties:
+    sonId:
+      $ref: ./communs.yaml#/IdSon
+    versions:
+      type: array
+      minItems: 1
+      maxItems: 4
+      items:
+        type: object
+        required:
+          - versionId
+          - libelle
+          - ecoutes
+          - votes
+          - tauxEcouteComplete
+          - reecoutes
+        properties:
+          versionId:
+            $ref: ./communs.yaml#/IdVersion
+          libelle:
+            type: string
+            minLength: 1
+            maxLength: 60
+            pattern: ^[^\x00-\x1F\x7F]*$
+          ecoutes:
+            type: integer
+            format: int32
+            minimum: 0
+            maximum: 1000000000
+          votes:
+            type: integer
+            format: int32
+            minimum: 0
+            maximum: 1000000000
+          tauxEcouteComplete:
+            type:
+              - number
+              - "null"
+            format: double
+            minimum: 0
+            maximum: 1
+          reecoutes:
+            type: integer
+            format: int32
+            minimum: 0
+            maximum: 1000000000
+        additionalProperties: false
+  additionalProperties: false

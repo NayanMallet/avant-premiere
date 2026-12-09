@@ -1,0 +1,99 @@
+# Points d'entrée du domaine « abonnements ». Une clé par chemin, référencée depuis openapi.yaml.
+abonnements:
+  post:
+    operationId: sAbonner
+    summary: Suivre un artiste
+    description: |-
+      Une exclu = un partage avec audience « abonnes ».
+
+      **Qui :** auditeur. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 11.
+    tags:
+      - Abonnements
+    x-version: V2
+    x-ligne-contrat: 79
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/v2.yaml#/CreationAbonnement
+          example:
+            artisteSlug: nayan
+    responses:
+      "201":
+        description: Abonnement créé.
+        headers:
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/v2.yaml#/Abonnement
+            example:
+              id: ab_01jfq8m4w6x2t9r3k5n7p00001
+              artiste:
+                slug: nayan
+                nomScene: Nayan
+              creeLe: "2027-04-02T18:00:00+02:00"
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/DejaAbonne
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+abonnements-id:
+  delete:
+    operationId: seDesabonner
+    summary: Ne plus suivre un artiste
+    description: |-
+      **Qui :** l'abonné. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 11.
+    tags:
+      - Abonnements
+    x-version: V2
+    x-ligne-contrat: 80
+    responses:
+      "204":
+        description: Abonnement supprimé.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "403":
+        $ref: ../components/responses/problemes.yaml#/AccesRefuse
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+    parameters:
+      - $ref: ../components/parameters.yaml#/IdAbonnementChemin

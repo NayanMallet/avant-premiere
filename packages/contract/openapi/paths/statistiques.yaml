@@ -1,0 +1,191 @@
+# Points d'entrée du domaine « statistiques ». Une clé par chemin, référencée depuis openapi.yaml.
+sons-id-statistiques:
+  get:
+    operationId: lireStatistiquesSon
+    summary: Lire les statistiques d'un son
+    description: |-
+      assezDeDonnees = false sous 5 auditeurs (bandeau de l'écran 3). Mises en cache.
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R11 : Un son privé n'existe pas pour qui n'y a pas accès
+      - R21 : Moins de 5 auditeurs : les statistiques signalent qu'il n'y a pas assez de données
+
+      **Écrans de la maquette :** 3.
+    tags:
+      - Statistiques
+    x-version: V1
+    x-ligne-contrat: 75
+    x-regles-metier:
+      - R11
+      - R21
+    parameters:
+      - name: version_id
+        in: query
+        required: false
+        description: Seulement cette version.
+        schema:
+          $ref: ../components/schemas/communs.yaml#/IdVersion
+      - name: depuis
+        in: query
+        required: false
+        description: Début de la période (ISO 8601).
+        schema:
+          type: string
+          format: date-time
+          maxLength: 35
+      - name: jusqu_a
+        in: query
+        required: false
+        description: Fin de la période (ISO 8601).
+        schema:
+          type: string
+          format: date-time
+          maxLength: 35
+    responses:
+      "200":
+        description: Statistiques du son.
+        headers:
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Cache-Control:
+            $ref: ../components/headers.yaml#/CacheControl
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/statistiques.yaml#/StatistiquesSon
+            example:
+              sonId: so_01jfq8m4w6x2t9r3k5n7p00012
+              versionId: null
+              periode:
+                depuis: "2026-12-01T00:00:00+01:00"
+                jusqua: "2026-12-09T23:59:59+01:00"
+              ecoutes: 212
+              auditeurs: 19
+              auditeursAnonymes: 7
+              tauxEcouteComplete: 0.82
+              dureeMoyenneEcouteMs: 161000
+              retention:
+                - positionMs: 0
+                  part: 1.0
+                - positionMs: 30000
+                  part: 0.94
+                - positionMs: 60000
+                  part: 0.9
+              lecturesParPassage:
+                pasMs: 1000
+                valeurs:
+                  - 12
+                  - 12
+                  - 13
+                  - 14
+              pic:
+                debutMs: 72000
+                finMs: 87000
+                lectures: 31
+              assezDeDonnees: true
+      "403":
+        $ref: ../components/responses/problemes.yaml#/AccesRefuse
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdSonChemin
+sons-id-comparaison:
+  get:
+    operationId: comparerVersions
+    summary: Comparer les versions d'un son
+    description: |-
+      Passe de V2 à V1 : la maquette l'utilise.
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R11 : Un son privé n'existe pas pour qui n'y a pas accès
+      - R21 : Moins de 5 auditeurs : les statistiques signalent qu'il n'y a pas assez de données
+
+      **Écrans de la maquette :** 3, 9.
+    tags:
+      - Statistiques
+    x-version: V1
+    x-ligne-contrat: 76
+    x-regles-metier:
+      - R11
+      - R21
+    parameters:
+      - name: versions
+        in: query
+        required: false
+        style: form
+        explode: false
+        description: Versions à comparer, séparées par des virgules (toutes par défaut).
+        schema:
+          type: array
+          minItems: 2
+          maxItems: 4
+          uniqueItems: true
+          items:
+            $ref: ../components/schemas/communs.yaml#/IdVersion
+    responses:
+      "200":
+        description: Versions côte à côte.
+        headers:
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Cache-Control:
+            $ref: ../components/headers.yaml#/CacheControl
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/statistiques.yaml#/Comparaison
+            example:
+              sonId: so_01jfq8m4w6x2t9r3k5n7p00012
+              versions:
+                - versionId: v_01jfq8m4w6x2t9r3k5n7p00021
+                  libelle: Mix 1
+                  ecoutes: 118
+                  votes: 8
+                  tauxEcouteComplete: 0.84
+                  reecoutes: 37
+                - versionId: v_01jfq8m4w6x2t9r3k5n7p00022
+                  libelle: Mix 2
+                  ecoutes: 94
+                  votes: 5
+                  tauxEcouteComplete: 0.79
+                  reecoutes: 21
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdSonChemin
