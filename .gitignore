@@ -23,3 +23,6 @@ test-results/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Types générés depuis le contrat (pnpm --filter @avant-premiere/contract generate)
+packages/contract/src/generated/
