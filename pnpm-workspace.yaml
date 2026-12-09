@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Versions figées : pas de plage implicite à l'ajout d'une dépendance.
+saveExact: true
+# Une dépendance n'est visible que du paquet qui la déclare.
+hoistPattern: []

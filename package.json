@@ -1,0 +1,21 @@
+{
+  "name": "avant-premiere",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Avant-première : faire écouter ses sons inédits à ses proches et décider quoi sortir grâce à leurs avis.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=26.15.0 <27",
+    "pnpm": ">=12.28.0 <13"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "2.11.14"
+  }
+}
