@@ -20,6 +20,8 @@ allowBuilds:
   cpu-features: false
   ssh2: false
   protobufjs: false
+  # vue-demi (TanStack Query) : ses fichiers par défaut visent déjà Vue 3.
+  vue-demi: false
 
 overrides:
   # openapi-typescript 7 déclare typescript ^5 mais fonctionne avec la 6 (ADR 0005).

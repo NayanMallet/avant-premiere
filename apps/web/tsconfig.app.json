@@ -1,0 +1,17 @@
+{
+  "extends": "@avant-premiere/tooling/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["vite/client"],
+    "rootDir": ".",
+    "outDir": "dist/tsc/app",
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "jsx": "preserve",
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "test/**/*.ts"],
+  "references": [{ "path": "../../packages/contract" }]
+}

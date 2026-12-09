@@ -3,6 +3,8 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import prettier from "eslint-config-prettier";
 import { importX } from "eslint-plugin-import-x";
 import unicorn from "eslint-plugin-unicorn";
+import vue from "eslint-plugin-vue";
+import vueA11y from "eslint-plugin-vuejs-accessibility";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
@@ -34,8 +36,8 @@ const COMPLEXITE = {
  * - unicorn : une sélection de règles utiles, pas le preset complet, trop opiniâtre ;
  * - eslint-config-prettier en dernier : le formatage appartient à Prettier.
  *
- * Les presets Vue (eslint-plugin-vue, eslint-plugin-vuejs-accessibility) seront
- * ajoutés ici avec l'application web.
+ * - eslint-plugin-vue (`flat/recommended`) et eslint-plugin-vuejs-accessibility
+ *   pour les composants `.vue`, analysés avec le parseur TypeScript.
  *
  * @param {{ tsconfigRootDir: string }} options
  */
@@ -79,6 +81,27 @@ export function definirConfigEslint({ tsconfigRootDir }) {
         "unicorn/prefer-string-replace-all": "error",
         "unicorn/prefer-structured-clone": "error",
         "unicorn/throw-new-error": "error",
+      },
+    },
+    vue.configs["flat/recommended"],
+    vueA11y.configs["flat/recommended"],
+    {
+      files: ["**/*.vue"],
+      languageOptions: {
+        globals: { ...globals.browser },
+        parserOptions: { parser: tseslint.parser, extraFileExtensions: [".vue"] },
+      },
+      rules: {
+        // Convention Vue : un composant porte le nom de son fichier, en PascalCase.
+        // Les dossiers restent en kebab-case (vérifiés par la règle des fichiers .ts).
+        "unicorn/filename-case": ["error", { case: "pascalCase", checkDirectories: false }],
+        "vue/block-lang": ["error", { script: { lang: "ts" } }],
+        "vue/component-api-style": ["error", ["script-setup"]],
+        "vue/define-macros-order": "error",
+        "vue/no-unused-refs": "error",
+        "vue/require-explicit-slots": "error",
+        // Les étiquettes de champ passent par le composant Label (reka-ui), qui pose `for`.
+        "vuejs-accessibility/label-has-for": "off",
       },
     },
     {
