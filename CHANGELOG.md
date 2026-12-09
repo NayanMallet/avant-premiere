@@ -14,6 +14,37 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **contrat** : Assembler le contrat OpenAPI 3.1 avec Redocly
 - **contrat** : Linter le contrat avec Spectral, OWASP et des règles maison
 - **contrat** : Générer les types TypeScript et la documentation HTML
+- **core** : Poser le cœur métier, ses erreurs et ses objets valeur
+- **comptes** : Modéliser le compte, la session et le lien de connexion (R18)
+- **invites** : Modéliser l'invité et l'accès à un partage (R10)
+- **core** : Décrire les ports et l'identité de la requête
+- **comptes** : S'inscrire, se connecter et devenir invité
+- **infra** : Décrire le schéma PostgreSQL et sa première migration
+- **infra** : Implémenter les dépôts Drizzle et l'unité de travail
+- **infra** : Hacher en argon2id, tirer jetons et TypeID, envoyer les e-mails
+- **core** : Signaler la prolongation d'une session
+- **api** : Tirer la validation et la sérialisation du contrat
+- **api** : Traduire chaque erreur en problem details (RFC 9457)
+- **api** : Servir les comptes, les sessions, les liens et les invités
+- **api** : Configurer, composer et démarrer l'API
+- **web** : Poser l'application Vue 3, Tailwind v4 et les jetons de la maquette
+- **web** : Poser les composants de base et le thème
+- **web** : Appeler l'API par un client typé par le contrat
+- **comptes** : Ouvrir les écrans de connexion et d'inscription (15, 15 bis)
+- **deploy** : Construire l'image de l'API
+- **deploy** : Servir le front par nginx, qui relaie /v1 vers l'API
+- **deploy** : Lancer migrations, API et web dans le compose (profil app)
+- **tooling** : Lancer l'API et le web d'une commande (pnpm dev, pnpm migrer)
+
+### Corrections
+
+- **ci** : Versionner le dossier apps pour dependency-cruiser
+- **tooling** : Laisser les tests du cœur importer ses doublures
+
+### Remaniements
+
+- **api** : Sortir le contexte des routes pour casser un cycle de types
+- Retirer les exports et la dépendance que knip signale inutilisés
 
 ### Documentation
 
@@ -27,15 +58,25 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Consigner le plan des jalons et les écarts du contrat v1.1
 - Écrire le guide de contribution et le modèle de PR
 - Présenter le projet et son démarrage dans le README
+- Générer le CHANGELOG depuis l'historique
+- **adr** : Décider des sessions en base plutôt que des JWT (0006)
+- **adr** : Décider de reconnaître les invités par un jeton d'appareil (0007)
+- **adr** : Décider de toutes les erreurs en problem details (0008)
+- **adr** : Décider de tirer routes, validation et sérialisation du contrat (0009)
+- **adr** : Décider des formulaires validés par zod, sans vee-validate (0010)
+- Consigner les choix de M1 face à la maquette et au contrat
+- Expliquer le démarrage de l'API et du web
 
 ### Tests
 
 - **contrat** : Vérifier la conformité du contrat à la table v1.1
+- **web** : Parcourir la connexion, l'inscription et le lien de connexion
 
 ### Intégration continue
 
 - Lancer pnpm verify sur chaque PR et sur main
 - Publier la documentation du contrat sur GitHub Pages
+- Lancer les tests d'intégration et construire les images
 
 ### Maintenance
 
