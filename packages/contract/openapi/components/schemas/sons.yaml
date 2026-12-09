@@ -1,0 +1,452 @@
+# Schémas du domaine « sons ».
+StatutTraitement:
+  description: attente_audio → en_traitement → pret (ou echec).
+  type: string
+  enum:
+    - attente_audio
+    - en_traitement
+    - pret
+    - echec
+Section:
+  type: object
+  required:
+    - libelle
+    - debutMs
+  properties:
+    libelle:
+      type: string
+      minLength: 1
+      maxLength: 30
+      pattern: ^[^\x00-\x1F\x7F]*$
+    debutMs:
+      $ref: ./communs.yaml#/PositionMs
+  additionalProperties: false
+CreationSon:
+  type: object
+  description: Les champs absents prennent les préférences de l'artiste.
+  required:
+    - titre
+    - visibilite
+  properties:
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    visibilite:
+      $ref: ./communs.yaml#/Visibilite
+    publieLe:
+      type: string
+      description: Date de publication, obligatoire si programmee.
+      format: date-time
+      maxLength: 35
+    genre:
+      $ref: ./communs.yaml#/Genre
+    tags:
+      type: array
+      maxItems: 10
+      uniqueItems: true
+      items:
+        type: string
+        minLength: 1
+        maxLength: 30
+        pattern: ^[^\s,#]+$
+    description:
+      type: string
+      maxLength: 500
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    artistes:
+      type: array
+      description: Artistes principaux et invités.
+      maxItems: 10
+      items:
+        type: string
+        minLength: 1
+        maxLength: 60
+        pattern: ^[^\x00-\x1F\x7F]*$
+    sections:
+      type: array
+      maxItems: 30
+      items:
+        $ref: "#/Section"
+    commentairesAutorises:
+      type: boolean
+    votesAutorises:
+      type: boolean
+    telechargementAutorise:
+      type: boolean
+    tempo:
+      description: Tempo en BPM.
+      type: integer
+      format: int32
+      minimum: 20
+      maximum: 300
+    tonalite:
+      type: string
+      minLength: 1
+      maxLength: 20
+      pattern: ^[^\x00-\x1F\x7F]*$
+    enregistreLe:
+      type: string
+      format: date
+      maxLength: 10
+    credits:
+      type: string
+      maxLength: 1000
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    paroles:
+      type: string
+      maxLength: 10000
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+  additionalProperties: false
+ModificationSon:
+  type: object
+  description: Modification partielle. Le slug n'existe que pour un son public.
+  minProperties: 1
+  properties:
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    visibilite:
+      $ref: ./communs.yaml#/Visibilite
+    publieLe:
+      type: string
+      description: Date de publication, obligatoire si programmee.
+      format: date-time
+      maxLength: 35
+    genre:
+      $ref: ./communs.yaml#/Genre
+    tags:
+      type: array
+      maxItems: 10
+      uniqueItems: true
+      items:
+        type: string
+        minLength: 1
+        maxLength: 30
+        pattern: ^[^\s,#]+$
+    description:
+      type: string
+      maxLength: 500
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    artistes:
+      type: array
+      description: Artistes principaux et invités.
+      maxItems: 10
+      items:
+        type: string
+        minLength: 1
+        maxLength: 60
+        pattern: ^[^\x00-\x1F\x7F]*$
+    sections:
+      type: array
+      maxItems: 30
+      items:
+        $ref: "#/Section"
+    commentairesAutorises:
+      type: boolean
+    votesAutorises:
+      type: boolean
+    telechargementAutorise:
+      type: boolean
+    tempo:
+      description: Tempo en BPM.
+      type: integer
+      format: int32
+      minimum: 20
+      maximum: 300
+    tonalite:
+      type: string
+      minLength: 1
+      maxLength: 20
+      pattern: ^[^\x00-\x1F\x7F]*$
+    enregistreLe:
+      type: string
+      format: date
+      maxLength: 10
+    credits:
+      type: string
+      maxLength: 1000
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    paroles:
+      type: string
+      maxLength: 10000
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    slug:
+      oneOf:
+        - $ref: ./communs.yaml#/Slug
+        - type: "null"
+    versionPrincipaleId:
+      $ref: ./communs.yaml#/IdVersion
+  additionalProperties: false
+SonCree:
+  type: object
+  required:
+    - id
+    - titre
+    - visibilite
+    - statut
+    - versionPrincipale
+    - liens
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdSon
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    visibilite:
+      $ref: ./communs.yaml#/Visibilite
+    statut:
+      $ref: "#/StatutTraitement"
+    versionPrincipale:
+      type: object
+      required:
+        - id
+        - libelle
+        - statut
+      properties:
+        id:
+          $ref: ./communs.yaml#/IdVersion
+        libelle:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: ^[^\x00-\x1F\x7F]*$
+        statut:
+          $ref: "#/StatutTraitement"
+      additionalProperties: false
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+SonResume:
+  type: object
+  required:
+    - id
+    - titre
+    - statut
+    - visibilite
+    - dureeMs
+    - versions
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdSon
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    statut:
+      $ref: "#/StatutTraitement"
+    visibilite:
+      $ref: ./communs.yaml#/Visibilite
+    dureeMs:
+      oneOf:
+        - $ref: ./communs.yaml#/DureeMs
+        - type: "null"
+    versions:
+      description: Nombre de versions.
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 20
+  additionalProperties: false
+ListeSons:
+  type: object
+  required:
+    - elements
+    - pagination
+  properties:
+    elements:
+      type: array
+      maxItems: 50
+      items:
+        $ref: "#/SonResume"
+    pagination:
+      $ref: ./communs.yaml#/Pagination
+  additionalProperties: false
+VersionResume:
+  type: object
+  required:
+    - id
+    - libelle
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdVersion
+    libelle:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[^\x00-\x1F\x7F]*$
+    dureeMs:
+      oneOf:
+        - $ref: ./communs.yaml#/DureeMs
+        - type: "null"
+  additionalProperties: false
+Son:
+  type: object
+  required:
+    - id
+    - artiste
+    - titre
+    - dureeMs
+    - visibilite
+    - slug
+    - statut
+    - versionPrincipaleId
+    - versions
+    - creeLe
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdSon
+    artiste:
+      $ref: ./communs.yaml#/ArtisteResume
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    dureeMs:
+      oneOf:
+        - $ref: ./communs.yaml#/DureeMs
+        - type: "null"
+    visibilite:
+      $ref: ./communs.yaml#/Visibilite
+    publieLe:
+      type:
+        - string
+        - "null"
+      format: date-time
+      maxLength: 35
+    slug:
+      oneOf:
+        - $ref: ./communs.yaml#/Slug
+        - type: "null"
+    statut:
+      $ref: "#/StatutTraitement"
+    genre:
+      oneOf:
+        - $ref: ./communs.yaml#/Genre
+        - type: "null"
+    tags:
+      type: array
+      maxItems: 10
+      uniqueItems: true
+      items:
+        type: string
+        minLength: 1
+        maxLength: 30
+        pattern: ^[^\s,#]+$
+    description:
+      type:
+        - string
+        - "null"
+      maxLength: 500
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    artistes:
+      type: array
+      description: Artistes principaux et invités.
+      maxItems: 10
+      items:
+        type: string
+        minLength: 1
+        maxLength: 60
+        pattern: ^[^\x00-\x1F\x7F]*$
+    sections:
+      type: array
+      maxItems: 30
+      items:
+        $ref: "#/Section"
+    commentairesAutorises:
+      type: boolean
+    votesAutorises:
+      type: boolean
+    telechargementAutorise:
+      type: boolean
+    tempo:
+      description: Tempo en BPM.
+      type:
+        - integer
+        - "null"
+      format: int32
+      minimum: 20
+      maximum: 300
+    tonalite:
+      type:
+        - string
+        - "null"
+      minLength: 1
+      maxLength: 20
+      pattern: ^[^\x00-\x1F\x7F]*$
+    enregistreLe:
+      type:
+        - string
+        - "null"
+      format: date
+      maxLength: 10
+    credits:
+      type:
+        - string
+        - "null"
+      maxLength: 1000
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    paroles:
+      type:
+        - string
+        - "null"
+      maxLength: 10000
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    pochetteUrl:
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
+    versionPrincipaleId:
+      $ref: ./communs.yaml#/IdVersion
+    versions:
+      type: array
+      maxItems: 20
+      items:
+        $ref: "#/VersionResume"
+    creeLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+ProjetDuSon:
+  type: object
+  required:
+    - id
+    - type
+    - titre
+    - decision
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdProjet
+    type:
+      $ref: ./communs.yaml#/TypeProjet
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    decision:
+      $ref: ./communs.yaml#/Decision
+  additionalProperties: false
+ListeProjetsDuSon:
+  type: object
+  required:
+    - elements
+  properties:
+    elements:
+      type: array
+      maxItems: 50
+      items:
+        $ref: "#/ProjetDuSon"
+  additionalProperties: false

@@ -1,0 +1,619 @@
+# Points d'entrée du domaine « sons ». Une clé par chemin, référencée depuis openapi.yaml.
+sons:
+  post:
+    operationId: creerSon
+    summary: Créer un son
+    description: |-
+      Les champs absents prennent les préférences (PUT /comptes/moi/preferences).
+
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R20 : Limites : bio 300, description 500, commentaire 500, 10 tags, 5 liens, 5 genres, 2 à 4 options par sondage
+
+      **Écrans de la maquette :** 7, 8.
+    tags:
+      - Sons
+    x-version: V1
+    x-ligne-contrat: 29
+    x-regles-metier:
+      - R20
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/sons.yaml#/CreationSon
+          example:
+            titre: Minuit sur la Garonne
+            visibilite: privee
+            genre: rap
+            tags:
+              - toulouse
+              - nuit
+    responses:
+      "201":
+        description: Son créé ; sa version principale attend son fichier audio.
+        headers:
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sons.yaml#/SonCree
+            example:
+              id: so_01jfq8m4w6x2t9r3k5n7p00012
+              titre: Minuit sur la Garonne
+              visibilite: privee
+              statut: attente_audio
+              versionPrincipale:
+                id: v_01jfq8m4w6x2t9r3k5n7p00021
+                libelle: Mix 1 · basse ronde
+                statut: attente_audio
+              liens:
+                audio:
+                  href: /v1/versions/v_01jfq8m4w6x2t9r3k5n7p00021/audio
+                  methode: PUT
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "403":
+        $ref: ../components/responses/problemes.yaml#/AccesRefuse
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  get:
+    operationId: listerSons
+    summary: Lister mes sons
+    description: |-
+      Écran « Sons ».
+
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 6, 10.
+    tags:
+      - Sons
+    x-version: V1
+    x-ligne-contrat: 30
+    parameters:
+      - name: projet
+        in: query
+        required: false
+        description: Seulement les sons de ce projet.
+        schema:
+          $ref: ../components/schemas/communs.yaml#/IdProjet
+      - name: visibilite
+        in: query
+        required: false
+        description: Filtrer par visibilité.
+        schema:
+          $ref: ../components/schemas/communs.yaml#/Visibilite
+      - name: statut
+        in: query
+        required: false
+        description: Filtrer par statut de traitement.
+        schema:
+          $ref: ../components/schemas/sons.yaml#/StatutTraitement
+      - name: q
+        in: query
+        required: false
+        description: Recherche dans le titre et les tags.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[^\x00-\x1F\x7F]*$
+      - name: tri
+        in: query
+        required: false
+        description: Tri (par défaut -creeLe).
+        schema:
+          type: string
+          enum:
+            - -creeLe
+            - creeLe
+            - titre
+            - -ecoutes
+      - $ref: ../components/parameters.yaml#/Page
+      - $ref: ../components/parameters.yaml#/Limite
+    responses:
+      "200":
+        description: Page de sons.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sons.yaml#/ListeSons
+            example:
+              elements:
+                - id: so_01jfq8m4w6x2t9r3k5n7p00012
+                  titre: Minuit sur la Garonne
+                  statut: pret
+                  visibilite: privee
+                  dureeMs: 192000
+                  versions: 2
+                - id: so_01jfq8m4w6x2t9r3k5n7p00015
+                  titre: Pont neuf
+                  statut: en_traitement
+                  visibilite: privee
+                  dureeMs: null
+                  versions: 1
+              pagination:
+                page: 1
+                limit: 20
+                total: 9
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+sons-id:
+  get:
+    operationId: lireSon
+    summary: Lire un son
+    description: |-
+      404, jamais 403, pour un son privé : on ne révèle pas qu'il existe.
+
+      **Qui :** propriétaire · qui a accès. Session, jeton d'invité, ou personne pour un son public.
+
+      **Règles métier :**
+      - R11 : Un son privé n'existe pas pour qui n'y a pas accès
+
+      **Écrans de la maquette :** 1, 9.
+    tags:
+      - Sons
+    x-version: V1
+    x-ligne-contrat: 31
+    x-regles-metier:
+      - R11
+    security:
+      - session: []
+      - invite: []
+      - {}
+    responses:
+      "200":
+        description: Le son et ses versions résumées.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sons.yaml#/Son
+            example:
+              id: so_01jfq8m4w6x2t9r3k5n7p00012
+              artiste:
+                slug: nayan
+                nomScene: Nayan
+              titre: Minuit sur la Garonne
+              dureeMs: 192000
+              visibilite: privee
+              slug: null
+              statut: pret
+              genre: rap
+              tags:
+                - toulouse
+                - nuit
+              sections:
+                - libelle: Intro
+                  debutMs: 0
+                - libelle: Refrain
+                  debutMs: 60000
+              commentairesAutorises: true
+              votesAutorises: true
+              pochetteUrl: https://media.avant-premiere.example/pochettes/so_01jfq8m4w6x2t9r3k5n7p00012.jpg
+              versionPrincipaleId: v_01jfq8m4w6x2t9r3k5n7p00021
+              versions:
+                - id: v_01jfq8m4w6x2t9r3k5n7p00021
+                  libelle: Mix 1 · basse ronde
+                  dureeMs: 192000
+                - id: v_01jfq8m4w6x2t9r3k5n7p00022
+                  libelle: Mix 2 · voix en avant
+                  dureeMs: 192000
+              creeLe: "2026-11-14T10:41:12+01:00"
+              liens:
+                commentaires:
+                  href: /v1/sons/so_01jfq8m4w6x2t9r3k5n7p00012/commentaires
+                statistiques:
+                  href: /v1/sons/so_01jfq8m4w6x2t9r3k5n7p00012/statistiques
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  patch:
+    operationId: modifierSon
+    summary: Modifier un son
+    description: |-
+      son-pas-pret : rendre public un son encore en traitement. Le slug n'existe que pour un son public.
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R11 : Un son privé n'existe pas pour qui n'y a pas accès
+      - R12 : Un son en traitement ne se partage pas et ne devient pas public
+      - R19 : Une adresse de page (slug) est unique
+      - R20 : Limites : bio 300, description 500, commentaire 500, 10 tags, 5 liens, 5 genres, 2 à 4 options par sondage
+
+      **Écrans de la maquette :** 8, 9.
+    tags:
+      - Sons
+    x-version: V1
+    x-ligne-contrat: 32
+    x-regles-metier:
+      - R11
+      - R12
+      - R19
+      - R20
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/sons.yaml#/ModificationSon
+          example:
+            visibilite: publique
+            slug: minuit-sur-la-garonne
+    responses:
+      "200":
+        description: Son modifié.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sons.yaml#/Son
+            example:
+              id: so_01jfq8m4w6x2t9r3k5n7p00012
+              artiste:
+                slug: nayan
+                nomScene: Nayan
+              titre: Minuit sur la Garonne
+              dureeMs: 192000
+              visibilite: privee
+              slug: null
+              statut: pret
+              genre: rap
+              tags:
+                - toulouse
+                - nuit
+              sections:
+                - libelle: Intro
+                  debutMs: 0
+                - libelle: Refrain
+                  debutMs: 60000
+              commentairesAutorises: true
+              votesAutorises: true
+              pochetteUrl: https://media.avant-premiere.example/pochettes/so_01jfq8m4w6x2t9r3k5n7p00012.jpg
+              versionPrincipaleId: v_01jfq8m4w6x2t9r3k5n7p00021
+              versions:
+                - id: v_01jfq8m4w6x2t9r3k5n7p00021
+                  libelle: Mix 1 · basse ronde
+                  dureeMs: 192000
+                - id: v_01jfq8m4w6x2t9r3k5n7p00022
+                  libelle: Mix 2 · voix en avant
+                  dureeMs: 192000
+              creeLe: "2026-11-14T10:41:12+01:00"
+              liens:
+                commentaires:
+                  href: /v1/sons/so_01jfq8m4w6x2t9r3k5n7p00012/commentaires
+                statistiques:
+                  href: /v1/sons/so_01jfq8m4w6x2t9r3k5n7p00012/statistiques
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        description: Son en cours de traitement (son-pas-pret) ; Adresse déjà prise (adresse-deja-prise)
+        x-problemes:
+          - son-pas-pret
+          - adresse-deja-prise
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../components/schemas/communs.yaml#/Probleme
+            examples:
+              son-pas-pret:
+                $ref: ../components/examples/problemes.yaml#/SonPasPret
+              adresse-deja-prise:
+                $ref: ../components/examples/problemes.yaml#/AdresseDejaPrise
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  delete:
+    operationId: supprimerSon
+    summary: Supprimer un son
+    description: |-
+      Supprime fichiers, versions, partages, commentaires et stats.
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R11 : Un son privé n'existe pas pour qui n'y a pas accès
+
+      **Écrans de la maquette :** 6, 9.
+    tags:
+      - Sons
+    x-version: V1
+    x-ligne-contrat: 33
+    x-regles-metier:
+      - R11
+    responses:
+      "204":
+        description: Son supprimé, avec ses fichiers, versions, partages, commentaires et statistiques.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdSonChemin
+sons-id-pochette:
+  put:
+    operationId: remplacerPochetteSon
+    summary: Remplacer la pochette d'un son
+    description: |-
+      Une pochette générée est créée côté client puis envoyée ici.
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R11 : Un son privé n'existe pas pour qui n'y a pas accès
+
+      **Écrans de la maquette :** 8, 9.
+    tags:
+      - Sons
+    x-version: V1
+    x-ligne-contrat: 34
+    x-regles-metier:
+      - R11
+    requestBody:
+      required: true
+      description: Image JPEG ou PNG, 5 Mo au plus. Le type est vérifié par signature binaire.
+      content:
+        image/jpeg:
+          schema:
+            type: string
+            format: binary
+            maxLength: 5242880
+        image/png:
+          schema:
+            type: string
+            format: binary
+            maxLength: 5242880
+    responses:
+      "200":
+        description: Son modifié.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sons.yaml#/Son
+            example:
+              id: so_01jfq8m4w6x2t9r3k5n7p00012
+              artiste:
+                slug: nayan
+                nomScene: Nayan
+              titre: Minuit sur la Garonne
+              dureeMs: 192000
+              visibilite: privee
+              slug: null
+              statut: pret
+              genre: rap
+              tags:
+                - toulouse
+                - nuit
+              sections:
+                - libelle: Intro
+                  debutMs: 0
+                - libelle: Refrain
+                  debutMs: 60000
+              commentairesAutorises: true
+              votesAutorises: true
+              pochetteUrl: https://media.avant-premiere.example/pochettes/so_01jfq8m4w6x2t9r3k5n7p00012.jpg
+              versionPrincipaleId: v_01jfq8m4w6x2t9r3k5n7p00021
+              versions:
+                - id: v_01jfq8m4w6x2t9r3k5n7p00021
+                  libelle: Mix 1 · basse ronde
+                  dureeMs: 192000
+                - id: v_01jfq8m4w6x2t9r3k5n7p00022
+                  libelle: Mix 2 · voix en avant
+                  dureeMs: 192000
+              creeLe: "2026-11-14T10:41:12+01:00"
+              liens:
+                commentaires:
+                  href: /v1/sons/so_01jfq8m4w6x2t9r3k5n7p00012/commentaires
+                statistiques:
+                  href: /v1/sons/so_01jfq8m4w6x2t9r3k5n7p00012/statistiques
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "413":
+        $ref: ../components/responses/problemes.yaml#/FichierTropLourd
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatImageNonSupporte
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdSonChemin
+sons-id-projets:
+  get:
+    operationId: listerProjetsDuSon
+    summary: Lister les projets d'un son
+    description: |-
+      Un son peut être dans plusieurs projets (« Ajouter à un projet »).
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R11 : Un son privé n'existe pas pour qui n'y a pas accès
+
+      **Écrans de la maquette :** 6.
+    tags:
+      - Sons
+    x-version: V1
+    x-ligne-contrat: 35
+    x-regles-metier:
+      - R11
+    responses:
+      "200":
+        description: Projets qui contiennent ce son.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sons.yaml#/ListeProjetsDuSon
+            example:
+              elements:
+                - id: p_01jfq8m4w6x2t9r3k5n7p00003
+                  type: ep
+                  titre: Avant l'aube
+                  decision: retenu
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdSonChemin
+sons-id-telechargement:
+  get:
+    operationId: telechargerSon
+    summary: Télécharger un son
+    description: |-
+      Coupé par défaut : « tes sons peuvent fuiter ».
+
+      **Qui :** qui a accès. Session, jeton d'invité, ou personne pour un son public.
+
+      **Écrans de la maquette :** 8, 12.
+    tags:
+      - Sons
+    x-version: V2
+    x-ligne-contrat: 85
+    security:
+      - session: []
+      - invite: []
+      - {}
+    responses:
+      "302":
+        description: Redirection vers une URL signée.
+        headers:
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "403":
+        $ref: ../components/responses/problemes.yaml#/TelechargementDesactive
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+    parameters:
+      - $ref: ../components/parameters.yaml#/IdSonChemin
