@@ -1,0 +1,26 @@
+# Configuration Redocly CLI : assemblage du contrat et documentation HTML.
+
+# Aucune télémétrie envoyée à Redocly.
+telemetry: off
+
+apis:
+  # Le contrat complet, V2 comprise : c'est lui que lisent le lint, les tests et le code.
+  complet:
+    root: ./openapi/openapi.yaml
+  # La documentation publiée : sans les opérations V2, qui ne sont pas routées.
+  publique:
+    root: ./openapi/openapi.yaml
+    decorators:
+      filter-out:
+        property: x-version
+        value: V2
+      remove-unused-components: on
+
+extends:
+  - recommended
+
+rules:
+  # GET /sons/{id}/telechargement (V2) répond 302 vers une URL signée, comme le prévoit la table.
+  operation-2xx-response: off
+  # La licence du projet reste à choisir par son auteur : le champ sera complété avec elle.
+  info-license-strict: off

@@ -9,3 +9,12 @@ hoistPattern: []
 minimumReleaseAgeExclude:
   - dependency-cruiser@18.9.1
   - knip@6.54.0
+
+# Scripts d'installation : refusés sauf liste explicite.
+allowBuilds:
+  # Télémétrie de Redocly : aucune donnée ne part du poste ou de la CI.
+  "@scarf/scarf": false
+
+overrides:
+  # openapi-typescript 7 déclare typescript ^5 mais fonctionne avec la 6 (ADR 0005).
+  "openapi-typescript>typescript:peer": "6.0.3"

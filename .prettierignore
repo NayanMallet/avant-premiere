@@ -3,3 +3,4 @@ CHANGELOG.md
 **/generated/**
 **/dist/**
 **/coverage/**
+packages/contract/openapi.yaml

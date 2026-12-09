@@ -1,0 +1,36 @@
+{
+  "name": "@avant-premiere/contract",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Contrat OpenAPI 3.1 de l'API Avant-première : sources par domaine, document assemblé, règles Spectral et types générés.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./openapi.yaml": "./openapi.yaml"
+  },
+  "scripts": {
+    "bundle": "redocly bundle complet -o openapi.yaml",
+    "generate": "redocly bundle publique -o dist/openapi.yaml && openapi-typescript dist/openapi.yaml -o src/generated/v1.d.ts -c openapi-ts.redocly.yaml",
+    "lint:contrat": "spectral lint openapi.yaml --fail-severity=hint && redocly lint complet",
+    "typecheck": "tsc --build",
+    "test": "vitest run --coverage",
+    "build": "pnpm generate && redocly build-docs dist/openapi.yaml -o dist/docs/index.html"
+  },
+  "devDependencies": {
+    "@avant-premiere/tooling": "workspace:*",
+    "@redocly/cli": "2.88.0",
+    "@stoplight/spectral-cli": "6.17.1",
+    "@stoplight/spectral-owasp-ruleset": "2.0.1",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "csv-parse": "7.0.3",
+    "openapi-typescript": "7.13.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  }
+}
