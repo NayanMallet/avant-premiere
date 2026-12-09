@@ -7,7 +7,7 @@ import type { Compte } from "@avant-premiere/core";
 import type { FastifyInstance } from "fastify";
 
 /** Représentation d'un compte dans le contrat (dates ISO 8601). */
-export function presenterCompte(compte: Compte): CorpsReponse<"lireMonCompte", 200> {
+function presenterCompte(compte: Compte): CorpsReponse<"lireMonCompte", 200> {
   return {
     id: compte.id,
     email: compte.email,

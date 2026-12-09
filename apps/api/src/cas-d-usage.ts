@@ -25,8 +25,6 @@ export interface CasDUsage {
   readonly modifierMonInvite: ModifierMonInvite;
 }
 
-export type EtatDependance = "ok" | "ko";
-
 /** Sondes de disponibilité (/sante/pret). */
 export interface Sondes {
   base(): Promise<boolean>;

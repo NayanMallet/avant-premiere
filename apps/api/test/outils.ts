@@ -22,7 +22,7 @@ ajv.addFormat("int32", true);
 ajv.addFormat("int64", true);
 
 /** Limites hautes : les tests ne butent pas dessus, sauf ceux qui les visent. */
-export const LIMITES_LARGES: LimitesDebit = {
+const LIMITES_LARGES: LimitesDebit = {
   globale: { max: 10_000, fenetreMs: 60_000 },
   renforcees: {},
 };

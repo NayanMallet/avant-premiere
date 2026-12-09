@@ -7,10 +7,10 @@ import type { SlugProbleme } from "./catalogue-problemes.js";
 import type { ErreurDeChamp } from "@avant-premiere/core";
 import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 
-export const TYPE_PROBLEMES = "https://api.avant-premiere.example/problemes/";
+const TYPE_PROBLEMES = "https://api.avant-premiere.example/problemes/";
 const TYPE_PROBLEME_JSON = "application/problem+json; charset=utf-8";
 
-export interface Probleme {
+interface Probleme {
   readonly type: string;
   readonly title: string;
   readonly status: number;
@@ -67,7 +67,7 @@ function construire(probleme: ProblemeAEnvoyer, instance: string): Probleme {
 }
 
 /** L'identifiant de la requête, le même dans les journaux et dans `instance`. */
-export function instanceDe(requete: FastifyRequest): string {
+function instanceDe(requete: FastifyRequest): string {
   return `urn:uuid:${requete.id}`;
 }
 

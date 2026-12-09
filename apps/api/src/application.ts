@@ -22,7 +22,7 @@ import type { IdOperation } from "./contrat/types.js";
 import type { ContexteRoutes, Limite, RegistreMethodes } from "./http/contexte.js";
 import type { FastifyInstance, FastifyServerOptions } from "fastify";
 
-export const PREFIXE_VERSION = "/v1";
+const PREFIXE_VERSION = "/v1";
 /** Un corps JSON de l'API tient en quelques kilo-octets (OWASP API4). */
 const TAILLE_CORPS_MAX_OCTETS = 16 * 1024;
 

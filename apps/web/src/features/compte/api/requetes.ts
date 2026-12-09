@@ -8,7 +8,7 @@ import type { ClientApi } from "@/shared/api/client";
 import type { QueryClient } from "@tanstack/vue-query";
 
 /** Clés de requête du domaine « compte », centralisées. */
-export const clesCompte = {
+const clesCompte = {
   tout: ["compte"] as const,
   moi: () => [...clesCompte.tout, "moi"] as const,
 };

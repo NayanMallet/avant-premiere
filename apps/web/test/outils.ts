@@ -52,7 +52,7 @@ export function probleme(
 export const SANS_SESSION: Gestionnaire = () => probleme("non-authentifie", 401);
 
 /** fetch simulé : appelle le gestionnaire de la route, ou échoue (route non prévue). */
-export function fetchSimule(api: ApiSimulee): typeof globalThis.fetch {
+function fetchSimule(api: ApiSimulee): typeof globalThis.fetch {
   return async (entree) => {
     const requete = entree instanceof Request ? entree : new Request(entree);
     const chemin = new URL(requete.url).pathname.replace(/^\/v1/u, "");

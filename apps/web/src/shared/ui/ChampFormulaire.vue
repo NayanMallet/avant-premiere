@@ -2,7 +2,7 @@
 import { Label } from "./label";
 
 /** Attributs à poser sur le contrôle pour le relier à son étiquette et à son message. */
-export interface AttributsControle {
+interface AttributsControle {
   id: string;
   "aria-invalid": boolean;
   "aria-describedby": string;

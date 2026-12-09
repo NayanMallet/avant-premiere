@@ -7,7 +7,7 @@ import { schema } from "./schema.js";
 import type { NodePgDatabase, NodePgQueryResultHKT } from "drizzle-orm/node-postgres";
 import type { PgDatabase } from "drizzle-orm/pg-core";
 
-export type Schema = typeof schema;
+type Schema = typeof schema;
 export type Base = NodePgDatabase<Schema>;
 /** La base, ou une transaction en cours : les dépôts acceptent les deux. */
 export type Executeur = PgDatabase<NodePgQueryResultHKT, Schema>;
