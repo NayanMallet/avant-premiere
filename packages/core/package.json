@@ -1,0 +1,28 @@
+{
+  "name": "@avant-premiere/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Domaine et cas d'usage d'Avant-première : TypeScript pur, sans aucune dépendance d'infrastructure.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./fakes": {
+      "types": "./test/fakes/index.ts",
+      "default": "./test/fakes/index.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --build",
+    "test": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@avant-premiere/tooling": "workspace:*",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
