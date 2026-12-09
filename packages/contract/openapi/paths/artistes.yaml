@@ -1,0 +1,426 @@
+# Points d'entrée du domaine « artistes ». Une clé par chemin, référencée depuis openapi.yaml.
+artistes-slug:
+  get:
+    operationId: lireArtiste
+    summary: Lire la page publique d'un artiste
+    description: |-
+      « Voir comme » : sans jeton = visiteur, avec ?jeton= = invité de ce partage. Jamais « en tant que » une personne.
+
+      **Qui :** tous. Accessible sans authentification.
+
+      **Écrans de la maquette :** 11.
+    tags:
+      - Artistes
+    x-version: V1
+    x-ligne-contrat: 23
+    security: []
+    x-acces-public: "Page publique : elle ne montre que ce que l'artiste a rendu public."
+    parameters:
+      - name: jeton
+        in: query
+        required: false
+        description: Voir la page comme un invité de ce partage.
+        schema:
+          $ref: ../components/schemas/communs.yaml#/JetonPartage
+    responses:
+      "200":
+        description: Profil public.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/artistes.yaml#/Artiste
+            example:
+              slug: nayan
+              nomScene: Nayan
+              ville: Toulouse
+              genres:
+                - rap
+                - pop
+              bio: Voix, prods, nuits blanches.
+              photoUrl: https://media.avant-premiere.example/artistes/nayan/photo.jpg
+              liens:
+                - libelle: Instagram
+                  url: https://instagram.com/x9Qk
+              prochaineSortie:
+                projetId: p_01jfq8m4w6x2t9r3k5n7p00003
+                titre: Avant l'aube
+                sortieLe: "2027-03-27"
+              liensHypermedia:
+                sons:
+                  href: /v1/artistes/nayan/sons
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/SlugArtisteChemin
+artistes-slug-sons:
+  get:
+    operationId: listerSonsArtiste
+    summary: Lister les sons publics d'un artiste
+    description: |-
+      **Qui :** tous. Accessible sans authentification.
+
+      **Écrans de la maquette :** 11.
+    tags:
+      - Artistes
+    x-version: V1
+    x-ligne-contrat: 24
+    security: []
+    x-acces-public: "Page publique : elle ne montre que ce que l'artiste a rendu public."
+    parameters:
+      - name: tri
+        in: query
+        required: false
+        description: Tri (par défaut -publieLe).
+        schema:
+          type: string
+          enum:
+            - -publieLe
+            - publieLe
+      - $ref: ../components/parameters.yaml#/Page
+      - $ref: ../components/parameters.yaml#/Limite
+    responses:
+      "200":
+        description: Page de sons publics.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/artistes.yaml#/ListeSonsPublics
+            example:
+              elements:
+                - id: so_01jfq8m4w6x2t9r3k5n7p00004
+                  titre: Brume
+                  dureeMs: 238000
+                  publieLe: "2026-11-20T18:00:00+01:00"
+              pagination:
+                page: 1
+                limit: 20
+                total: 1
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/SlugArtisteChemin
+artistes-slug-projets:
+  get:
+    operationId: listerProjetsArtiste
+    summary: Lister les projets publics d'un artiste
+    description: |-
+      « Prochaine sortie » avec compte à rebours.
+
+      **Qui :** tous. Accessible sans authentification.
+
+      **Écrans de la maquette :** 11.
+    tags:
+      - Artistes
+    x-version: V1
+    x-ligne-contrat: 25
+    security: []
+    x-acces-public: "Page publique : elle ne montre que ce que l'artiste a rendu public."
+    parameters:
+      - name: a_venir
+        in: query
+        required: false
+        description: Seulement les sorties à venir.
+        schema:
+          type: boolean
+      - $ref: ../components/parameters.yaml#/Page
+      - $ref: ../components/parameters.yaml#/Limite
+    responses:
+      "200":
+        description: Page de projets publics.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/artistes.yaml#/ListeProjetsPublics
+            example:
+              elements:
+                - id: p_01jfq8m4w6x2t9r3k5n7p00003
+                  type: ep
+                  titre: Avant l'aube
+                  sortiePrevueLe: "2027-03-27"
+              pagination:
+                page: 1
+                limit: 20
+                total: 1
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/SlugArtisteChemin
+artistes-moi:
+  patch:
+    operationId: modifierMonProfil
+    summary: Modifier mon profil d'artiste
+    description: |-
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R19 : Une adresse de page (slug) est unique
+      - R20 : Limites : bio 300, description 500, commentaire 500, 10 tags, 5 liens, 5 genres, 2 à 4 options par sondage
+
+      **Écrans de la maquette :** 11.
+    tags:
+      - Artistes
+    x-version: V1
+    x-ligne-contrat: 26
+    x-regles-metier:
+      - R19
+      - R20
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/artistes.yaml#/ModificationArtiste
+          example:
+            ville: Toulouse
+            genres:
+              - rap
+              - pop
+            bio: Voix, prods, nuits blanches.
+    responses:
+      "200":
+        description: Profil modifié.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/artistes.yaml#/Artiste
+            example:
+              slug: nayan
+              nomScene: Nayan
+              ville: Toulouse
+              genres:
+                - rap
+                - pop
+              bio: Voix, prods, nuits blanches.
+              photoUrl: https://media.avant-premiere.example/artistes/nayan/photo.jpg
+              liens:
+                - libelle: Instagram
+                  url: https://instagram.com/x9Qk
+              prochaineSortie:
+                projetId: p_01jfq8m4w6x2t9r3k5n7p00003
+                titre: Avant l'aube
+                sortieLe: "2027-03-27"
+              liensHypermedia:
+                sons:
+                  href: /v1/artistes/nayan/sons
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "403":
+        $ref: ../components/responses/problemes.yaml#/AccesRefuse
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/AdresseDejaPrise
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+artistes-moi-photo:
+  put:
+    operationId: remplacerPhoto
+    summary: Remplacer ma photo de profil
+    description: |-
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 11.
+    tags:
+      - Artistes
+    x-version: V1
+    x-ligne-contrat: 27
+    requestBody:
+      required: true
+      description: Image JPEG ou PNG, 5 Mo au plus. Le type est vérifié par signature binaire.
+      content:
+        image/jpeg:
+          schema:
+            type: string
+            format: binary
+            maxLength: 5242880
+        image/png:
+          schema:
+            type: string
+            format: binary
+            maxLength: 5242880
+    responses:
+      "200":
+        description: Profil modifié.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/artistes.yaml#/Artiste
+            example:
+              slug: nayan
+              nomScene: Nayan
+              ville: Toulouse
+              genres:
+                - rap
+                - pop
+              bio: Voix, prods, nuits blanches.
+              photoUrl: https://media.avant-premiere.example/artistes/nayan/photo.jpg
+              liens:
+                - libelle: Instagram
+                  url: https://instagram.com/x9Qk
+              prochaineSortie:
+                projetId: p_01jfq8m4w6x2t9r3k5n7p00003
+                titre: Avant l'aube
+                sortieLe: "2027-03-27"
+              liensHypermedia:
+                sons:
+                  href: /v1/artistes/nayan/sons
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "413":
+        $ref: ../components/responses/problemes.yaml#/FichierTropLourd
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatImageNonSupporte
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+artistes-moi-banniere:
+  put:
+    operationId: remplacerBanniere
+    summary: Remplacer ma bannière
+    description: |-
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 11.
+    tags:
+      - Artistes
+    x-version: V1
+    x-ligne-contrat: 28
+    requestBody:
+      required: true
+      description: Image JPEG ou PNG, 5 Mo au plus. Le type est vérifié par signature binaire.
+      content:
+        image/jpeg:
+          schema:
+            type: string
+            format: binary
+            maxLength: 5242880
+        image/png:
+          schema:
+            type: string
+            format: binary
+            maxLength: 5242880
+    responses:
+      "200":
+        description: Profil modifié.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/artistes.yaml#/Artiste
+            example:
+              slug: nayan
+              nomScene: Nayan
+              ville: Toulouse
+              genres:
+                - rap
+                - pop
+              bio: Voix, prods, nuits blanches.
+              photoUrl: https://media.avant-premiere.example/artistes/nayan/photo.jpg
+              liens:
+                - libelle: Instagram
+                  url: https://instagram.com/x9Qk
+              prochaineSortie:
+                projetId: p_01jfq8m4w6x2t9r3k5n7p00003
+                titre: Avant l'aube
+                sortieLe: "2027-03-27"
+              liensHypermedia:
+                sons:
+                  href: /v1/artistes/nayan/sons
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "413":
+        $ref: ../components/responses/problemes.yaml#/FichierTropLourd
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatImageNonSupporte
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne

@@ -1,0 +1,50 @@
+# Schémas du domaine « invites ».
+CreationInvite:
+  type: object
+  required:
+    - jetonPartage
+  properties:
+    jetonPartage:
+      $ref: ./communs.yaml#/JetonPartage
+    prenom:
+      $ref: ./communs.yaml#/Prenom
+    anonyme:
+      description: Apparaître en anonyme, si le partage l'autorise.
+      type: boolean
+  additionalProperties: false
+Invite:
+  type: object
+  required:
+    - id
+    - prenom
+    - anonyme
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdInvite
+    prenom:
+      oneOf:
+        - $ref: ./communs.yaml#/Prenom
+        - type: "null"
+    anonyme:
+      description: "null tant que l'invité n'a pas choisi : jamais présélectionné."
+      type:
+        - boolean
+        - "null"
+    partage:
+      type: object
+      required:
+        - jeton
+      properties:
+        jeton:
+          $ref: ./communs.yaml#/JetonPartage
+      additionalProperties: false
+  additionalProperties: false
+ModificationInvite:
+  type: object
+  minProperties: 1
+  properties:
+    prenom:
+      $ref: ./communs.yaml#/Prenom
+    anonyme:
+      type: boolean
+  additionalProperties: false

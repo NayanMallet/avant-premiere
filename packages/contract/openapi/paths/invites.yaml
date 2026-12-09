@@ -1,0 +1,160 @@
+# Points d'entrée du domaine « invites ». Une clé par chemin, référencée depuis openapi.yaml.
+invites:
+  post:
+    operationId: creerInvite
+    summary: Devenir invité d'un partage
+    description: |-
+      Identité d'un proche sans compte, gardée sur son appareil : c'est elle qui rend « un vote par personne » vérifiable.
+
+      **Qui :** porteur d'un partage valide. Accessible sans authentification.
+
+      **Règles métier :**
+      - R10 : Un lien expiré, révoqué ou épuisé ne donne plus accès
+
+      **Écrans de la maquette :** 1, 5.
+    tags:
+      - Invités
+    x-version: V1
+    x-ligne-contrat: 21
+    x-regles-metier:
+      - R10
+    security: []
+    x-acces-public: Le jeton du partage, secret de 128 bits, est la preuve d'accès.
+    x-sans-location: L'invité est adressé par /invites/moi grâce à son cookie, pas par un identifiant.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/invites.yaml#/CreationInvite
+          example:
+            jetonPartage: Xk9fQ2vR7tLm4NaB8cWz3Q3Q
+    responses:
+      "201":
+        description: Invité créé, cookie httpOnly du jeton d'appareil posé.
+        headers:
+          Set-Cookie:
+            $ref: ../components/headers.yaml#/SetCookieInvite
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/invites.yaml#/Invite
+            example:
+              id: i_01jfq8m4w6x2t9r3k5n7p00077
+              prenom: null
+              anonyme: null
+              partage:
+                jeton: Xk9fQ2vR7tLm4NaB8cWz3Q
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "404":
+        $ref: ../components/responses/problemes.yaml#/PartageInconnu
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "410":
+        description: Lien expiré (partage-expire) ; Lien désactivé (partage-revoque)
+        x-problemes:
+          - partage-expire
+          - partage-revoque
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../components/schemas/communs.yaml#/ProblemePartageIndisponible
+            examples:
+              partage-expire:
+                $ref: ../components/examples/problemes.yaml#/PartageExpire
+              partage-revoque:
+                $ref: ../components/examples/problemes.yaml#/PartageRevoque
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+invites-moi:
+  patch:
+    operationId: modifierMonInvite
+    summary: Choisir mon prénom ou l'anonymat
+    description: |-
+      Choix « sous ton prénom / en anonyme », jamais présélectionné.
+
+      **Qui :** invité. Jeton d'invité (cookie `invite`).
+
+      **Règles métier :**
+      - R15 : Commentaires et anonymat suivent les réglages du partage
+
+      **Écrans de la maquette :** 1.
+    tags:
+      - Invités
+    x-version: V1
+    x-ligne-contrat: 22
+    x-regles-metier:
+      - R15
+    security:
+      - invite: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/invites.yaml#/ModificationInvite
+          example:
+            prenom: Chloé
+            anonyme: false
+    responses:
+      "200":
+        description: Invité modifié.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/invites.yaml#/Invite
+            example:
+              id: i_01jfq8m4w6x2t9r3k5n7p00077
+              prenom: Chloé
+              anonyme: false
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "403":
+        $ref: ../components/responses/problemes.yaml#/AnonymatNonAutorise
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
