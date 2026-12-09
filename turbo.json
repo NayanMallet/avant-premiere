@@ -19,6 +19,11 @@
     "test": {
       "dependsOn": ["generate", "^build"],
       "outputs": ["coverage/**"]
+    },
+    "dev": {
+      "dependsOn": ["generate"],
+      "cache": false,
+      "persistent": true
     }
   }
 }
