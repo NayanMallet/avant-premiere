@@ -13,3 +13,7 @@ export * from "./domain/sessions/lien-connexion.js";
 export * from "./domain/sessions/session.js";
 export * from "./domain/invites/invite.js";
 export * from "./domain/partages/partage.js";
+
+export * from "./application/identite.js";
+export type * from "./application/ports/depots.js";
+export type * from "./application/ports/services.js";
