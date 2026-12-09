@@ -2,15 +2,22 @@
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
   "tasks": {
+    "generate": {
+      "inputs": ["openapi/**", "redocly.yaml", "openapi-ts.redocly.yaml"],
+      "outputs": ["src/generated/**", "dist/openapi.yaml"]
+    },
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["generate", "^build"],
       "outputs": ["dist/**"]
     },
     "typecheck": {
-      "dependsOn": ["^build"]
+      "dependsOn": ["generate", "^build"]
+    },
+    "lint:contrat": {
+      "inputs": ["openapi.yaml", "openapi/**", ".spectral.yaml", "spectral/**", "redocly.yaml"]
     },
     "test": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["generate", "^build"],
       "outputs": ["coverage/**"]
     }
   }

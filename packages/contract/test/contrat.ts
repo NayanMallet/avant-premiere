@@ -29,7 +29,7 @@ export interface Contrat {
   };
 }
 
-export const METHODES = ["get", "put", "post", "patch", "delete"] as const;
+const METHODES = ["get", "put", "post", "patch", "delete"] as const;
 
 /** Le contrat assemblé (openapi.yaml), tel que le servent la documentation et l'API. */
 export function lireContrat(): Contrat {

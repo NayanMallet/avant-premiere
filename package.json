@@ -11,17 +11,21 @@
     "pnpm": ">=12.28.0 <13"
   },
   "scripts": {
+    "prepare": "husky",
     "build": "turbo run build",
+    "generate": "turbo run generate",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "lint": "eslint --cache --max-warnings=0 .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky",
-    "knip": "knip",
     "archi": "depcruise apps packages --config .dependency-cruiser.cjs",
     "archi:graphe": "depcruise apps packages --config .dependency-cruiser.cjs --output-type mermaid --output-to docs/architecture/dependances.mmd",
-    "changelog": "git-cliff --output CHANGELOG.md"
+    "contrat:lint": "turbo run lint:contrat",
+    "contrat:a-jour": "pnpm --filter @avant-premiere/contract bundle && git diff --exit-code -- packages/contract/openapi.yaml",
+    "knip": "knip",
+    "changelog": "git-cliff --output CHANGELOG.md",
+    "verify": "pnpm format:check && pnpm generate && pnpm lint && pnpm typecheck && pnpm archi && pnpm contrat:lint && pnpm contrat:a-jour && pnpm knip && pnpm test"
   },
   "devDependencies": {
     "@avant-premiere/tooling": "workspace:*",

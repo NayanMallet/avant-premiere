@@ -12,7 +12,7 @@ export interface LigneTable {
   readonly version: "V1" | "V2";
 }
 
-export interface ErreurPrevue {
+interface ErreurPrevue {
   readonly statut: number;
   readonly slug: string;
 }
@@ -31,7 +31,7 @@ const lireCsv = (fichier: string): Record<string, string>[] =>
   });
 
 /** « 409 deja-vote · 422 option-inconnue » → [{409, deja-vote}, {422, option-inconnue}] */
-export function lireErreursPrevues(texte: string): ErreurPrevue[] {
+function lireErreursPrevues(texte: string): ErreurPrevue[] {
   return texte
     .split("·")
     .map((morceau) => /^(\d{3}) ([a-z-]+)$/.exec(morceau.trim()))
