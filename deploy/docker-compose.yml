@@ -1,0 +1,92 @@
+# Pile de développement d'Avant-première (squelette M0).
+#
+#   cp .env.example .env
+#   docker compose -f deploy/docker-compose.yml --env-file .env up -d
+#
+# Services : PostgreSQL (données et file pg-boss), RustFS (stockage objet
+# compatible S3, bucket privé), Mailpit (e-mails de développement).
+# L'API, le worker et le web s'ajouteront ici à partir de M1.
+name: avant-premiere
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB manquant dans .env}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER manquant dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    security_opt:
+      - "no-new-privileges:true"
+
+  # Stockage objet compatible S3. MinIO a cessé de publier ses images
+  # communautaires (dépôt archivé) : RustFS (Apache 2.0) en reprend l'API S3.
+  stockage:
+    image: rustfs/rustfs:1.0.7
+    restart: unless-stopped
+    environment:
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: 0.0.0.0:9000
+      RUSTFS_CONSOLE_ADDRESS: 0.0.0.0:9001
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?S3_ACCESS_KEY manquant dans .env}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?S3_SECRET_KEY manquant dans .env}
+    ports:
+      - "127.0.0.1:${S3_PORT:-9000}:9000"
+      - "127.0.0.1:${S3_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - stockage:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    security_opt:
+      - "no-new-privileges:true"
+
+  # Crée le bucket privé une fois le stockage prêt, puis s'arrête.
+  stockage-init:
+    image: amazon/aws-cli:2.43.5
+    depends_on:
+      stockage:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
+      AWS_DEFAULT_REGION: ${S3_REGION:-eu-west-3}
+      S3_BUCKET: ${S3_BUCKET:?S3_BUCKET manquant dans .env}
+    entrypoint: ["/bin/sh", "/init/creer-bucket.sh"]
+    volumes:
+      - ./stockage/creer-bucket.sh:/init/creer-bucket.sh:ro
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    restart: unless-stopped
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    security_opt:
+      - "no-new-privileges:true"
+
+volumes:
+  postgres:
+  stockage:
