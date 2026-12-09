@@ -14,7 +14,19 @@ minimumReleaseAgeExclude:
 allowBuilds:
   # Télémétrie de Redocly : aucune donnée ne part du poste ou de la CI.
   "@scarf/scarf": false
+  # esbuild (drizzle-kit, Vite) : son binaire arrive par une dépendance optionnelle par plateforme.
+  esbuild: false
+  # ssh2, cpu-features, protobufjs (Testcontainers) : modules natifs facultatifs, inutiles ici.
+  cpu-features: false
+  ssh2: false
+  protobufjs: false
 
 overrides:
   # openapi-typescript 7 déclare typescript ^5 mais fonctionne avec la 6 (ADR 0005).
   "openapi-typescript>typescript:peer": "6.0.3"
+
+packageExtensions:
+  # drizzle-kit charge drizzle-orm sans le déclarer : sans hoisting, il faut le lui dire.
+  drizzle-kit:
+    peerDependencies:
+      drizzle-orm: "*"
