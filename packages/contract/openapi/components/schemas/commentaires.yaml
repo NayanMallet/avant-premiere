@@ -1,0 +1,78 @@
+# Schémas du domaine « commentaires ».
+Auteur:
+  type: object
+  required:
+    - prenom
+    - anonyme
+  properties:
+    prenom:
+      oneOf:
+        - $ref: ./communs.yaml#/Prenom
+        - type: "null"
+    anonyme:
+      type: boolean
+  additionalProperties: false
+CreationCommentaire:
+  type: object
+  required:
+    - positionMs
+    - versionId
+    - texte
+  properties:
+    positionMs:
+      $ref: ./communs.yaml#/PositionMs
+    versionId:
+      $ref: ./communs.yaml#/IdVersion
+    texte:
+      type: string
+      minLength: 1
+      maxLength: 500
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+  additionalProperties: false
+Commentaire:
+  type: object
+  required:
+    - id
+    - versionId
+    - auteur
+    - positionMs
+    - texte
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdCommentaire
+    sonId:
+      $ref: ./communs.yaml#/IdSon
+    versionId:
+      $ref: ./communs.yaml#/IdVersion
+    auteur:
+      $ref: "#/Auteur"
+    positionMs:
+      $ref: ./communs.yaml#/PositionMs
+    texte:
+      type: string
+      minLength: 1
+      maxLength: 500
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    creeLe:
+      type: string
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
+ListeCommentaires:
+  type: object
+  required:
+    - elements
+    - visiblesApresTonAvis
+    - pagination
+  properties:
+    elements:
+      type: array
+      maxItems: 100
+      items:
+        $ref: "#/Commentaire"
+    visiblesApresTonAvis:
+      description: "true : avis à l'aveugle, les commentaires des autres sont masqués jusqu'à ton propre avis."
+      type: boolean
+    pagination:
+      $ref: ./communs.yaml#/PaginationCurseur
+  additionalProperties: false

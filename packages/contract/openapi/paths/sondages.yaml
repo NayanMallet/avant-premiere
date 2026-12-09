@@ -1,0 +1,577 @@
+# Points d'entrée du domaine « sondages ». Une clé par chemin, référencée depuis openapi.yaml.
+sondages:
+  post:
+    operationId: creerSondage
+    summary: Créer un sondage
+    description: |-
+      Créé depuis l'écran 14, ouvert depuis les écrans 2, 4 et 9.
+
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R14 : Un commentaire ou un extrait tombe dans la durée du son
+      - R20 : Limites : bio 300, description 500, commentaire 500, 10 tags, 5 liens, 5 genres, 2 à 4 options par sondage
+
+      **Écrans de la maquette :** 14.
+    tags:
+      - Sondages
+    x-version: V1
+    x-ligne-contrat: 68
+    x-regles-metier:
+      - R14
+      - R20
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/sondages.yaml#/CreationSondage
+          example:
+            question: Quel mix préfères-tu ?
+            options:
+              - libelle: Mix 1 · basse ronde
+                versionId: v_01jfq8m4w6x2t9r3k5n7p00021
+              - libelle: Mix 2 · voix en avant
+                versionId: v_01jfq8m4w6x2t9r3k5n7p00022
+            aveugle: false
+            clotureLe: "2026-12-15T20:00:00+01:00"
+            resultatsVisibles: apres_vote
+    responses:
+      "201":
+        description: Sondage créé.
+        headers:
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sondages.yaml#/Sondage
+            example:
+              id: sd_01jfq8m4w6x2t9r3k5n7p00005
+              question: Quel mix préfères-tu ?
+              options:
+                - id: o_01jfq8m4w6x2t9r3k5n7p00001
+                  libelle: Mix 1 · basse ronde
+                  versionId: v_01jfq8m4w6x2t9r3k5n7p00021
+                - id: o_01jfq8m4w6x2t9r3k5n7p00002
+                  libelle: Mix 2 · voix en avant
+                  versionId: v_01jfq8m4w6x2t9r3k5n7p00022
+              aveugle: false
+              statut: ouvert
+              clotureLe: "2026-12-15T20:00:00+01:00"
+              resultatsVisibles: apres_vote
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        description: La requête contient des valeurs invalides (valeurs-invalides) ; Position hors du son (position-hors-duree)
+        x-problemes:
+          - valeurs-invalides
+          - position-hors-duree
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              anyOf:
+                - $ref: ../components/schemas/communs.yaml#/ProblemeValidation
+                - $ref: ../components/schemas/communs.yaml#/Probleme
+            examples:
+              valeurs-invalides:
+                $ref: ../components/examples/problemes.yaml#/ValeursInvalides
+              position-hors-duree:
+                $ref: ../components/examples/problemes.yaml#/PositionHorsDuree
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  get:
+    operationId: listerSondages
+    summary: Lister mes sondages
+    description: |-
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 14.
+    tags:
+      - Sondages
+    x-version: V1
+    x-ligne-contrat: 69
+    parameters:
+      - name: statut
+        in: query
+        required: false
+        description: Filtrer par statut.
+        schema:
+          $ref: ../components/schemas/sondages.yaml#/StatutSondage
+      - $ref: ../components/parameters.yaml#/Page
+      - $ref: ../components/parameters.yaml#/Limite
+    responses:
+      "200":
+        description: Page de sondages.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sondages.yaml#/ListeSondages
+            example:
+              elements:
+                - id: sd_01jfq8m4w6x2t9r3k5n7p00005
+                  question: Quel mix préfères-tu ?
+                  statut: ouvert
+                  votants: 13
+              pagination:
+                page: 1
+                limit: 20
+                total: 3
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+sondages-id:
+  get:
+    operationId: lireSondage
+    summary: Lire un sondage
+    description: |-
+      À l'aveugle : options renommées A, B… et mélangées pour chaque votant.
+
+      **Qui :** artiste · qui a accès. Session ou jeton d'invité (cookie `invite`).
+
+      **Règles métier :**
+      - R4 : Avis à l'aveugle : commentaires, carte de chaleur et nombre de votes des autres masqués tant qu'on n'a ni commenté ni voté
+      - R10 : Un lien expiré, révoqué ou épuisé ne donne plus accès
+
+      **Écrans de la maquette :** 1, 5, 14.
+    tags:
+      - Sondages
+    x-version: V1
+    x-ligne-contrat: 70
+    x-regles-metier:
+      - R4
+      - R10
+    security:
+      - session: []
+      - invite: []
+    responses:
+      "200":
+        description: Question et options (renommées et mélangées pour chaque votant, à l'aveugle).
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sondages.yaml#/Sondage
+            example:
+              id: sd_01jfq8m4w6x2t9r3k5n7p00007
+              question: Quelle intro pour Brume ?
+              aveugle: true
+              options:
+                - id: o_01jfq8m4w6x2t9r3k5n7p00012
+                  libelle: A
+                  sonId: so_01jfq8m4w6x2t9r3k5n7p00004
+                  debutMs: 16000
+                  finMs: 32000
+                - id: o_01jfq8m4w6x2t9r3k5n7p00011
+                  libelle: B
+                  sonId: so_01jfq8m4w6x2t9r3k5n7p00004
+                  debutMs: 0
+                  finMs: 32000
+              statut: ouvert
+              liens:
+                voter:
+                  href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00007/votes
+                  methode: POST
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "410":
+        $ref: ../components/responses/problemes.yaml#/PartageExpire
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdSondageChemin
+sondages-id-votes:
+  post:
+    operationId: voter
+    summary: Voter dans un sondage
+    description: |-
+      LA règle métier de la fiche.
+
+      **Qui :** auditeur · invité. Session ou jeton d'invité (cookie `invite`).
+
+      **Règles métier :**
+      - R1 : Un auditeur ne vote qu'une fois par sondage ; il peut changer son vote
+      - R2 : Un sondage clos n'accepte plus de vote ni de changement
+      - R10 : Un lien expiré, révoqué ou épuisé ne donne plus accès
+
+      **Écrans de la maquette :** 1, 5.
+    tags:
+      - Sondages
+    x-version: V1
+    x-ligne-contrat: 71
+    x-regles-metier:
+      - R1
+      - R2
+      - R10
+    security:
+      - session: []
+      - invite: []
+    x-sans-location: Le vote se relit et se change à /sondages/{id}/votes/moi, donné dans les liens.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/sondages.yaml#/ChoixVote
+          example:
+            optionId: o_01jfq8m4w6x2t9r3k5n7p00002
+    responses:
+      "201":
+        description: Vote enregistré.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sondages.yaml#/Vote
+            example:
+              sondageId: sd_01jfq8m4w6x2t9r3k5n7p00005
+              optionId: o_01jfq8m4w6x2t9r3k5n7p00002
+              voteLe: "2026-12-08T21:10:00+01:00"
+              liens:
+                resultats:
+                  href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00005/resultats
+                changer:
+                  href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00005/votes/moi
+                  methode: PUT
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        description: Déjà voté (deja-vote) ; Sondage clos (sondage-clos)
+        x-problemes:
+          - deja-vote
+          - sondage-clos
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../components/schemas/communs.yaml#/Probleme
+            examples:
+              deja-vote:
+                $ref: ../components/examples/problemes.yaml#/DejaVote
+              sondage-clos:
+                $ref: ../components/examples/problemes.yaml#/SondageClos
+      "410":
+        $ref: ../components/responses/problemes.yaml#/PartageExpire
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        description: Option inconnue (option-inconnue) ; La requête contient des valeurs invalides (valeurs-invalides)
+        x-problemes:
+          - option-inconnue
+          - valeurs-invalides
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              anyOf:
+                - $ref: ../components/schemas/communs.yaml#/Probleme
+                - $ref: ../components/schemas/communs.yaml#/ProblemeValidation
+            examples:
+              option-inconnue:
+                $ref: ../components/examples/problemes.yaml#/OptionInconnue
+              valeurs-invalides:
+                $ref: ../components/examples/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdSondageChemin
+sondages-id-votes-moi:
+  put:
+    operationId: changerVote
+    summary: Changer mon vote
+    description: |-
+      « Changer mon vote » : remplace le vote, n'en ajoute pas. 404 si l'on n'a pas encore voté.
+
+      **Qui :** votant. Session ou jeton d'invité (cookie `invite`).
+
+      **Règles métier :**
+      - R1 : Un auditeur ne vote qu'une fois par sondage ; il peut changer son vote
+      - R2 : Un sondage clos n'accepte plus de vote ni de changement
+
+      **Écrans de la maquette :** 1.
+    tags:
+      - Sondages
+    x-version: V1
+    x-ligne-contrat: 72
+    x-regles-metier:
+      - R1
+      - R2
+    security:
+      - session: []
+      - invite: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/sondages.yaml#/ChoixVote
+          example:
+            optionId: o_01jfq8m4w6x2t9r3k5n7p00001
+    responses:
+      "200":
+        description: Vote remplacé.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sondages.yaml#/Vote
+            example:
+              sondageId: sd_01jfq8m4w6x2t9r3k5n7p00005
+              optionId: o_01jfq8m4w6x2t9r3k5n7p00002
+              voteLe: "2026-12-08T21:10:00+01:00"
+              liens:
+                resultats:
+                  href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00005/resultats
+                changer:
+                  href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00005/votes/moi
+                  methode: PUT
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/SondageClos
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        description: Option inconnue (option-inconnue) ; La requête contient des valeurs invalides (valeurs-invalides)
+        x-problemes:
+          - option-inconnue
+          - valeurs-invalides
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              anyOf:
+                - $ref: ../components/schemas/communs.yaml#/Probleme
+                - $ref: ../components/schemas/communs.yaml#/ProblemeValidation
+            examples:
+              option-inconnue:
+                $ref: ../components/examples/problemes.yaml#/OptionInconnue
+              valeurs-invalides:
+                $ref: ../components/examples/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdSondageChemin
+sondages-id-resultats:
+  get:
+    operationId: lireResultats
+    summary: Lire les résultats d'un sondage
+    description: |-
+      **Qui :** artiste · votant si apres_vote. Session ou jeton d'invité (cookie `invite`).
+
+      **Règles métier :**
+      - R3 : Les résultats ne sont visibles qu'après son propre vote (si apres_vote)
+      - R4 : Avis à l'aveugle : commentaires, carte de chaleur et nombre de votes des autres masqués tant qu'on n'a ni commenté ni voté
+
+      **Écrans de la maquette :** 1, 14.
+    tags:
+      - Sondages
+    x-version: V1
+    x-ligne-contrat: 73
+    x-regles-metier:
+      - R3
+      - R4
+    security:
+      - session: []
+      - invite: []
+    responses:
+      "200":
+        description: Résultats par option.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sondages.yaml#/Resultats
+            example:
+              sondageId: sd_01jfq8m4w6x2t9r3k5n7p00005
+              statut: ouvert
+              votants: 13
+              options:
+                - id: o_01jfq8m4w6x2t9r3k5n7p00001
+                  libelle: Mix 1 · basse ronde
+                  votes: 8
+                - id: o_01jfq8m4w6x2t9r3k5n7p00002
+                  libelle: Mix 2 · voix en avant
+                  votes: 5
+      "403":
+        $ref: ../components/responses/problemes.yaml#/ResultatsNonVisibles
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdSondageChemin
+sondages-id-cloture:
+  post:
+    operationId: cloreSondage
+    summary: Clore un sondage
+    description: |-
+      « Clore maintenant ».
+
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 14.
+    tags:
+      - Sondages
+    x-version: V1
+    x-ligne-contrat: 74
+    x-sans-location: "La clôture est une sous-ressource unique du sondage : /sondages/{id}/cloture."
+    responses:
+      "201":
+        description: Sondage clos.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/sondages.yaml#/Cloture
+            example:
+              sondageId: sd_01jfq8m4w6x2t9r3k5n7p00005
+              clotureLe: "2026-12-15T20:00:00+01:00"
+              votants: 13
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/SondageDejaClos
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdSondageChemin

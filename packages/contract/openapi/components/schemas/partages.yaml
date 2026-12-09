@@ -1,0 +1,371 @@
+# Schémas du domaine « partages ».
+TypeCible:
+  type: string
+  enum:
+    - son
+    - projet
+    - sondage
+Cible:
+  type: object
+  required:
+    - type
+    - id
+  properties:
+    type:
+      $ref: "#/TypeCible"
+    id:
+      type: string
+      description: Identifiant du son, du projet ou du sondage.
+      minLength: 29
+      maxLength: 40
+      pattern: ^(so|p|sd)_[0-7][0-9a-hjkmnp-tv-z]{25}$
+  additionalProperties: false
+StatutPartage:
+  type: string
+  enum:
+    - actif
+    - expire
+    - revoque
+    - epuise
+CreationPartage:
+  type: object
+  description: Les champs absents prennent les préférences de l'artiste. Un partage est toujours privé.
+  required:
+    - cible
+  properties:
+    cible:
+      $ref: "#/Cible"
+    expireLe:
+      type:
+        - string
+        - "null"
+      description: "null : le lien n'expire pas."
+      format: date-time
+      maxLength: 35
+    ecoutesMax:
+      description: "null : écoutes illimitées."
+      type:
+        - integer
+        - "null"
+      format: int32
+      minimum: 1
+      maximum: 10000
+    commentairesAutorises:
+      type: boolean
+    anonymatAutorise:
+      type: boolean
+    aveugle:
+      type: boolean
+    sondageId:
+      oneOf:
+        - $ref: ./communs.yaml#/IdSondage
+        - type: "null"
+  additionalProperties: false
+Partage:
+  type: object
+  description: "Vue de l'artiste : le jeton n'est montré qu'à lui, pour recopier le lien."
+  required:
+    - jeton
+    - url
+    - cible
+    - sondageId
+    - expireLe
+    - ecoutesMax
+    - ecoutesUtilisees
+    - commentairesAutorises
+    - anonymatAutorise
+    - aveugle
+    - statut
+  properties:
+    jeton:
+      $ref: ./communs.yaml#/JetonPartage
+    url:
+      type: string
+      description: Lien à envoyer aux proches.
+      format: uri
+      maxLength: 2048
+    cible:
+      $ref: "#/Cible"
+    sondageId:
+      oneOf:
+        - $ref: ./communs.yaml#/IdSondage
+        - type: "null"
+    expireLe:
+      type:
+        - string
+        - "null"
+      format: date-time
+      maxLength: 35
+    ecoutesMax:
+      type:
+        - integer
+        - "null"
+      format: int32
+      minimum: 1
+      maximum: 10000
+    ecoutesUtilisees:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 10000
+    commentairesAutorises:
+      type: boolean
+    anonymatAutorise:
+      type: boolean
+    aveugle:
+      type: boolean
+    statut:
+      $ref: "#/StatutPartage"
+  additionalProperties: false
+PartageResume:
+  type: object
+  required:
+    - jeton
+    - cible
+    - statut
+    - ecoutesUtilisees
+  properties:
+    jeton:
+      $ref: ./communs.yaml#/JetonPartage
+    cible:
+      $ref: "#/Cible"
+    statut:
+      $ref: "#/StatutPartage"
+    ecoutesUtilisees:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 10000
+  additionalProperties: false
+ListePartages:
+  type: object
+  required:
+    - elements
+    - pagination
+  properties:
+    elements:
+      type: array
+      maxItems: 50
+      items:
+        $ref: "#/PartageResume"
+    pagination:
+      $ref: ./communs.yaml#/Pagination
+  additionalProperties: false
+VersionPartagee:
+  type: object
+  required:
+    - id
+    - libelle
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdVersion
+    libelle:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[^\x00-\x1F\x7F]*$
+  additionalProperties: false
+SonPartage:
+  type: object
+  required:
+    - id
+    - titre
+    - dureeMs
+    - versions
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdSon
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    dureeMs:
+      $ref: ./communs.yaml#/DureeMs
+    versions:
+      type: array
+      maxItems: 20
+      items:
+        $ref: "#/VersionPartagee"
+  additionalProperties: false
+CibleSon:
+  type: object
+  required:
+    - type
+    - id
+    - titre
+    - dureeMs
+    - versions
+  properties:
+    type:
+      type: string
+      const: son
+    id:
+      $ref: ./communs.yaml#/IdSon
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    dureeMs:
+      $ref: ./communs.yaml#/DureeMs
+    versions:
+      type: array
+      maxItems: 20
+      items:
+        $ref: "#/VersionPartagee"
+  additionalProperties: false
+CibleProjet:
+  type: object
+  required:
+    - type
+    - id
+    - titre
+    - typeProjet
+    - sons
+  properties:
+    type:
+      type: string
+      const: projet
+    id:
+      $ref: ./communs.yaml#/IdProjet
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    typeProjet:
+      $ref: ./communs.yaml#/TypeProjet
+    sons:
+      type: array
+      maxItems: 40
+      items:
+        $ref: "#/SonPartage"
+  additionalProperties: false
+CibleSondage:
+  type: object
+  required:
+    - type
+    - id
+    - question
+  properties:
+    type:
+      type: string
+      const: sondage
+    id:
+      $ref: ./communs.yaml#/IdSondage
+    question:
+      type: string
+      minLength: 1
+      maxLength: 140
+      pattern: ^[^\x00-\x1F\x7F]*$
+  additionalProperties: false
+PartageOuvert:
+  type: object
+  description: Ce qu'un proche voit en ouvrant le lien. Un GET ne modifie rien (aucune écoute n'est comptée).
+  required:
+    - artiste
+    - cible
+    - expireLe
+    - aveugle
+    - anonymatAutorise
+    - liens
+  properties:
+    artiste:
+      $ref: ./communs.yaml#/ArtisteResume
+    cible:
+      oneOf:
+        - $ref: "#/CibleSon"
+        - $ref: "#/CibleProjet"
+        - $ref: "#/CibleSondage"
+      discriminator:
+        propertyName: type
+    expireLe:
+      type:
+        - string
+        - "null"
+      format: date-time
+      maxLength: 35
+    aveugle:
+      type: boolean
+    anonymatAutorise:
+      type: boolean
+    commentairesAutorises:
+      type: boolean
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+DemandeRevocation:
+  type: object
+  properties:
+    motif:
+      type: string
+      minLength: 1
+      maxLength: 200
+      pattern: ^[^\x00-\x1F\x7F]*$
+  additionalProperties: false
+Revocation:
+  type: object
+  required:
+    - jeton
+    - revoqueLe
+    - motif
+  properties:
+    jeton:
+      $ref: ./communs.yaml#/JetonPartage
+    revoqueLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    motif:
+      type:
+        - string
+        - "null"
+      minLength: 1
+      maxLength: 200
+      pattern: ^[^\x00-\x1F\x7F]*$
+  additionalProperties: false
+CreationDemandeLien:
+  type: object
+  required:
+    - prenom
+    - email
+  properties:
+    prenom:
+      $ref: ./communs.yaml#/Prenom
+    email:
+      $ref: ./communs.yaml#/Email
+  additionalProperties: false
+DemandeLien:
+  type: object
+  required:
+    - id
+    - prenom
+    - email
+    - demandeeLe
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdDemande
+    prenom:
+      $ref: ./communs.yaml#/Prenom
+    email:
+      $ref: ./communs.yaml#/Email
+    demandeeLe:
+      type: string
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
+ListeDemandesLien:
+  type: object
+  required:
+    - elements
+    - pagination
+  properties:
+    elements:
+      type: array
+      maxItems: 50
+      items:
+        $ref: "#/DemandeLien"
+    pagination:
+      $ref: ./communs.yaml#/Pagination
+  additionalProperties: false

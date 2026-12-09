@@ -1,0 +1,104 @@
+# Schémas du domaine « ecoutes ».
+OuvertureEcoute:
+  type: object
+  description: "versionId absent : la version principale."
+  required:
+    - sonId
+    - jetonPartage
+  properties:
+    sonId:
+      $ref: ./communs.yaml#/IdSon
+    versionId:
+      $ref: ./communs.yaml#/IdVersion
+    jetonPartage:
+      $ref: ./communs.yaml#/JetonPartage
+  additionalProperties: false
+Ecoute:
+  type: object
+  required:
+    - id
+    - versionId
+    - flux
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdEcoute
+    sonId:
+      $ref: ./communs.yaml#/IdSon
+    versionId:
+      $ref: ./communs.yaml#/IdVersion
+    positionMs:
+      $ref: ./communs.yaml#/PositionMs
+    ouverteLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    flux:
+      $ref: ./communs.yaml#/UrlSignee
+    segmentSuivant:
+      description: Prochain numéro de segment attendu.
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 100000
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+ChangementVersion:
+  type: object
+  required:
+    - versionId
+    - positionMs
+  properties:
+    versionId:
+      $ref: ./communs.yaml#/IdVersion
+    positionMs:
+      $ref: ./communs.yaml#/PositionMs
+  additionalProperties: false
+Passage:
+  type: object
+  description: Intervalle réellement joué, coupé à chaque saut, pause ou changement de version.
+  required:
+    - debutMs
+    - finMs
+  properties:
+    debutMs:
+      $ref: ./communs.yaml#/PositionMs
+    finMs:
+      $ref: ./communs.yaml#/PositionMs
+  additionalProperties: false
+Segment:
+  type: object
+  required:
+    - versionId
+    - passages
+    - positionMs
+  properties:
+    versionId:
+      $ref: ./communs.yaml#/IdVersion
+    passages:
+      type: array
+      maxItems: 100
+      items:
+        $ref: "#/Passage"
+    positionMs:
+      $ref: ./communs.yaml#/PositionMs
+  additionalProperties: false
+SegmentRecu:
+  type: object
+  required:
+    - ecouteId
+    - numero
+    - recuLe
+  properties:
+    ecouteId:
+      $ref: ./communs.yaml#/IdEcoute
+    numero:
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 100000
+    recuLe:
+      type: string
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
