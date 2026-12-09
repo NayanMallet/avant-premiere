@@ -1,9 +1,16 @@
 # Applications
 
-Ce dossier accueillera les applications déployables à partir du jalon M1 :
+Les applications déployables du dépôt. Chacune a son `Dockerfile`, à construire
+depuis la racine (`docker build -f apps/<app>/Dockerfile .`).
 
-- `api` : l'API REST Fastify qui implémente le contrat de `packages/contract` ;
-- `worker` : les traitements asynchrones (transcodage, statistiques) ;
-- `web` : le front Vue 3.
+- `api` : l'API REST Fastify qui implémente le contrat de `packages/contract`.
+  Elle compose les cas d'usage de `packages/core` avec les adaptateurs de
+  `packages/infra` (`src/composition.ts`).
+- `web` : le front Vue 3. Il ne parle au back que par HTTP, avec un client typé
+  par le contrat ; en production, nginx sert les fichiers et relaie `/v1`.
+  Couches : `app` → `pages` → `features` (par leur index) → `shared`.
+- `worker` (à partir de M3) : les traitements asynchrones (transcodage,
+  statistiques).
 
-Il est versionné dès M0 pour que `pnpm archi` (dependency-cruiser) le trouve en CI.
+dependency-cruiser (`pnpm archi`) vérifie qu'aucune application n'en importe
+une autre.
