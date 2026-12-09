@@ -8,3 +8,6 @@ export * from "./domain/valeurs/email.js";
 export * from "./domain/valeurs/identifiants.js";
 export * from "./domain/valeurs/mot-de-passe.js";
 export * from "./domain/valeurs/prenom.js";
+export * from "./domain/comptes/compte.js";
+export * from "./domain/sessions/lien-connexion.js";
+export * from "./domain/sessions/session.js";
