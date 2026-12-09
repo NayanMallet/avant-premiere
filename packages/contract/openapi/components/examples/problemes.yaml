@@ -1,0 +1,437 @@
+# Un exemple de problem details par type d'erreur.
+RequeteIllisible:
+  summary: 400 requete-illisible
+  value:
+    type: https://api.avant-premiere.example/problemes/requete-illisible
+    title: Requête illisible
+    status: 400
+    detail: Le corps n'est pas du JSON valide
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+NonAuthentifie:
+  summary: 401 non-authentifie
+  value:
+    type: https://api.avant-premiere.example/problemes/non-authentifie
+    title: Authentification requise
+    status: 401
+    detail: Pas de session ni de jeton d'invité, ou jeton invalide
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+IdentifiantsInvalides:
+  summary: 401 identifiants-invalides
+  value:
+    type: https://api.avant-premiere.example/problemes/identifiants-invalides
+    title: Identifiants invalides
+    status: 401
+    detail: E-mail inconnu ou mot de passe faux (même message dans les deux cas)
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+AccesRefuse:
+  summary: 403 acces-refuse
+  value:
+    type: https://api.avant-premiere.example/problemes/acces-refuse
+    title: Accès refusé
+    status: 403
+    detail: Authentifié, mais sans le droit
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+CommentairesDesactives:
+  summary: 403 commentaires-desactives
+  value:
+    type: https://api.avant-premiere.example/problemes/commentaires-desactives
+    title: Commentaires désactivés
+    status: 403
+    detail: Le partage n'autorise pas les commentaires
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+AnonymatNonAutorise:
+  summary: 403 anonymat-non-autorise
+  value:
+    type: https://api.avant-premiere.example/problemes/anonymat-non-autorise
+    title: Anonymat non autorisé
+    status: 403
+    detail: Le partage demande d'apparaître sous son prénom
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+ResultatsNonVisibles:
+  summary: 403 resultats-non-visibles
+  value:
+    type: https://api.avant-premiere.example/problemes/resultats-non-visibles
+    title: Résultats pas encore visibles
+    status: 403
+    detail: On n'a pas voté, ou l'artiste garde les résultats
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+TelechargementDesactive:
+  summary: 403 telechargement-desactive
+  value:
+    type: https://api.avant-premiere.example/problemes/telechargement-desactive
+    title: Téléchargement désactivé
+    status: 403
+    detail: L'artiste n'autorise pas le téléchargement (V2)
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+RessourceIntrouvable:
+  summary: 404 ressource-introuvable
+  value:
+    type: https://api.avant-premiere.example/problemes/ressource-introuvable
+    title: Ressource introuvable
+    status: 404
+    detail: Inconnue, ou privée sans accès (on ne révèle pas son existence)
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+PartageInconnu:
+  summary: 404 partage-inconnu
+  value:
+    type: https://api.avant-premiere.example/problemes/partage-inconnu
+    title: Partage inconnu
+    status: 404
+    detail: Le jeton ne correspond à aucun partage
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+MethodeNonAutorisee:
+  summary: 405 methode-non-autorisee
+  value:
+    type: https://api.avant-premiere.example/problemes/methode-non-autorisee
+    title: Méthode non autorisée
+    status: 405
+    detail: Méthode non prévue sur ce chemin, avec l'en-tête Allow
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+FormatNonAcceptable:
+  summary: 406 format-non-acceptable
+  value:
+    type: https://api.avant-premiere.example/problemes/format-non-acceptable
+    title: Format non disponible
+    status: 406
+    detail: Accept demande autre chose que application/json
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+EmailDejaUtilise:
+  summary: 409 email-deja-utilise
+  value:
+    type: https://api.avant-premiere.example/problemes/email-deja-utilise
+    title: Adresse déjà utilisée
+    status: 409
+    detail: Un compte existe déjà avec cet e-mail
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+AdresseDejaPrise:
+  summary: 409 adresse-deja-prise
+  value:
+    type: https://api.avant-premiere.example/problemes/adresse-deja-prise
+    title: Adresse déjà prise
+    status: 409
+    detail: Le slug de la page ou du son est déjà utilisé
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+SonPasPret:
+  summary: 409 son-pas-pret
+  value:
+    type: https://api.avant-premiere.example/problemes/son-pas-pret
+    title: Son en cours de traitement
+    status: 409
+    detail: Le fichier n'est pas encore converti
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+AudioDejaEcoute:
+  summary: 409 audio-deja-ecoute
+  value:
+    type: https://api.avant-premiere.example/problemes/audio-deja-ecoute
+    title: Version déjà écoutée
+    status: 409
+    detail: "On ne remplace pas le fichier d'une version déjà écoutée : ajoute une version"
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+DerniereVersion:
+  summary: 409 derniere-version
+  value:
+    type: https://api.avant-premiere.example/problemes/derniere-version
+    title: Dernière version
+    status: 409
+    detail: Un son garde au moins une version
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+VersionPrincipale:
+  summary: 409 version-principale
+  value:
+    type: https://api.avant-premiere.example/problemes/version-principale
+    title: Version principale
+    status: 409
+    detail: Choisis une autre version principale avant de supprimer celle-ci
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+ProjetValide:
+  summary: 409 projet-valide
+  value:
+    type: https://api.avant-premiere.example/problemes/projet-valide
+    title: Tracklist verrouillée
+    status: 409
+    detail: Déverrouille la tracklist avant de la modifier
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+ProjetDejaValide:
+  summary: 409 projet-deja-valide
+  value:
+    type: https://api.avant-premiere.example/problemes/projet-deja-valide
+    title: Tracklist déjà validée
+    status: 409
+    detail: La validation existe déjà
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+PartageDejaRevoque:
+  summary: 409 partage-deja-revoque
+  value:
+    type: https://api.avant-premiere.example/problemes/partage-deja-revoque
+    title: Partage déjà révoqué
+    status: 409
+    detail: Le partage est déjà coupé
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+PartageEncoreValide:
+  summary: 409 partage-encore-valide
+  value:
+    type: https://api.avant-premiere.example/problemes/partage-encore-valide
+    title: Lien encore valide
+    status: 409
+    detail: "Ce lien marche encore : pas besoin d'en demander un nouveau"
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+SegmentDifferent:
+  summary: 409 segment-different
+  value:
+    type: https://api.avant-premiere.example/problemes/segment-different
+    title: Segment déjà reçu
+    status: 409
+    detail: Même numéro de segment, contenu différent
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+DejaVote:
+  summary: 409 deja-vote
+  value:
+    type: https://api.avant-premiere.example/problemes/deja-vote
+    title: Déjà voté
+    status: 409
+    detail: Tu as déjà voté dans « Quel mix préfères-tu ? ». Tu peux changer ton vote.
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+    liens:
+      changer:
+        href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00005/votes/moi
+        methode: PUT
+SondageClos:
+  summary: 409 sondage-clos
+  value:
+    type: https://api.avant-premiere.example/problemes/sondage-clos
+    title: Sondage clos
+    status: 409
+    detail: Le sondage n'accepte plus de votes
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+SondageDejaClos:
+  summary: 409 sondage-deja-clos
+  value:
+    type: https://api.avant-premiere.example/problemes/sondage-deja-clos
+    title: Sondage déjà clos
+    status: 409
+    detail: La clôture existe déjà
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+ExportEnCours:
+  summary: 409 export-en-cours
+  value:
+    type: https://api.avant-premiere.example/problemes/export-en-cours
+    title: Export déjà en cours
+    status: 409
+    detail: Un export est en préparation
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+SuppressionDejaDemandee:
+  summary: 409 suppression-deja-demandee
+  value:
+    type: https://api.avant-premiere.example/problemes/suppression-deja-demandee
+    title: Suppression déjà demandée
+    status: 409
+    detail: Le compte sera effacé à la date prévue
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+DejaAbonne:
+  summary: 409 deja-abonne
+  value:
+    type: https://api.avant-premiere.example/problemes/deja-abonne
+    title: Déjà abonné
+    status: 409
+    detail: L'auditeur suit déjà cet artiste (V2)
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+PartageExpire:
+  summary: 410 partage-expire
+  value:
+    type: https://api.avant-premiere.example/problemes/partage-expire
+    title: Lien expiré
+    status: 410
+    detail: La date d'expiration est passée
+    artiste:
+      nomScene: Nayan
+    liens:
+      demander:
+        href: /v1/partages/Xk9fQ2vR7tLm4NaB8cWz3Q/demandes
+        methode: POST
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+PartageRevoque:
+  summary: 410 partage-revoque
+  value:
+    type: https://api.avant-premiere.example/problemes/partage-revoque
+    title: Lien désactivé
+    status: 410
+    detail: Nayan a désactivé ce lien de partage.
+    artiste:
+      nomScene: Nayan
+    liens:
+      demander:
+        href: /v1/partages/Xk9fQ2vR7tLm4NaB8cWz3Q/demandes
+        methode: POST
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+EcoutesMaxAtteint:
+  summary: 410 ecoutes-max-atteint
+  value:
+    type: https://api.avant-premiere.example/problemes/ecoutes-max-atteint
+    title: Nombre d'écoutes atteint
+    status: 410
+    detail: Le partage a servi toutes ses écoutes
+    artiste:
+      nomScene: Nayan
+    liens:
+      demander:
+        href: /v1/partages/Xk9fQ2vR7tLm4NaB8cWz3Q/demandes
+        methode: POST
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+LienExpire:
+  summary: 410 lien-expire
+  value:
+    type: https://api.avant-premiere.example/problemes/lien-expire
+    title: Lien expiré
+    status: 410
+    detail: Lien de connexion ou de confirmation périmé ou déjà utilisé
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+FichierTropLourd:
+  summary: 413 fichier-trop-lourd
+  value:
+    type: https://api.avant-premiere.example/problemes/fichier-trop-lourd
+    title: Fichier trop lourd
+    status: 413
+    detail: Audio de plus de 200 Mo ou image de plus de 5 Mo
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+FormatAudioNonSupporte:
+  summary: 415 format-audio-non-supporte
+  value:
+    type: https://api.avant-premiere.example/problemes/format-audio-non-supporte
+    title: Format audio non supporté
+    status: 415
+    detail: Autre que audio/wav, mpeg, flac ou aiff, ou fichier illisible
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+FormatImageNonSupporte:
+  summary: 415 format-image-non-supporte
+  value:
+    type: https://api.avant-premiere.example/problemes/format-image-non-supporte
+    title: Format d'image non supporté
+    status: 415
+    detail: Autre que image/jpeg ou image/png
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+FormatNonSupporte:
+  summary: 415 format-non-supporte
+  value:
+    type: https://api.avant-premiere.example/problemes/format-non-supporte
+    title: Format non supporté
+    status: 415
+    detail: Corps envoyé dans un autre format que application/json
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+ValeursInvalides:
+  summary: 422 valeurs-invalides
+  value:
+    type: https://api.avant-premiere.example/problemes/valeurs-invalides
+    title: La requête contient des valeurs invalides
+    status: 422
+    errors:
+      - pointer: "#/positionMs"
+        detail: 220000 ms dépasse la durée du son (192000 ms)
+      - pointer: "#/texte"
+        detail: le texte doit faire entre 1 et 500 caractères
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+FiltreInvalide:
+  summary: 422 filtre-invalide
+  value:
+    type: https://api.avant-premiere.example/problemes/filtre-invalide
+    title: Filtre invalide
+    status: 422
+    detail: Paramètre de requête inconnu ou mal formé
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+PositionHorsDuree:
+  summary: 422 position-hors-duree
+  value:
+    type: https://api.avant-premiere.example/problemes/position-hors-duree
+    title: Position hors du son
+    status: 422
+    detail: Position ou extrait au-delà de la durée
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+DureeIncompatible:
+  summary: 422 duree-incompatible
+  value:
+    type: https://api.avant-premiere.example/problemes/duree-incompatible
+    title: Durée incompatible
+    status: 422
+    detail:
+      Ce fichier dure 3:15, la version principale 3:12. Les versions doivent avoir la même durée, à 1 seconde
+      près.
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+SonInconnu:
+  summary: 422 son-inconnu
+  value:
+    type: https://api.avant-premiere.example/problemes/son-inconnu
+    title: Son inconnu
+    status: 422
+    detail: La liste du projet contient un son qui n'est pas à l'artiste
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+AucunSonRetenu:
+  summary: 422 aucun-son-retenu
+  value:
+    type: https://api.avant-premiere.example/problemes/aucun-son-retenu
+    title: Aucun son retenu
+    status: 422
+    detail: On ne valide pas une tracklist vide
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+OptionInconnue:
+  summary: 422 option-inconnue
+  value:
+    type: https://api.avant-premiere.example/problemes/option-inconnue
+    title: Option inconnue
+    status: 422
+    detail: L'option n'appartient pas à ce sondage
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+VersionInconnue:
+  summary: 422 version-inconnue
+  value:
+    type: https://api.avant-premiere.example/problemes/version-inconnue
+    title: Version inconnue
+    status: 422
+    detail: La version n'appartient pas à ce son
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+MotDePasseIncorrect:
+  summary: 422 mot-de-passe-incorrect
+  value:
+    type: https://api.avant-premiere.example/problemes/mot-de-passe-incorrect
+    title: Mot de passe actuel incorrect
+    status: 422
+    detail: L'ancien mot de passe ne correspond pas
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+ConfirmationInvalide:
+  summary: 422 confirmation-invalide
+  value:
+    type: https://api.avant-premiere.example/problemes/confirmation-invalide
+    title: Confirmation invalide
+    status: 422
+    detail: Il faut écrire « SUPPRIMER »
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+CodeInvalide:
+  summary: 422 code-invalide
+  value:
+    type: https://api.avant-premiere.example/problemes/code-invalide
+    title: Code invalide
+    status: 422
+    detail: Code de double authentification faux (V2)
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+TropDeRequetes:
+  summary: 429 trop-de-requetes
+  value:
+    type: https://api.avant-premiere.example/problemes/trop-de-requetes
+    title: Trop de requêtes
+    status: 429
+    detail: Limite de débit dépassée, avec Retry-After (journées 5-6)
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+ErreurInterne:
+  summary: 500 about:blank
+  value:
+    type: about:blank
+    title: Erreur interne
+    status: 500
+    detail: Une erreur inattendue est survenue. Elle a été journalisée sous l'identifiant indiqué dans instance.
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+ServiceIndisponible:
+  summary: 503 service-indisponible
+  value:
+    type: https://api.avant-premiere.example/problemes/service-indisponible
+    title: Service indisponible
+    status: 503
+    detail: Une dépendance (base, stockage, file) ne répond pas
+    instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34

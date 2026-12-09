@@ -1,0 +1,418 @@
+# Schémas du domaine « communs ».
+IdCompte:
+  type: string
+  description: "Identifiant d'un compte : TypeID préfixé « u_ », non devinable."
+  minLength: 28
+  maxLength: 28
+  pattern: ^u_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdInvite:
+  type: string
+  description: "Identifiant d'un invité : TypeID préfixé « i_ », non devinable."
+  minLength: 28
+  maxLength: 28
+  pattern: ^i_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdSon:
+  type: string
+  description: "Identifiant d'un son : TypeID préfixé « so_ », non devinable."
+  minLength: 29
+  maxLength: 29
+  pattern: ^so_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdVersion:
+  type: string
+  description: "Identifiant d'une version : TypeID préfixé « v_ », non devinable."
+  minLength: 28
+  maxLength: 28
+  pattern: ^v_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdProjet:
+  type: string
+  description: "Identifiant d'un projet : TypeID préfixé « p_ », non devinable."
+  minLength: 28
+  maxLength: 28
+  pattern: ^p_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdExport:
+  type: string
+  description: "Identifiant d'un export : TypeID préfixé « x_ », non devinable."
+  minLength: 28
+  maxLength: 28
+  pattern: ^x_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdCommentaire:
+  type: string
+  description: "Identifiant d'un commentaire : TypeID préfixé « c_ », non devinable."
+  minLength: 28
+  maxLength: 28
+  pattern: ^c_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdSondage:
+  type: string
+  description: "Identifiant d'un sondage : TypeID préfixé « sd_ », non devinable."
+  minLength: 29
+  maxLength: 29
+  pattern: ^sd_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdOption:
+  type: string
+  description: "Identifiant d'une option de sondage : TypeID préfixé « o_ », non devinable."
+  minLength: 28
+  maxLength: 28
+  pattern: ^o_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdEcoute:
+  type: string
+  description: "Identifiant d'une écoute : TypeID préfixé « e_ », non devinable."
+  minLength: 28
+  maxLength: 28
+  pattern: ^e_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdDemande:
+  type: string
+  description: "Identifiant d'une demande de lien : TypeID préfixé « d_ », non devinable."
+  minLength: 28
+  maxLength: 28
+  pattern: ^d_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdAbonnement:
+  type: string
+  description: "Identifiant d'un abonnement : TypeID préfixé « ab_ », non devinable."
+  minLength: 29
+  maxLength: 29
+  pattern: ^ab_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdSession:
+  type: string
+  description: "Identifiant d'une session : TypeID préfixé « se_ », non devinable."
+  minLength: 29
+  maxLength: 29
+  pattern: ^se_[0-7][0-9a-hjkmnp-tv-z]{25}$
+IdSoiree:
+  type: string
+  description: "Identifiant d'une soirée d'écoute : TypeID préfixé « sr_ », non devinable."
+  minLength: 29
+  maxLength: 29
+  pattern: ^sr_[0-7][0-9a-hjkmnp-tv-z]{25}$
+JetonPartage:
+  type: string
+  description:
+    "Jeton secret d'un partage : 128 bits aléatoires au moins, encodés en base64url. Jamais dérivé du
+    titre."
+  minLength: 22
+  maxLength: 64
+  pattern: ^[A-Za-z0-9_-]{22,64}$
+JetonLien:
+  type: string
+  description: "Jeton à usage unique reçu par e-mail (connexion ou confirmation) : 256 bits aléatoires, base64url."
+  minLength: 43
+  maxLength: 64
+  pattern: ^[A-Za-z0-9_-]{43,64}$
+Email:
+  type: string
+  description: Adresse e-mail.
+  format: email
+  minLength: 3
+  maxLength: 254
+Prenom:
+  type: string
+  description: Prénom, tel que la personne veut le montrer.
+  minLength: 1
+  maxLength: 50
+  pattern: ^[^\x00-\x1F\x7F]*$
+Slug:
+  type: string
+  description: "Adresse de page : minuscules, chiffres et tirets."
+  minLength: 2
+  maxLength: 40
+  pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+DureeMs:
+  description: Durée en millisecondes.
+  type: integer
+  format: int32
+  minimum: 0
+  maximum: 86400000
+PositionMs:
+  description: Position dans le son, en millisecondes depuis le début.
+  type: integer
+  format: int32
+  minimum: 0
+  maximum: 86400000
+Visibilite:
+  description:
+    "privee : visible de l'artiste seul (et des invités d'un partage) ; publique : sur la page de l'artiste
+    ; programmee : publique à la date publieLe."
+  type: string
+  enum:
+    - privee
+    - publique
+    - programmee
+Genre:
+  description: Genre principal (liste de la maquette).
+  type: string
+  enum:
+    - rap
+    - rnb
+    - pop_urbaine
+    - electro
+    - lofi
+    - afro
+    - chanson
+    - rock
+    - autre
+Decision:
+  description: Décision de l'artiste pour un son dans un projet. La tracklist, ce sont les sons « retenu ».
+  type: string
+  enum:
+    - candidat
+    - retenu
+    - ecarte
+TypeProjet:
+  type: string
+  enum:
+    - ep
+    - album
+Lien:
+  type: object
+  description: Lien hypermédia.
+  required:
+    - href
+  properties:
+    href:
+      type: string
+      description: URI relative à la racine du serveur (avec /v1), éventuellement un gabarit RFC 6570 comme {numero}.
+      format: uri-template
+      maxLength: 2048
+    methode:
+      description: Méthode HTTP, quand ce n'est pas GET.
+      type: string
+      enum:
+        - POST
+        - PUT
+        - PATCH
+        - DELETE
+  additionalProperties: false
+Liens:
+  type: object
+  description: "Liens hypermédia : ce que le client peut faire ensuite, nommés par relation."
+  maxProperties: 10
+  propertyNames:
+    pattern: ^[a-z][a-zA-Z]*$
+    maxLength: 30
+  additionalProperties:
+    $ref: "#/Lien"
+Pagination:
+  type: object
+  required:
+    - page
+    - limit
+    - total
+  properties:
+    page:
+      description: Page courante, à partir de 1.
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 10000
+    limit:
+      description: Taille de la page.
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 50
+    total:
+      description: Nombre total d'éléments.
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000
+  additionalProperties: false
+PaginationCurseur:
+  type: object
+  description: Pagination par curseur (commentaires).
+  required:
+    - limit
+    - suivant
+  properties:
+    limit:
+      description: Taille de la page.
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 100
+    suivant:
+      type:
+        - string
+        - "null"
+      description: Lien vers la page suivante, null en fin de liste.
+      format: uri-reference
+      maxLength: 2048
+  additionalProperties: false
+ArtisteResume:
+  type: object
+  required:
+    - slug
+    - nomScene
+  properties:
+    slug:
+      $ref: "#/Slug"
+    nomScene:
+      type: string
+      description: Nom de scène.
+      minLength: 1
+      maxLength: 60
+      pattern: ^[^\x00-\x1F\x7F]*$
+  additionalProperties: false
+UrlSignee:
+  type: object
+  description: URL de lecture temporaire. Aucun chemin de stockage n'est exposé.
+  required:
+    - url
+    - expireLe
+  properties:
+    url:
+      type: string
+      description: URL signée du stockage objet, valable 5 minutes.
+      format: uri
+      maxLength: 2048
+    expireLe:
+      type: string
+      description: Fin de validité de l'URL.
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
+Probleme:
+  type: object
+  description: "Problem details (RFC 9457), servi en application/problem+json avec Content-Language: fr."
+  required:
+    - type
+    - title
+    - status
+  properties:
+    type:
+      type: string
+      description: https://api.avant-premiere.example/problemes/<slug>, ou about:blank.
+      format: uri
+      maxLength: 200
+    title:
+      type: string
+      description: Titre court, stable pour un type donné.
+      maxLength: 120
+      pattern: ^[^\x00-\x1F\x7F]*$
+    status:
+      description: Statut HTTP, répété dans le corps.
+      type: integer
+      format: int32
+      minimum: 400
+      maximum: 599
+    detail:
+      type: string
+      description: Explication propre à cette occurrence, en français.
+      maxLength: 500
+      pattern: ^[^\x00-\x1F\x7F]*$
+    instance:
+      type: string
+      description: Identifiant de la requête (urn:uuid), le même que dans les journaux.
+      maxLength: 45
+      pattern: ^urn:uuid:[0-9a-f-]{36}$
+    liens:
+      $ref: "#/Liens"
+  additionalProperties: false
+ErreurChamp:
+  type: object
+  required:
+    - pointer
+    - detail
+  properties:
+    pointer:
+      type: string
+      description: "Pointeur JSON (RFC 6901) vers le champ fautif, préfixé par #."
+      maxLength: 200
+      pattern: ^[^\x00-\x1F\x7F]*$
+    detail:
+      type: string
+      description: Ce qui ne va pas, en français.
+      maxLength: 300
+      pattern: ^[^\x00-\x1F\x7F]*$
+  additionalProperties: false
+ProblemeValidation:
+  type: object
+  description: "Problem details d'une erreur 422 valeurs-invalides : un élément de errors par champ."
+  required:
+    - type
+    - title
+    - status
+    - errors
+  properties:
+    type:
+      type: string
+      description: https://api.avant-premiere.example/problemes/<slug>, ou about:blank.
+      format: uri
+      maxLength: 200
+    title:
+      type: string
+      description: Titre court, stable pour un type donné.
+      maxLength: 120
+      pattern: ^[^\x00-\x1F\x7F]*$
+    status:
+      description: Statut HTTP, répété dans le corps.
+      type: integer
+      format: int32
+      minimum: 400
+      maximum: 599
+    detail:
+      type: string
+      description: Explication propre à cette occurrence, en français.
+      maxLength: 500
+      pattern: ^[^\x00-\x1F\x7F]*$
+    instance:
+      type: string
+      description: Identifiant de la requête (urn:uuid), le même que dans les journaux.
+      maxLength: 45
+      pattern: ^urn:uuid:[0-9a-f-]{36}$
+    errors:
+      type: array
+      minItems: 1
+      maxItems: 50
+      items:
+        $ref: "#/ErreurChamp"
+  additionalProperties: false
+ProblemePartageIndisponible:
+  type: object
+  description: Problem details d'un lien de partage expiré, révoqué ou épuisé (410).
+  required:
+    - type
+    - title
+    - status
+    - artiste
+  properties:
+    type:
+      type: string
+      description: https://api.avant-premiere.example/problemes/<slug>, ou about:blank.
+      format: uri
+      maxLength: 200
+    title:
+      type: string
+      description: Titre court, stable pour un type donné.
+      maxLength: 120
+      pattern: ^[^\x00-\x1F\x7F]*$
+    status:
+      description: Statut HTTP, répété dans le corps.
+      type: integer
+      format: int32
+      minimum: 400
+      maximum: 599
+    detail:
+      type: string
+      description: Explication propre à cette occurrence, en français.
+      maxLength: 500
+      pattern: ^[^\x00-\x1F\x7F]*$
+    instance:
+      type: string
+      description: Identifiant de la requête (urn:uuid), le même que dans les journaux.
+      maxLength: 45
+      pattern: ^urn:uuid:[0-9a-f-]{36}$
+    artiste:
+      type: object
+      description: Seul le nom de l'artiste est révélé, jamais le titre du son.
+      required:
+        - nomScene
+      properties:
+        nomScene:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: ^[^\x00-\x1F\x7F]*$
+      additionalProperties: false
+    liens:
+      $ref: "#/Liens"
+  additionalProperties: false

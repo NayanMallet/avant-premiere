@@ -1,0 +1,1116 @@
+# Une réponse par type d'erreur de l'onglet « Erreurs » (problem details, RFC 9457).
+# x-problemes liste les slugs couverts : le test de conformité s'en sert.
+RequeteIllisible:
+  description: "Requête illisible : Le corps n'est pas du JSON valide"
+  x-problemes:
+    - requete-illisible
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        requete-illisible:
+          $ref: ../examples/problemes.yaml#/RequeteIllisible
+NonAuthentifie:
+  description: "Authentification requise : Pas de session ni de jeton d'invité, ou jeton invalide"
+  x-problemes:
+    - non-authentifie
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        non-authentifie:
+          $ref: ../examples/problemes.yaml#/NonAuthentifie
+IdentifiantsInvalides:
+  description: "Identifiants invalides : E-mail inconnu ou mot de passe faux (même message dans les deux cas)"
+  x-problemes:
+    - identifiants-invalides
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        identifiants-invalides:
+          $ref: ../examples/problemes.yaml#/IdentifiantsInvalides
+AccesRefuse:
+  description: "Accès refusé : Authentifié, mais sans le droit"
+  x-problemes:
+    - acces-refuse
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        acces-refuse:
+          $ref: ../examples/problemes.yaml#/AccesRefuse
+CommentairesDesactives:
+  description: "Commentaires désactivés : Le partage n'autorise pas les commentaires"
+  x-problemes:
+    - commentaires-desactives
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        commentaires-desactives:
+          $ref: ../examples/problemes.yaml#/CommentairesDesactives
+AnonymatNonAutorise:
+  description: "Anonymat non autorisé : Le partage demande d'apparaître sous son prénom"
+  x-problemes:
+    - anonymat-non-autorise
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        anonymat-non-autorise:
+          $ref: ../examples/problemes.yaml#/AnonymatNonAutorise
+ResultatsNonVisibles:
+  description: "Résultats pas encore visibles : On n'a pas voté, ou l'artiste garde les résultats"
+  x-problemes:
+    - resultats-non-visibles
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        resultats-non-visibles:
+          $ref: ../examples/problemes.yaml#/ResultatsNonVisibles
+TelechargementDesactive:
+  description: "Téléchargement désactivé : L'artiste n'autorise pas le téléchargement (V2)"
+  x-problemes:
+    - telechargement-desactive
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        telechargement-desactive:
+          $ref: ../examples/problemes.yaml#/TelechargementDesactive
+RessourceIntrouvable:
+  description: "Ressource introuvable : Inconnue, ou privée sans accès (on ne révèle pas son existence)"
+  x-problemes:
+    - ressource-introuvable
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        ressource-introuvable:
+          $ref: ../examples/problemes.yaml#/RessourceIntrouvable
+PartageInconnu:
+  description: "Partage inconnu : Le jeton ne correspond à aucun partage"
+  x-problemes:
+    - partage-inconnu
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        partage-inconnu:
+          $ref: ../examples/problemes.yaml#/PartageInconnu
+MethodeNonAutorisee:
+  description: "Méthode non autorisée : Méthode non prévue sur ce chemin, avec l'en-tête Allow"
+  x-problemes:
+    - methode-non-autorisee
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        methode-non-autorisee:
+          $ref: ../examples/problemes.yaml#/MethodeNonAutorisee
+FormatNonAcceptable:
+  description: "Format non disponible : Accept demande autre chose que application/json"
+  x-problemes:
+    - format-non-acceptable
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        format-non-acceptable:
+          $ref: ../examples/problemes.yaml#/FormatNonAcceptable
+EmailDejaUtilise:
+  description: "Adresse déjà utilisée : Un compte existe déjà avec cet e-mail"
+  x-problemes:
+    - email-deja-utilise
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        email-deja-utilise:
+          $ref: ../examples/problemes.yaml#/EmailDejaUtilise
+AdresseDejaPrise:
+  description: "Adresse déjà prise : Le slug de la page ou du son est déjà utilisé"
+  x-problemes:
+    - adresse-deja-prise
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        adresse-deja-prise:
+          $ref: ../examples/problemes.yaml#/AdresseDejaPrise
+SonPasPret:
+  description: "Son en cours de traitement : Le fichier n'est pas encore converti"
+  x-problemes:
+    - son-pas-pret
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        son-pas-pret:
+          $ref: ../examples/problemes.yaml#/SonPasPret
+AudioDejaEcoute:
+  description: "Version déjà écoutée : On ne remplace pas le fichier d'une version déjà écoutée : ajoute une version"
+  x-problemes:
+    - audio-deja-ecoute
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        audio-deja-ecoute:
+          $ref: ../examples/problemes.yaml#/AudioDejaEcoute
+DerniereVersion:
+  description: "Dernière version : Un son garde au moins une version"
+  x-problemes:
+    - derniere-version
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        derniere-version:
+          $ref: ../examples/problemes.yaml#/DerniereVersion
+VersionPrincipale:
+  description: "Version principale : Choisis une autre version principale avant de supprimer celle-ci"
+  x-problemes:
+    - version-principale
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        version-principale:
+          $ref: ../examples/problemes.yaml#/VersionPrincipale
+ProjetValide:
+  description: "Tracklist verrouillée : Déverrouille la tracklist avant de la modifier"
+  x-problemes:
+    - projet-valide
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        projet-valide:
+          $ref: ../examples/problemes.yaml#/ProjetValide
+ProjetDejaValide:
+  description: "Tracklist déjà validée : La validation existe déjà"
+  x-problemes:
+    - projet-deja-valide
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        projet-deja-valide:
+          $ref: ../examples/problemes.yaml#/ProjetDejaValide
+PartageDejaRevoque:
+  description: "Partage déjà révoqué : Le partage est déjà coupé"
+  x-problemes:
+    - partage-deja-revoque
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        partage-deja-revoque:
+          $ref: ../examples/problemes.yaml#/PartageDejaRevoque
+PartageEncoreValide:
+  description: "Lien encore valide : Ce lien marche encore : pas besoin d'en demander un nouveau"
+  x-problemes:
+    - partage-encore-valide
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        partage-encore-valide:
+          $ref: ../examples/problemes.yaml#/PartageEncoreValide
+SegmentDifferent:
+  description: "Segment déjà reçu : Même numéro de segment, contenu différent"
+  x-problemes:
+    - segment-different
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        segment-different:
+          $ref: ../examples/problemes.yaml#/SegmentDifferent
+DejaVote:
+  description: "Déjà voté : Cet auditeur a déjà voté dans ce sondage : il peut changer son vote"
+  x-problemes:
+    - deja-vote
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        deja-vote:
+          $ref: ../examples/problemes.yaml#/DejaVote
+SondageClos:
+  description: "Sondage clos : Le sondage n'accepte plus de votes"
+  x-problemes:
+    - sondage-clos
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        sondage-clos:
+          $ref: ../examples/problemes.yaml#/SondageClos
+SondageDejaClos:
+  description: "Sondage déjà clos : La clôture existe déjà"
+  x-problemes:
+    - sondage-deja-clos
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        sondage-deja-clos:
+          $ref: ../examples/problemes.yaml#/SondageDejaClos
+ExportEnCours:
+  description: "Export déjà en cours : Un export est en préparation"
+  x-problemes:
+    - export-en-cours
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        export-en-cours:
+          $ref: ../examples/problemes.yaml#/ExportEnCours
+SuppressionDejaDemandee:
+  description: "Suppression déjà demandée : Le compte sera effacé à la date prévue"
+  x-problemes:
+    - suppression-deja-demandee
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        suppression-deja-demandee:
+          $ref: ../examples/problemes.yaml#/SuppressionDejaDemandee
+DejaAbonne:
+  description: "Déjà abonné : L'auditeur suit déjà cet artiste (V2)"
+  x-problemes:
+    - deja-abonne
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        deja-abonne:
+          $ref: ../examples/problemes.yaml#/DejaAbonne
+PartageExpire:
+  description: "Lien expiré : La date d'expiration est passée"
+  x-problemes:
+    - partage-expire
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/ProblemePartageIndisponible
+      examples:
+        partage-expire:
+          $ref: ../examples/problemes.yaml#/PartageExpire
+PartageRevoque:
+  description: "Lien désactivé : L'artiste a coupé le partage"
+  x-problemes:
+    - partage-revoque
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/ProblemePartageIndisponible
+      examples:
+        partage-revoque:
+          $ref: ../examples/problemes.yaml#/PartageRevoque
+EcoutesMaxAtteint:
+  description: "Nombre d'écoutes atteint : Le partage a servi toutes ses écoutes"
+  x-problemes:
+    - ecoutes-max-atteint
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/ProblemePartageIndisponible
+      examples:
+        ecoutes-max-atteint:
+          $ref: ../examples/problemes.yaml#/EcoutesMaxAtteint
+LienExpire:
+  description: "Lien expiré : Lien de connexion ou de confirmation périmé ou déjà utilisé"
+  x-problemes:
+    - lien-expire
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        lien-expire:
+          $ref: ../examples/problemes.yaml#/LienExpire
+FichierTropLourd:
+  description: "Fichier trop lourd : Audio de plus de 200 Mo ou image de plus de 5 Mo"
+  x-problemes:
+    - fichier-trop-lourd
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        fichier-trop-lourd:
+          $ref: ../examples/problemes.yaml#/FichierTropLourd
+FormatAudioNonSupporte:
+  description: "Format audio non supporté : Autre que audio/wav, mpeg, flac ou aiff, ou fichier illisible"
+  x-problemes:
+    - format-audio-non-supporte
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        format-audio-non-supporte:
+          $ref: ../examples/problemes.yaml#/FormatAudioNonSupporte
+FormatImageNonSupporte:
+  description: "Format d'image non supporté : Autre que image/jpeg ou image/png"
+  x-problemes:
+    - format-image-non-supporte
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        format-image-non-supporte:
+          $ref: ../examples/problemes.yaml#/FormatImageNonSupporte
+FormatNonSupporte:
+  description: "Format non supporté : Corps envoyé dans un autre format que application/json"
+  x-problemes:
+    - format-non-supporte
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        format-non-supporte:
+          $ref: ../examples/problemes.yaml#/FormatNonSupporte
+ValeursInvalides:
+  description:
+    "La requête contient des valeurs invalides : JSON lisible mais valeurs fausses ; errors[] avec un
+    pointer par champ (RFC 6901)"
+  x-problemes:
+    - valeurs-invalides
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/ProblemeValidation
+      examples:
+        valeurs-invalides:
+          $ref: ../examples/problemes.yaml#/ValeursInvalides
+FiltreInvalide:
+  description: "Filtre invalide : Paramètre de requête inconnu ou mal formé"
+  x-problemes:
+    - filtre-invalide
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        filtre-invalide:
+          $ref: ../examples/problemes.yaml#/FiltreInvalide
+PositionHorsDuree:
+  description: "Position hors du son : Position ou extrait au-delà de la durée"
+  x-problemes:
+    - position-hors-duree
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        position-hors-duree:
+          $ref: ../examples/problemes.yaml#/PositionHorsDuree
+DureeIncompatible:
+  description: "Durée incompatible : La version diffère de plus d'une seconde de la principale"
+  x-problemes:
+    - duree-incompatible
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        duree-incompatible:
+          $ref: ../examples/problemes.yaml#/DureeIncompatible
+SonInconnu:
+  description: "Son inconnu : La liste du projet contient un son qui n'est pas à l'artiste"
+  x-problemes:
+    - son-inconnu
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        son-inconnu:
+          $ref: ../examples/problemes.yaml#/SonInconnu
+AucunSonRetenu:
+  description: "Aucun son retenu : On ne valide pas une tracklist vide"
+  x-problemes:
+    - aucun-son-retenu
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        aucun-son-retenu:
+          $ref: ../examples/problemes.yaml#/AucunSonRetenu
+OptionInconnue:
+  description: "Option inconnue : L'option n'appartient pas à ce sondage"
+  x-problemes:
+    - option-inconnue
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        option-inconnue:
+          $ref: ../examples/problemes.yaml#/OptionInconnue
+VersionInconnue:
+  description: "Version inconnue : La version n'appartient pas à ce son"
+  x-problemes:
+    - version-inconnue
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        version-inconnue:
+          $ref: ../examples/problemes.yaml#/VersionInconnue
+MotDePasseIncorrect:
+  description: "Mot de passe actuel incorrect : L'ancien mot de passe ne correspond pas"
+  x-problemes:
+    - mot-de-passe-incorrect
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        mot-de-passe-incorrect:
+          $ref: ../examples/problemes.yaml#/MotDePasseIncorrect
+ConfirmationInvalide:
+  description: "Confirmation invalide : Il faut écrire « SUPPRIMER »"
+  x-problemes:
+    - confirmation-invalide
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        confirmation-invalide:
+          $ref: ../examples/problemes.yaml#/ConfirmationInvalide
+CodeInvalide:
+  description: "Code invalide : Code de double authentification faux (V2)"
+  x-problemes:
+    - code-invalide
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        code-invalide:
+          $ref: ../examples/problemes.yaml#/CodeInvalide
+TropDeRequetes:
+  description: "Trop de requêtes : Limite de débit dépassée, avec Retry-After (journées 5-6)"
+  x-problemes:
+    - trop-de-requetes
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
+    Retry-After:
+      $ref: ../headers.yaml#/RetryAfter
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        trop-de-requetes:
+          $ref: ../examples/problemes.yaml#/TropDeRequetes
+ErreurInterne:
+  description: "Internal Server Error : Erreur inattendue : la pile reste dans les journaux, jamais dans la réponse"
+  x-problemes:
+    - about:blank
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        about-blank:
+          $ref: ../examples/problemes.yaml#/ErreurInterne
+ServiceIndisponible:
+  description: "Service indisponible : Une dépendance (base, stockage, file) ne répond pas"
+  x-problemes:
+    - service-indisponible
+  headers:
+    Content-Language:
+      $ref: ../headers.yaml#/ContentLanguage
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../schemas/communs.yaml#/Probleme
+      examples:
+        service-indisponible:
+          $ref: ../examples/problemes.yaml#/ServiceIndisponible
