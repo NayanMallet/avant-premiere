@@ -1,7 +1,6 @@
 /**
  * Conventional Commits, description en français.
  * Exemple : feat(sondages): refuser un second vote (R1)
- * @type {import("@commitlint/types").UserConfig}
  */
 const config = {
   extends: ["@commitlint/config-conventional"],

@@ -6,3 +6,6 @@ packages:
 saveExact: true
 # Une dépendance n'est visible que du paquet qui la déclare.
 hoistPattern: []
+minimumReleaseAgeExclude:
+  - dependency-cruiser@18.9.1
+  - knip@6.54.0
