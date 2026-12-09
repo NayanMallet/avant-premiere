@@ -1,0 +1,12 @@
+{
+  "extends": "@avant-premiere/tooling/tsconfig/node.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist/tsc",
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": ["src", "test", "spectral/fonctions", "vitest.config.ts"]
+}
