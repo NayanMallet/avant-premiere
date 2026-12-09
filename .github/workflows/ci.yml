@@ -1,0 +1,99 @@
+# Intégration continue : chaque PR et chaque poussée sur main passent pnpm verify.
+# Les actions tierces sont épinglées par SHA (la version est en commentaire) :
+# Renovate les met à jour, une étiquette déplacée ne peut rien injecter.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  REDOCLY_TELEMETRY: "off"
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Installer les dépendances
+        run: pnpm install --frozen-lockfile
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Types générés depuis le contrat
+        run: pnpm generate
+
+      - name: ESLint
+        run: pnpm lint
+
+      - name: Typage
+        run: pnpm typecheck
+
+      - name: Architecture (dependency-cruiser)
+        run: pnpm archi
+
+      - name: Contrat (Spectral, OWASP, Redocly)
+        run: pnpm contrat:lint
+
+      - name: Contrat assemblé à jour
+        run: pnpm contrat:a-jour
+
+      - name: Code mort (knip)
+        run: pnpm knip
+
+      - name: Tests et couverture
+        run: pnpm test
+
+      - name: Rapports de couverture
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: couverture
+          path: "**/coverage/"
+          if-no-files-found: ignore
+          retention-days: 14
+
+  commits:
+    name: commits (Conventional Commits)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Vérifier les messages de commit de la PR
+        run: >-
+          pnpm exec commitlint
+          --from ${{ github.event.pull_request.base.sha }}
+          --to ${{ github.event.pull_request.head.sha }}
