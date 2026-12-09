@@ -1,0 +1,68 @@
+import { createRouter, createWebHistory } from "vue-router";
+
+import { compteConnecte } from "@/features/compte";
+
+import type { ClientApi } from "@/shared/api/client";
+import type { QueryClient } from "@tanstack/vue-query";
+import type { Router, RouterHistory } from "vue-router";
+
+declare module "vue-router" {
+  interface RouteMeta {
+    /** La page demande une session ; sinon, direction la connexion. */
+    connexionRequise?: boolean;
+    /** Page de connexion : une personne déjà connectée va à son studio. */
+    invitesSeulement?: boolean;
+    titre: string;
+  }
+}
+
+/** Routes de l'application ; chaque page est chargée à la demande (découpage par route). */
+export function creerRouteur(
+  client: ClientApi,
+  cache: QueryClient,
+  historique: RouterHistory = createWebHistory(),
+): Router {
+  const routeur = createRouter({
+    history: historique,
+    routes: [
+      { path: "/", redirect: "/studio", meta: { titre: "Avant-première" } },
+      {
+        path: "/connexion",
+        component: () => import("@/pages/ConnexionPage.vue"),
+        meta: { titre: "Connexion", invitesSeulement: true },
+      },
+      {
+        path: "/connexion/lien/:jeton",
+        component: () => import("@/pages/LienConnexionPage.vue"),
+        props: true,
+        meta: { titre: "Connexion par lien" },
+      },
+      {
+        path: "/studio",
+        component: () => import("@/pages/StudioPage.vue"),
+        meta: { titre: "Studio", connexionRequise: true },
+      },
+      {
+        path: "/:chemin(.*)*",
+        component: () => import("@/pages/PageIntrouvable.vue"),
+        meta: { titre: "Page introuvable" },
+      },
+    ],
+  });
+
+  routeur.beforeEach(async (vers) => {
+    if (vers.meta.connexionRequise !== true && vers.meta.invitesSeulement !== true) return true;
+    const compte = await compteConnecte(client, cache);
+    if (vers.meta.connexionRequise === true && compte === null) {
+      return { path: "/connexion", query: { suite: vers.fullPath } };
+    }
+    if (vers.meta.invitesSeulement === true && compte !== null) return { path: "/studio" };
+    return true;
+  });
+
+  routeur.afterEach((vers) => {
+    document.title = `${vers.meta.titre} · Avant-première`;
+  });
+
+  return routeur;
+}
