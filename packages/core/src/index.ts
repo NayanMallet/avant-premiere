@@ -22,6 +22,7 @@ export * from "./application/comptes/lire-mon-compte.js";
 export * from "./application/comptes/modifier-mon-compte.js";
 export * from "./application/invites/creer-invite.js";
 export * from "./application/invites/modifier-mon-invite.js";
+export type * from "./application/sessions/demarrer-session.js";
 export * from "./application/sessions/demander-lien-connexion.js";
 export * from "./application/sessions/fermer-session.js";
 export * from "./application/sessions/identifier.js";

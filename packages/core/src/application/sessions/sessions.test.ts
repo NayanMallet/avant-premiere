@@ -113,6 +113,7 @@ describe("identifier la personne", () => {
         role: "artiste",
         sessionId: session.id,
         sessionExpireLe: session.expireLe,
+        sessionProlongee: false,
       },
       invite: null,
     });
@@ -162,6 +163,7 @@ describe("identifier la personne", () => {
 
     const attendue = monde.horloge.maintenant().getTime() + DUREE_SESSION_MS;
     expect(identite.compte?.sessionExpireLe.getTime()).toBe(attendue);
+    expect(identite.compte?.sessionProlongee).toBe(true);
     expect(monde.depots.sessions.lignes.get(session.id)?.expireLe.getTime()).toBe(attendue);
   });
 

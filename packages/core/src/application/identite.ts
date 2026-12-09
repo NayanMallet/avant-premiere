@@ -8,6 +8,8 @@ export interface CompteConnecte {
   readonly role: Role;
   readonly sessionId: IdSession;
   readonly sessionExpireLe: Date;
+  /** Vrai si cette requête a repoussé l'expiration : le cookie doit suivre. */
+  readonly sessionProlongee: boolean;
 }
 
 export interface InviteReconnu {

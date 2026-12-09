@@ -49,12 +49,13 @@ export class Identifier {
     }
     const compte = await comptes.trouverParId(session.compteId);
     if (compte === null) return null;
-    let expireLe = session.expireLe;
-    if (doitProlonger(session, maintenant)) {
-      expireLe = nouvelleExpiration(maintenant);
-      await sessions.prolonger(session.id, expireLe);
+    const connecte = { id: compte.id, role: compte.role, sessionId: session.id };
+    if (!doitProlonger(session, maintenant)) {
+      return { ...connecte, sessionExpireLe: session.expireLe, sessionProlongee: false };
     }
-    return { id: compte.id, role: compte.role, sessionId: session.id, sessionExpireLe: expireLe };
+    const expireLe = nouvelleExpiration(maintenant);
+    await sessions.prolonger(session.id, expireLe);
+    return { ...connecte, sessionExpireLe: expireLe, sessionProlongee: true };
   }
 
   private async invite(jeton: string | undefined): Promise<InviteReconnu | null> {

@@ -26,14 +26,22 @@ export class HorlogeFixe implements Horloge {
   }
 }
 
-/** TypeID déterministes : un compteur encodé sur 26 caractères base32. */
+/** Alphabet base32 de Crockford, celui des TypeID. */
+const CROCKFORD = "0123456789abcdefghjkmnpqrstvwxyz";
+
+/** TypeID déterministes : un compteur encodé en base32 de Crockford sur 26 caractères. */
 export class IdsSequentiels implements GenerateurIds {
   private compteur = 0;
 
   generer<T extends TypeIdentifiant>(type: T): Identifiants[T] {
     this.compteur += 1;
-    const suffixe = this.compteur.toString(32).padStart(26, "0");
-    return `${PREFIXES_ID[type]}_${suffixe}` as Identifiants[T];
+    let reste = this.compteur;
+    let suffixe = "";
+    do {
+      suffixe = `${CROCKFORD.charAt(reste % 32)}${suffixe}`;
+      reste = Math.floor(reste / 32);
+    } while (reste > 0);
+    return `${PREFIXES_ID[type]}_${suffixe.padStart(26, "0")}` as Identifiants[T];
   }
 }
 
