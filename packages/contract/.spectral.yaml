@@ -1,0 +1,43 @@
+# Lint du contrat assemblé (openapi.yaml).
+# Trois sources de règles : celles de Spectral pour OpenAPI, le ruleset OWASP API
+# Security Top 10 2023, et les règles maison du projet (spectral/regles-maison.yaml).
+# Toute règle désactivée l'est ici, avec sa justification.
+extends:
+  - [spectral:oas, all]
+  - "@stoplight/spectral-owasp-ruleset"
+  - ./spectral/regles-maison.yaml
+
+rules:
+  # Les tags suivent le parcours métier (comptes → sondages → statistiques), pas l'alphabet.
+  openapi-tags-alphabetical: off
+  # La licence du projet reste à choisir par son auteur ; l'URL viendra avec elle.
+  license-url: off
+  # Le contact passe par le dépôt GitHub : aucune adresse personnelle dans le contrat.
+  contact-properties: off
+  # Une ressource privée répond 404, jamais 401 ni 403, à qui n'y a pas accès,
+  # y compris sans session (on ne révèle pas son existence, OWASP API1). Le 401
+  # n'est déclaré que sur les lignes de la table qui le prévoient.
+  owasp:api8:2023-define-error-responses-401: off
+  # Les opérations sans corps ni paramètre de requête n'ont rien à valider : un
+  # identifiant de chemin mal formé est traité comme inconnu (404).
+  owasp:api8:2023-define-error-validation: off
+
+  # Remplacées par la règle maison « operation-publique-justifiee » : une opération
+  # sans authentification est permise, mais doit dire pourquoi (x-acces-public).
+  owasp:api2:2023-read-restricted: off
+  owasp:api2:2023-write-restricted: off
+
+overrides:
+  # Catalogue complet des erreurs : certaines sont servies globalement par le
+  # serveur (405 methode-non-autorisee) sans être attachées à une opération.
+  - files:
+      - "openapi.yaml#/components/responses"
+      - "openapi.yaml#/components/examples"
+    rules:
+      oas3-unused-component: off
+  # components.headers est le catalogue des en-têtes, pas une réponse : la règle
+  # CORS le prend à tort pour un jeu d'en-têtes de réponse.
+  - files:
+      - "openapi.yaml#/components/headers"
+    rules:
+      owasp:api8:2023-define-cors-origin: off
