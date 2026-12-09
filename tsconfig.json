@@ -4,6 +4,7 @@
   "references": [
     { "path": "./packages/contract" },
     { "path": "./packages/core" },
-    { "path": "./packages/infra" }
+    { "path": "./packages/infra" },
+    { "path": "./apps/api" }
   ]
 }

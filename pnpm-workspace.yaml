@@ -30,3 +30,16 @@ packageExtensions:
   drizzle-kit:
     peerDependencies:
       drizzle-orm: "*"
+  # Les plugins Fastify complètent les types de « fastify » sans le déclarer.
+  "@fastify/cookie":
+    peerDependencies:
+      fastify: "*"
+  "@fastify/cors":
+    peerDependencies:
+      fastify: "*"
+  "@fastify/helmet":
+    peerDependencies:
+      fastify: "*"
+  "@fastify/rate-limit":
+    peerDependencies:
+      fastify: "*"

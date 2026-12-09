@@ -1,0 +1,37 @@
+{
+  "name": "@avant-premiere/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "API REST d'Avant-première : adaptateur HTTP Fastify et racine de composition.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/serveur.ts",
+    "start": "tsx src/serveur.ts",
+    "migrer": "tsx --env-file-if-exists=../../.env src/migrer.ts",
+    "typecheck": "tsc --build",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@avant-premiere/contract": "workspace:*",
+    "@avant-premiere/core": "workspace:*",
+    "@avant-premiere/infra": "workspace:*",
+    "@fastify/cookie": "11.1.5",
+    "@fastify/cors": "11.4.3",
+    "@fastify/helmet": "13.2.1",
+    "@fastify/rate-limit": "11.3.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "fastify": "5.12.8",
+    "tsx": "4.23.15",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@avant-premiere/tooling": "workspace:*",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
