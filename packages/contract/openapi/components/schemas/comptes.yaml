@@ -1,0 +1,429 @@
+# Schémas du domaine « comptes ».
+Role:
+  type: string
+  enum:
+    - artiste
+    - auditeur
+Langue:
+  description: Langue de l'interface.
+  type: string
+  enum:
+    - fr
+    - en
+    - es
+MotDePasse:
+  type: string
+  description: "Mot de passe : 12 caractères au moins. Jamais renvoyé."
+  minLength: 12
+  maxLength: 128
+  pattern: ^[^\x00-\x1F\x7F]*$
+  writeOnly: true
+CreationCompte:
+  type: object
+  description:
+    Inscription. motDePasse est obligatoire pour un artiste et interdit pour un auditeur, qui se connecte
+    par lien e-mail.
+  required:
+    - email
+    - prenom
+    - role
+  properties:
+    email:
+      $ref: ./communs.yaml#/Email
+    prenom:
+      $ref: ./communs.yaml#/Prenom
+    role:
+      $ref: "#/Role"
+    motDePasse:
+      $ref: "#/MotDePasse"
+    jetonInvite:
+      type: string
+      description:
+        Invité dont les écoutes, commentaires et votes sont rattachés au nouveau compte (« Garde tes
+        sons »). Pris en compte seulement s'il correspond au cookie d'invité présenté.
+      minLength: 28
+      maxLength: 28
+      pattern: ^i_[0-7][0-9a-hjkmnp-tv-z]{25}$
+  additionalProperties: false
+Compte:
+  type: object
+  required:
+    - id
+    - email
+    - prenom
+    - role
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdCompte
+    email:
+      $ref: ./communs.yaml#/Email
+    prenom:
+      $ref: ./communs.yaml#/Prenom
+    role:
+      $ref: "#/Role"
+    langue:
+      $ref: "#/Langue"
+    suppressionPrevueLe:
+      type:
+        - string
+        - "null"
+      description: Date d'effacement si une suppression est demandée.
+      format: date-time
+      maxLength: 35
+    creeLe:
+      type: string
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
+ResumeCompte:
+  type: object
+  required:
+    - id
+    - prenom
+    - role
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdCompte
+    prenom:
+      $ref: ./communs.yaml#/Prenom
+    role:
+      $ref: "#/Role"
+  additionalProperties: false
+Session:
+  type: object
+  description: Session ouverte. Le jeton voyage dans un cookie httpOnly, jamais dans le corps.
+  required:
+    - compte
+    - expireLe
+  properties:
+    compte:
+      $ref: "#/ResumeCompte"
+    expireLe:
+      type: string
+      description: Expiration glissante de la session.
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
+ConnexionMotDePasse:
+  type: object
+  required:
+    - email
+    - motDePasse
+  properties:
+    email:
+      $ref: ./communs.yaml#/Email
+    motDePasse:
+      $ref: "#/MotDePasse"
+  additionalProperties: false
+DemandeLienConnexion:
+  type: object
+  required:
+    - email
+  properties:
+    email:
+      $ref: ./communs.yaml#/Email
+  additionalProperties: false
+ModificationCompte:
+  type: object
+  minProperties: 1
+  properties:
+    prenom:
+      $ref: ./communs.yaml#/Prenom
+    langue:
+      $ref: "#/Langue"
+  additionalProperties: false
+ChangementMotDePasse:
+  type: object
+  required:
+    - ancien
+    - nouveau
+  properties:
+    ancien:
+      $ref: "#/MotDePasse"
+    nouveau:
+      $ref: "#/MotDePasse"
+  additionalProperties: false
+ChangementEmail:
+  type: object
+  required:
+    - nouvelEmail
+  properties:
+    nouvelEmail:
+      $ref: ./communs.yaml#/Email
+  additionalProperties: false
+PreferencesNouveauxSons:
+  type: object
+  required:
+    - visibilite
+    - commentairesAutorises
+    - votesAutorises
+    - telechargementAutorise
+    - qualiteStudio
+    - genre
+  properties:
+    visibilite:
+      $ref: ./communs.yaml#/Visibilite
+    commentairesAutorises:
+      type: boolean
+    votesAutorises:
+      type: boolean
+    telechargementAutorise:
+      description: Coupé par défaut.
+      type: boolean
+    qualiteStudio:
+      description: Garder le fichier original en qualité studio.
+      type: boolean
+    genre:
+      oneOf:
+        - $ref: ./communs.yaml#/Genre
+        - type: "null"
+  additionalProperties: false
+PreferencesPartages:
+  type: object
+  required:
+    - expirationJours
+    - ecoutesMax
+    - anonymatAutorise
+    - aveugle
+  properties:
+    expirationJours:
+      description: "Durée de vie d'un nouveau lien ; null : jamais."
+      type:
+        - integer
+        - "null"
+      format: int32
+      minimum: 1
+      maximum: 365
+    ecoutesMax:
+      description: "Nombre d'écoutes d'un nouveau lien ; null : illimité."
+      type:
+        - integer
+        - "null"
+      format: int32
+      minimum: 1
+      maximum: 10000
+    anonymatAutorise:
+      type: boolean
+    aveugle:
+      description: Avis à l'aveugle, activé par défaut.
+      type: boolean
+  additionalProperties: false
+Preferences:
+  type: object
+  description: Valeurs par défaut des écrans 4 et 8.
+  required:
+    - nouveauxSons
+    - partages
+  properties:
+    nouveauxSons:
+      $ref: "#/PreferencesNouveauxSons"
+    partages:
+      $ref: "#/PreferencesPartages"
+  additionalProperties: false
+Canaux:
+  type: object
+  required:
+    - email
+    - telephone
+  properties:
+    email:
+      type: boolean
+    telephone:
+      type: boolean
+  additionalProperties: false
+PreferencesNotifications:
+  type: object
+  required:
+    - evenements
+    - heuresCalmes
+  properties:
+    evenements:
+      type: object
+      required:
+        - nouveauCommentaire
+        - nouveauVote
+        - demandeDeLien
+        - premiereEcoute
+        - lienBientotExpire
+        - resumeHebdomadaire
+      properties:
+        nouveauCommentaire:
+          $ref: "#/Canaux"
+        nouveauVote:
+          $ref: "#/Canaux"
+        demandeDeLien:
+          $ref: "#/Canaux"
+        premiereEcoute:
+          $ref: "#/Canaux"
+        lienBientotExpire:
+          $ref: "#/Canaux"
+        resumeHebdomadaire:
+          $ref: "#/Canaux"
+      additionalProperties: false
+    heuresCalmes:
+      type:
+        - object
+        - "null"
+      required:
+        - debut
+        - fin
+      properties:
+        debut:
+          type: string
+          description: Heure locale HH:MM.
+          maxLength: 5
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+        fin:
+          type: string
+          description: Heure locale HH:MM.
+          maxLength: 5
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+      additionalProperties: false
+  additionalProperties: false
+Stockage:
+  type: object
+  description: Espace utilisé, en octets.
+  required:
+    - utiliseOctets
+    - limiteOctets
+    - detail
+  properties:
+    utiliseOctets:
+      type: integer
+      format: int64
+      minimum: 0
+      maximum: 10000000000000
+    limiteOctets:
+      type: integer
+      format: int64
+      minimum: 0
+      maximum: 10000000000000
+    detail:
+      type: object
+      required:
+        - originaux
+        - versions
+        - pochettes
+      properties:
+        originaux:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 10000000000000
+        versions:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 10000000000000
+        pochettes:
+          type: integer
+          format: int64
+          minimum: 0
+          maximum: 10000000000000
+      additionalProperties: false
+  additionalProperties: false
+ElementBibliotheque:
+  type: object
+  required:
+    - sonId
+    - titre
+    - artiste
+    - reprise
+    - ajouteLe
+  properties:
+    sonId:
+      $ref: ./communs.yaml#/IdSon
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    artiste:
+      $ref: ./communs.yaml#/ArtisteResume
+    reprise:
+      type:
+        - object
+        - "null"
+      description: Où reprendre l'écoute.
+      required:
+        - versionId
+        - positionMs
+      properties:
+        versionId:
+          $ref: ./communs.yaml#/IdVersion
+        positionMs:
+          $ref: ./communs.yaml#/PositionMs
+      additionalProperties: false
+    ajouteLe:
+      type: string
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
+Bibliotheque:
+  type: object
+  required:
+    - elements
+    - pagination
+  properties:
+    elements:
+      type: array
+      maxItems: 50
+      items:
+        $ref: "#/ElementBibliotheque"
+    pagination:
+      $ref: ./communs.yaml#/Pagination
+  additionalProperties: false
+Export:
+  type: object
+  required:
+    - id
+    - statut
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdExport
+    statut:
+      type: string
+      enum:
+        - en_preparation
+        - pret
+        - expire
+    url:
+      type: string
+      description: URL signée de l'archive ZIP, quand elle est prête.
+      format: uri
+      maxLength: 2048
+    expireLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+DemandeSuppression:
+  type: object
+  required:
+    - confirmation
+  properties:
+    confirmation:
+      type: string
+      const: SUPPRIMER
+      description: Il faut écrire SUPPRIMER.
+  additionalProperties: false
+SuppressionCompte:
+  type: object
+  required:
+    - demandeeLe
+    - effectiveLe
+  properties:
+    demandeeLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    effectiveLe:
+      type: string
+      description: Effacement réel, à J+30.
+      format: date-time
+      maxLength: 35
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false

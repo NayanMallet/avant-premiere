@@ -1,0 +1,426 @@
+# Points d'entrée du domaine « partages ». Une clé par chemin, référencée depuis openapi.yaml.
+partages:
+  post:
+    operationId: creerPartage
+    summary: Créer un lien de partage
+    description: |-
+      Toujours privé. Jeton aléatoire de 128 bits au moins, jamais dérivé du titre.
+
+      **Qui :** propriétaire de la cible. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R12 : Un son en traitement ne se partage pas et ne devient pas public
+
+      **Écrans de la maquette :** 4.
+    tags:
+      - Partages
+    x-version: V1
+    x-ligne-contrat: 55
+    x-regles-metier:
+      - R12
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/partages.yaml#/CreationPartage
+          example:
+            cible:
+              type: son
+              id: so_01jfq8m4w6x2t9r3k5n7p00012
+            expireLe: "2026-12-15T23:59:00+01:00"
+            ecoutesMax: 50
+            aveugle: true
+            sondageId: sd_01jfq8m4w6x2t9r3k5n7p00005
+    responses:
+      "201":
+        description: "Partage créé ; Location : /partages/{jeton}."
+        headers:
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/partages.yaml#/Partage
+            example:
+              jeton: Xk9fQ2vR7tLm4NaB8cWz3Q
+              url: https://avantpremiere.app/p/Xk9fQ2vR7tLm4NaB8cWz3Q
+              cible:
+                type: son
+                id: so_01jfq8m4w6x2t9r3k5n7p00012
+              sondageId: sd_01jfq8m4w6x2t9r3k5n7p00005
+              expireLe: "2026-12-15T23:59:00+01:00"
+              ecoutesMax: 50
+              ecoutesUtilisees: 0
+              commentairesAutorises: true
+              anonymatAutorise: true
+              aveugle: true
+              statut: actif
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/SonPasPret
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  get:
+    operationId: listerPartages
+    summary: Lister mes partages
+    description: |-
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 2, 3.
+    tags:
+      - Partages
+    x-version: V1
+    x-ligne-contrat: 56
+    parameters:
+      - name: cible_type
+        in: query
+        required: false
+        description: Filtrer par type de cible.
+        schema:
+          $ref: ../components/schemas/partages.yaml#/TypeCible
+      - name: cible_id
+        in: query
+        required: false
+        description: Filtrer par cible.
+        schema:
+          type: string
+          minLength: 29
+          maxLength: 40
+          pattern: ^[^\x00-\x1F\x7F]*$
+      - name: actif
+        in: query
+        required: false
+        description: Seulement les partages actifs, ou seulement les autres.
+        schema:
+          type: boolean
+      - $ref: ../components/parameters.yaml#/Page
+      - $ref: ../components/parameters.yaml#/Limite
+    responses:
+      "200":
+        description: Page de partages.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/partages.yaml#/ListePartages
+            example:
+              elements:
+                - jeton: Xk9fQ2vR7tLm4NaB8cWz3Q
+                  cible:
+                    type: son
+                    id: so_01jfq8m4w6x2t9r3k5n7p00012
+                  statut: actif
+                  ecoutesUtilisees: 14
+              pagination:
+                page: 1
+                limit: 20
+                total: 3
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+partages-jeton:
+  get:
+    operationId: ouvrirPartage
+    summary: Ouvrir un lien de partage
+    description: |-
+      Un 410 donne le nom de l'artiste, jamais le titre du son. Un GET ne modifie rien.
+
+      **Qui :** quiconque a le lien. Accessible sans authentification.
+
+      **Règles métier :**
+      - R10 : Un lien expiré, révoqué ou épuisé ne donne plus accès
+
+      **Écrans de la maquette :** 1, 5, 13.
+    tags:
+      - Partages
+    x-version: V1
+    x-ligne-contrat: 57
+    x-regles-metier:
+      - R10
+    security: []
+    x-acces-public: Le jeton du partage, secret de 128 bits, est la preuve d'accès.
+    responses:
+      "200":
+        description: La cible et les liens pour écouter, commenter et voter.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/partages.yaml#/PartageOuvert
+            example:
+              artiste:
+                slug: nayan
+                nomScene: Nayan
+              cible:
+                type: son
+                id: so_01jfq8m4w6x2t9r3k5n7p00012
+                titre: Minuit sur la Garonne
+                dureeMs: 192000
+                versions:
+                  - id: v_01jfq8m4w6x2t9r3k5n7p00021
+                    libelle: Mix 1 · basse ronde
+                  - id: v_01jfq8m4w6x2t9r3k5n7p00022
+                    libelle: Mix 2 · voix en avant
+              expireLe: "2026-12-15T23:59:00+01:00"
+              aveugle: true
+              anonymatAutorise: true
+              liens:
+                ecouter:
+                  href: /v1/ecoutes
+                  methode: POST
+                sondage:
+                  href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00005
+      "404":
+        $ref: ../components/responses/problemes.yaml#/PartageInconnu
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "410":
+        description:
+          Lien expiré (partage-expire) ; Lien désactivé (partage-revoque) ; Nombre d'écoutes atteint
+          (ecoutes-max-atteint)
+        x-problemes:
+          - partage-expire
+          - partage-revoque
+          - ecoutes-max-atteint
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              $ref: ../components/schemas/communs.yaml#/ProblemePartageIndisponible
+            examples:
+              partage-expire:
+                $ref: ../components/examples/problemes.yaml#/PartageExpire
+              partage-revoque:
+                $ref: ../components/examples/problemes.yaml#/PartageRevoque
+              ecoutes-max-atteint:
+                $ref: ../components/examples/problemes.yaml#/EcoutesMaxAtteint
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/JetonPartageChemin
+partages-jeton-revocation:
+  post:
+    operationId: revoquerPartage
+    summary: Révoquer un partage
+    description: |-
+      Action métier = ressource. La trace permet de répondre 410.
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 4.
+    tags:
+      - Partages
+    x-version: V1
+    x-ligne-contrat: 58
+    x-sans-location: "La révocation est une sous-ressource unique du partage : /partages/{jeton}/revocation."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/partages.yaml#/DemandeRevocation
+          example:
+            motif: lien transféré hors du cercle
+    responses:
+      "201":
+        description: Partage révoqué ; le lien répond désormais 410.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/partages.yaml#/Revocation
+            example:
+              jeton: Xk9fQ2vR7tLm4NaB8cWz3Q
+              revoqueLe: "2026-12-10T19:12:00+01:00"
+              motif: lien transféré hors du cercle
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "404":
+        $ref: ../components/responses/problemes.yaml#/PartageInconnu
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/PartageDejaRevoque
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/JetonPartageChemin
+partages-jeton-demandes:
+  post:
+    operationId: demanderNouveauLien
+    summary: Demander un nouveau lien
+    description: |-
+      « Demander un nouveau lien ». Jamais proposé pour un lien inconnu.
+
+      **Qui :** qui a un lien expiré, révoqué ou épuisé. Accessible sans authentification.
+
+      **Règles métier :**
+      - R16 : On ne demande un nouveau lien que pour un lien expiré, révoqué ou épuisé
+
+      **Écrans de la maquette :** 13.
+    tags:
+      - Partages
+    x-version: V1
+    x-ligne-contrat: 59
+    x-regles-metier:
+      - R16
+    security: []
+    x-acces-public: "Le proche n'a plus d'accès valide : c'est précisément ce qu'il signale."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/partages.yaml#/CreationDemandeLien
+          example:
+            prenom: Hugo
+            email: hugo@example.com
+    responses:
+      "202":
+        description: Demande transmise à l'artiste.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "404":
+        $ref: ../components/responses/problemes.yaml#/PartageInconnu
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/PartageEncoreValide
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  get:
+    operationId: listerDemandesLien
+    summary: Lister les demandes de nouveau lien
+    description: |-
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 2.
+    tags:
+      - Partages
+    x-version: V1
+    x-ligne-contrat: 60
+    parameters:
+      - $ref: ../components/parameters.yaml#/Page
+      - $ref: ../components/parameters.yaml#/Limite
+    responses:
+      "200":
+        description: Page de demandes.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/partages.yaml#/ListeDemandesLien
+            example:
+              elements:
+                - id: d_01jfq8m4w6x2t9r3k5n7p00009
+                  prenom: Hugo
+                  email: hugo@example.com
+                  demandeeLe: "2026-12-16T09:12:00+01:00"
+              pagination:
+                page: 1
+                limit: 20
+                total: 1
+      "404":
+        $ref: ../components/responses/problemes.yaml#/PartageInconnu
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/JetonPartageChemin

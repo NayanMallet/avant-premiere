@@ -1,0 +1,28 @@
+# Dépendances et caches
+node_modules/
+.pnpm-store/
+.turbo/
+.eslintcache
+
+# Sorties de build et de tests
+dist/
+coverage/
+reports/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Environnement local : jamais de secret dans le dépôt
+.env
+.env.*
+!.env.example
+
+# Divers
+.DS_Store
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Types générés depuis le contrat (pnpm --filter @avant-premiere/contract generate)
+packages/contract/src/generated/

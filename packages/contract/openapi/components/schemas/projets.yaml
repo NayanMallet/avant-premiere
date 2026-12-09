@@ -1,0 +1,397 @@
+# Schémas du domaine « projets ».
+CreationProjet:
+  type: object
+  required:
+    - titre
+    - type
+  properties:
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    type:
+      $ref: ./communs.yaml#/TypeProjet
+    sortiePrevueLe:
+      type:
+        - string
+        - "null"
+      format: date
+      maxLength: 10
+    genre:
+      oneOf:
+        - $ref: ./communs.yaml#/Genre
+        - type: "null"
+    description:
+      type:
+        - string
+        - "null"
+      maxLength: 500
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    visibilite:
+      $ref: ./communs.yaml#/Visibilite
+    placesVisees:
+      description: Nombre de sons visés dans la tracklist.
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 40
+  additionalProperties: false
+ModificationProjet:
+  type: object
+  minProperties: 1
+  properties:
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    type:
+      $ref: ./communs.yaml#/TypeProjet
+    sortiePrevueLe:
+      type:
+        - string
+        - "null"
+      format: date
+      maxLength: 10
+    genre:
+      oneOf:
+        - $ref: ./communs.yaml#/Genre
+        - type: "null"
+    description:
+      type:
+        - string
+        - "null"
+      maxLength: 500
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    visibilite:
+      $ref: ./communs.yaml#/Visibilite
+    placesVisees:
+      description: Nombre de sons visés dans la tracklist.
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 40
+  additionalProperties: false
+Projet:
+  type: object
+  required:
+    - id
+    - titre
+    - type
+    - valide
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdProjet
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    type:
+      $ref: ./communs.yaml#/TypeProjet
+    sortiePrevueLe:
+      type:
+        - string
+        - "null"
+      format: date
+      maxLength: 10
+    genre:
+      oneOf:
+        - $ref: ./communs.yaml#/Genre
+        - type: "null"
+    description:
+      type:
+        - string
+        - "null"
+      maxLength: 500
+      pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
+    visibilite:
+      $ref: ./communs.yaml#/Visibilite
+    placesVisees:
+      description: Nombre de sons visés dans la tracklist.
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 40
+    pochetteUrl:
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
+    valide:
+      description: Tracklist validée, donc verrouillée.
+      type: boolean
+    tracklist:
+      type: array
+      description: Les sons « retenu », dans l'ordre.
+      maxItems: 40
+      items:
+        $ref: ./communs.yaml#/IdSon
+    creeLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+ProjetResume:
+  type: object
+  required:
+    - id
+    - type
+    - titre
+    - sons
+    - valide
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdProjet
+    type:
+      $ref: ./communs.yaml#/TypeProjet
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    sons:
+      description: Nombre de sons du projet.
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 200
+    placesVisees:
+      type:
+        - integer
+        - "null"
+      format: int32
+      minimum: 1
+      maximum: 40
+    valide:
+      type: boolean
+  additionalProperties: false
+ListeProjets:
+  type: object
+  required:
+    - elements
+    - pagination
+  properties:
+    elements:
+      type: array
+      maxItems: 50
+      items:
+        $ref: "#/ProjetResume"
+    pagination:
+      $ref: ./communs.yaml#/Pagination
+  additionalProperties: false
+SonDuProjet:
+  type: object
+  required:
+    - position
+    - sonId
+    - titre
+    - decision
+    - ecoutes
+    - tauxEcouteComplete
+    - reecoutes
+    - votes
+  properties:
+    position:
+      type: integer
+      format: int32
+      minimum: 1
+      maximum: 200
+    sonId:
+      $ref: ./communs.yaml#/IdSon
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    decision:
+      $ref: ./communs.yaml#/Decision
+    ecoutes:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+    tauxEcouteComplete:
+      type:
+        - number
+        - "null"
+      format: double
+      minimum: 0
+      maximum: 1
+    reecoutes:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+    votes:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+  additionalProperties: false
+SonsDuProjet:
+  type: object
+  required:
+    - elements
+  properties:
+    elements:
+      type: array
+      maxItems: 200
+      items:
+        $ref: "#/SonDuProjet"
+  additionalProperties: false
+MiseAJourSonsDuProjet:
+  type: object
+  required:
+    - sons
+  properties:
+    sons:
+      type: array
+      description: "Liste complète et ordonnée : elle remplace la précédente."
+      maxItems: 200
+      items:
+        type: object
+        required:
+          - sonId
+          - decision
+        properties:
+          sonId:
+            $ref: ./communs.yaml#/IdSon
+          decision:
+            $ref: ./communs.yaml#/Decision
+        additionalProperties: false
+  additionalProperties: false
+CritereClassement:
+  type: string
+  enum:
+    - global
+    - retention
+    - reecoutes
+    - votes
+Classement:
+  type: object
+  required:
+    - projetId
+    - critere
+    - elements
+    - calculeLe
+  properties:
+    projetId:
+      $ref: ./communs.yaml#/IdProjet
+    critere:
+      $ref: "#/CritereClassement"
+    elements:
+      type: array
+      maxItems: 200
+      items:
+        type: object
+        required:
+          - rang
+          - sonId
+          - score
+          - tauxEcouteComplete
+          - reecoutes
+          - votes
+        properties:
+          rang:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 200
+          sonId:
+            $ref: ./communs.yaml#/IdSon
+          score:
+            description: Score ramené sur 100.
+            type: integer
+            format: int32
+            minimum: 0
+            maximum: 100
+          tauxEcouteComplete:
+            type:
+              - number
+              - "null"
+            format: double
+            minimum: 0
+            maximum: 1
+          reecoutes:
+            type: integer
+            format: int32
+            minimum: 0
+            maximum: 1000000000
+          votes:
+            type: integer
+            format: int32
+            minimum: 0
+            maximum: 1000000000
+        additionalProperties: false
+    calculeLe:
+      type: string
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
+StatistiquesProjet:
+  type: object
+  required:
+    - projetId
+    - ecoutes
+    - auditeurs
+    - auditeursAnonymes
+    - tauxEcouteComplete
+    - votes
+  properties:
+    projetId:
+      $ref: ./communs.yaml#/IdProjet
+    ecoutes:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+    auditeurs:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+    auditeursAnonymes:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+    tauxEcouteComplete:
+      type:
+        - number
+        - "null"
+      format: double
+      minimum: 0
+      maximum: 1
+    votes:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+  additionalProperties: false
+Validation:
+  type: object
+  required:
+    - projetId
+    - valideLe
+    - tracklist
+  properties:
+    projetId:
+      $ref: ./communs.yaml#/IdProjet
+    valideLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    tracklist:
+      type: array
+      minItems: 1
+      maxItems: 40
+      items:
+        $ref: ./communs.yaml#/IdSon
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false

@@ -1,0 +1,59 @@
+# Points d'entrée du domaine « soirees-ecoute ». Une clé par chemin, référencée depuis openapi.yaml.
+soirees-ecoute:
+  post:
+    operationId: creerSoiree
+    summary: Créer une soirée d'écoute
+    description: |-
+      La tablette vote avec un jeton d'appareil.
+
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+    tags:
+      - Soirées d'écoute
+    x-version: V2
+    x-ligne-contrat: 86
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/v2.yaml#/CreationSoiree
+          example:
+            projetId: p_01jfq8m4w6x2t9r3k5n7p00003
+            debutLe: "2027-03-20T20:00:00+01:00"
+    responses:
+      "201":
+        description: Soirée créée, avec le code de la tablette.
+        headers:
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/v2.yaml#/Soiree
+            example:
+              id: sr_01jfq8m4w6x2t9r3k5n7p00001
+              projetId: p_01jfq8m4w6x2t9r3k5n7p00003
+              debutLe: "2027-03-20T20:00:00+01:00"
+              code: "482913"
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne

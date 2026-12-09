@@ -1,0 +1,134 @@
+# Règles maison d'Avant-première : elles traduisent les conventions du contrat
+# (onglet « Fiche projet ») et la grille de relecture REST du cours.
+functionsDir: ./fonctions
+functions:
+  - chemins-ressources
+  - operation-publique-justifiee
+  - location-sur-201
+
+rules:
+  chemins-ressources:
+    description: Chemins en minuscules, noms au pluriel ou singletons assumés, jamais de verbe.
+    message: "{{error}}"
+    severity: error
+    given: $.paths
+    then:
+      field: "@key"
+      function: chemins-ressources
+
+  erreurs-en-problem-json:
+    description: Toute réponse 4xx ou 5xx est servie en application/problem+json (RFC 9457), et seulement ainsi.
+    severity: error
+    given: $.paths[*][*].responses[?(@property.match(/^[45]/))].content
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          type: object
+          required: [application/problem+json]
+          propertyNames: { const: application/problem+json }
+
+  erreurs-avec-slug:
+    description: Toute réponse d'erreur liste ses types de problème dans x-problemes.
+    severity: error
+    given: $.paths[*][*].responses[?(@property.match(/^[45]/))]
+    then:
+      field: x-problemes
+      function: truthy
+
+  operation-id-camel-case:
+    description: operationId en camelCase.
+    severity: error
+    given: $.paths[*][get,put,post,patch,delete]
+    then:
+      field: operationId
+      function: pattern
+      functionOptions:
+        match: "^[a-z][a-zA-Z]+$"
+
+  x-version-obligatoire:
+    description: Chaque opération dit si elle est en V1 (implémentée) ou en V2 (décrite seulement).
+    severity: error
+    given: $.paths[*][get,put,post,patch,delete]
+    then:
+      field: x-version
+      function: enumeration
+      functionOptions:
+        values: [V1, V2]
+
+  x-ligne-contrat-obligatoire:
+    description: Chaque opération renvoie à sa ligne de la table du contrat.
+    severity: error
+    given: $.paths[*][get,put,post,patch,delete]
+    then:
+      field: x-ligne-contrat
+      function: truthy
+
+  exemple-de-reponse:
+    description: Toute réponse 2xx avec un corps donne un exemple.
+    severity: error
+    given: $.paths[*][*].responses[?(@property.match(/^2/))].content[*]
+    then:
+      function: xor
+      functionOptions:
+        properties: [example, examples]
+
+  exemple-de-requete:
+    description: Tout corps JSON envoyé donne un exemple.
+    severity: error
+    given: $.paths[*][*].requestBody.content[application/json]
+    then:
+      field: example
+      function: truthy
+
+  corps-ferme:
+    description: Un corps JSON envoyé refuse les propriétés non déclarées (pas d'affectation de masse, OWASP API3).
+    severity: error
+    given: $.paths[*][*].requestBody.content[application/json].schema
+    then:
+      field: additionalProperties
+      function: falsy
+
+  location-sur-201:
+    description: Une création (201) renvoie l'en-tête Location, sauf exception justifiée par x-sans-location.
+    message: "{{error}}"
+    severity: error
+    given: $.paths[*][get,put,post,patch,delete]
+    then:
+      function: location-sur-201
+
+  operation-publique-justifiee:
+    description: Une opération sans authentification dit pourquoi dans x-acces-public.
+    message: "{{error}}"
+    severity: error
+    given: $.paths[*][get,put,post,patch,delete]
+    then:
+      function: operation-publique-justifiee
+
+  parametres-snake-case:
+    description: Paramètres de requête en snake_case.
+    severity: error
+    given: $..parameters[?(@.in == 'query')].name
+    then:
+      function: casing
+      functionOptions:
+        type: snake
+
+  proprietes-camel-case:
+    description: Propriétés JSON en camelCase.
+    severity: error
+    given: $.components.schemas..properties
+    then:
+      field: "@key"
+      function: casing
+      functionOptions:
+        type: camel
+
+  enumerations-minuscules:
+    description: Valeurs d'énumération en minuscules (hors constantes HTTP et versions).
+    severity: error
+    given: $.components.schemas..[?(@.enum && @.type)].enum[*]
+    then:
+      function: pattern
+      functionOptions:
+        match: "^([a-z0-9_]+|-?[a-z][a-zA-Z]+|[A-Z]+|V[0-9])$"

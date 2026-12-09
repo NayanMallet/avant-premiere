@@ -1,0 +1,73 @@
+# En-têtes de réponse réutilisables.
+Location:
+  description: URI de la ressource créée ou suivie.
+  schema:
+    type: string
+    format: uri-reference
+    maxLength: 2048
+SetCookieSession:
+  description:
+    "Cookie de session : `session=<jeton>; Path=/; HttpOnly; Secure; SameSite=Lax`. Le jeton est stocké
+    haché côté serveur."
+  schema:
+    type: string
+    maxLength: 400
+    pattern: ^[^\x00-\x1F\x7F]*$
+SetCookieInvite:
+  description: "Cookie du jeton d'appareil de l'invité : `invite=<jeton>; Path=/; HttpOnly; Secure; SameSite=Lax`."
+  schema:
+    type: string
+    maxLength: 400
+    pattern: ^[^\x00-\x1F\x7F]*$
+RateLimitLimit:
+  description: Nombre de requêtes permises dans la fenêtre courante.
+  schema:
+    type: integer
+    format: int32
+    minimum: 0
+    maximum: 100000
+RateLimitRemaining:
+  description: Requêtes encore permises dans la fenêtre courante.
+  schema:
+    type: integer
+    format: int32
+    minimum: 0
+    maximum: 100000
+RateLimitReset:
+  description: Secondes avant la fin de la fenêtre courante.
+  schema:
+    type: integer
+    format: int32
+    minimum: 0
+    maximum: 86400
+RetryAfter:
+  description: Secondes à attendre avant de réessayer.
+  schema:
+    type: integer
+    format: int32
+    minimum: 0
+    maximum: 86400
+ContentLanguage:
+  description: Langue du titre et du détail.
+  schema:
+    type: string
+    enum:
+      - fr
+ETag:
+  description: Empreinte de la représentation, pour un GET conditionnel (If-None-Match).
+  schema:
+    type: string
+    maxLength: 100
+    pattern: ^[^\x00-\x1F\x7F]*$
+CacheControl:
+  description: "Politique de cache : `private, max-age=60` pour les statistiques recalculées par le worker."
+  schema:
+    type: string
+    maxLength: 100
+    pattern: ^[^\x00-\x1F\x7F]*$
+AccessControlAllowOrigin:
+  description: Présent seulement si l'origine de la requête est dans la liste blanche CORS (l'application web).
+  schema:
+    type: string
+    format: uri
+    maxLength: 200

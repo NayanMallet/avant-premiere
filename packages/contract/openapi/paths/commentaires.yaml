@@ -1,0 +1,252 @@
+# Points d'entrée du domaine « commentaires ». Une clé par chemin, référencée depuis openapi.yaml.
+sons-id-commentaires:
+  post:
+    operationId: commenterSon
+    summary: Commenter un instant du son
+    description: |-
+      « Commenter à 1:12 ».
+
+      **Qui :** auditeur · invité (si le partage l'autorise) · artiste. Session ou jeton d'invité (cookie `invite`).
+
+      **Règles métier :**
+      - R10 : Un lien expiré, révoqué ou épuisé ne donne plus accès
+      - R11 : Un son privé n'existe pas pour qui n'y a pas accès
+      - R14 : Un commentaire ou un extrait tombe dans la durée du son
+      - R15 : Commentaires et anonymat suivent les réglages du partage
+      - R20 : Limites : bio 300, description 500, commentaire 500, 10 tags, 5 liens, 5 genres, 2 à 4 options par sondage
+
+      **Écrans de la maquette :** 1, 3.
+    tags:
+      - Commentaires
+    x-version: V1
+    x-ligne-contrat: 65
+    x-regles-metier:
+      - R10
+      - R11
+      - R14
+      - R15
+      - R20
+    security:
+      - session: []
+      - invite: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/commentaires.yaml#/CreationCommentaire
+          example:
+            positionMs: 74000
+            versionId: v_01jfq8m4w6x2t9r3k5n7p00021
+            texte: Le refrain ici, frissons.
+    responses:
+      "201":
+        description: "Commentaire créé ; Location : /commentaires/{id}."
+        headers:
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/commentaires.yaml#/Commentaire
+            example:
+              id: c_01jfq8m4w6x2t9r3k5n7p00088
+              sonId: so_01jfq8m4w6x2t9r3k5n7p00012
+              versionId: v_01jfq8m4w6x2t9r3k5n7p00021
+              auteur:
+                prenom: Léa
+                anonyme: false
+              positionMs: 74000
+              texte: Le refrain ici, frissons.
+              creeLe: "2026-12-08T21:04:02+01:00"
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "403":
+        $ref: ../components/responses/problemes.yaml#/CommentairesDesactives
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "410":
+        $ref: ../components/responses/problemes.yaml#/PartageExpire
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        description: Position hors du son (position-hors-duree) ; La requête contient des valeurs invalides (valeurs-invalides)
+        x-problemes:
+          - position-hors-duree
+          - valeurs-invalides
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              anyOf:
+                - $ref: ../components/schemas/communs.yaml#/Probleme
+                - $ref: ../components/schemas/communs.yaml#/ProblemeValidation
+            examples:
+              position-hors-duree:
+                $ref: ../components/examples/problemes.yaml#/PositionHorsDuree
+              valeurs-invalides:
+                $ref: ../components/examples/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  get:
+    operationId: listerCommentaires
+    summary: Lister les commentaires d'un son
+    description: |-
+      Le filtre de l'avis à l'aveugle est fait par l'API, pas par l'interface.
+
+      **Qui :** qui a accès. Session, jeton d'invité, ou personne pour un son public.
+
+      **Règles métier :**
+      - R4 : Avis à l'aveugle : commentaires, carte de chaleur et nombre de votes des autres masqués tant qu'on n'a ni commenté ni voté
+      - R11 : Un son privé n'existe pas pour qui n'y a pas accès
+
+      **Écrans de la maquette :** 1, 3.
+    tags:
+      - Commentaires
+    x-version: V1
+    x-ligne-contrat: 66
+    x-regles-metier:
+      - R4
+      - R11
+    security:
+      - session: []
+      - invite: []
+      - {}
+    parameters:
+      - name: version_id
+        in: query
+        required: false
+        description: Seulement cette version.
+        schema:
+          $ref: ../components/schemas/communs.yaml#/IdVersion
+      - name: depuis_ms
+        in: query
+        required: false
+        description: Position de début.
+        schema:
+          $ref: ../components/schemas/communs.yaml#/PositionMs
+      - name: jusqu_a_ms
+        in: query
+        required: false
+        description: Position de fin.
+        schema:
+          $ref: ../components/schemas/communs.yaml#/PositionMs
+      - name: apres
+        in: query
+        required: false
+        description: Curseur opaque de la page suivante.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[A-Za-z0-9_-]+$
+      - $ref: ../components/parameters.yaml#/LimiteCommentaires
+    responses:
+      "200":
+        description: Commentaires triés par position (vides avant son propre avis, à l'aveugle).
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/commentaires.yaml#/ListeCommentaires
+            example:
+              elements:
+                - id: c_01jfq8m4w6x2t9r3k5n7p00088
+                  versionId: v_01jfq8m4w6x2t9r3k5n7p00021
+                  auteur:
+                    prenom: Léa
+                    anonyme: false
+                  positionMs: 74000
+                  texte: Le refrain ici, frissons.
+                - id: c_01jfq8m4w6x2t9r3k5n7p00091
+                  versionId: v_01jfq8m4w6x2t9r3k5n7p00022
+                  auteur:
+                    prenom: null
+                    anonyme: true
+                  positionMs: 125000
+                  texte: Le couplet 2 traîne un peu.
+              visiblesApresTonAvis: false
+              pagination:
+                limit: 50
+                suivant: /v1/sons/so_01jfq8m4w6x2t9r3k5n7p00012/commentaires?apres=YzkxJ&limit=50
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdSonChemin
+commentaires-id:
+  delete:
+    operationId: supprimerCommentaire
+    summary: Supprimer un commentaire
+    description: |-
+      **Qui :** auteur · artiste du son. Session ou jeton d'invité (cookie `invite`).
+
+      **Écrans de la maquette :** 1, 3.
+    tags:
+      - Commentaires
+    x-version: V1
+    x-ligne-contrat: 67
+    security:
+      - session: []
+      - invite: []
+    responses:
+      "204":
+        description: Commentaire supprimé.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "403":
+        $ref: ../components/responses/problemes.yaml#/AccesRefuse
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdCommentaireChemin

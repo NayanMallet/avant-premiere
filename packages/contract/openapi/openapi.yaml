@@ -1,0 +1,347 @@
+openapi: 3.1.1
+info:
+  title: Avant-première
+  version: 1.1.0
+  summary: Faire écouter ses sons inédits à ses proches, puis décider quoi sortir.
+  description: |
+    Avant-première permet à un artiste de faire écouter ses sons inédits à ses proches
+    par lien privé, puis de transformer leurs écoutes, commentaires et votes en
+    statistiques utiles pour choisir les sons de son EP ou de son album.
+
+    Ce document est le **contrat** de l'API : il est écrit avant le code, et le code
+    est vérifié contre lui (validation des requêtes, sérialisation des réponses, tests).
+    Il reprend la table des points d'entrée v1.1 du 9 décembre 2026.
+
+    ## Conventions
+
+    - JSON en **camelCase**, paramètres de requête en **snake_case**.
+    - Dates **ISO 8601 avec fuseau** ; durées, positions et tailles en **entiers**
+      (millisecondes, octets) ; identifiants en **chaînes** (TypeID préfixés,
+      non devinables : `so_…`, `v_…`) ; énumérations en minuscules.
+    - Erreurs en **problem details** (RFC 9457) : `application/problem+json`,
+      `Content-Language: fr`, `type` = `https://api.avant-premiere.example/problemes/<slug>`,
+      `instance` = `urn:uuid:<identifiant de la requête>`. Une erreur 422
+      `valeurs-invalides` porte `errors[]`, avec un pointeur JSON (RFC 6901) par champ.
+    - Créations : `201` + `Location`. Traitements en arrière-plan : `202`. Sans corps : `204`.
+    - **404, jamais 403**, pour une ressource privée à laquelle on n'a pas accès :
+      on ne révèle pas son existence (OWASP API1).
+    - **410** pour un lien de partage expiré, révoqué ou épuisé ; il ne révèle que le
+      nom de l'artiste, jamais le titre du son.
+    - Les actions métier sont des ressources (`/revocation`, `/validation`, `/cloture`,
+      `/suppression`, `/demandes`) : pas de verbe dans les URI, pas de PATCH sur un statut.
+    - Pagination `page` / `limit` (50 au plus) ; curseur `apres` pour les commentaires
+      (`limit` 100 au plus).
+    - Liens hypermédia dans un objet `liens` (`href`, et `methode` quand ce n'est pas GET).
+    - Limites de débit annoncées par les en-têtes `RateLimit-Limit`, `RateLimit-Remaining`
+      et `RateLimit-Reset` ; une réponse 429 porte `Retry-After`.
+
+    ## Identité
+
+    Trois profils : **artiste** (e-mail et mot de passe), **auditeur** avec compte
+    (connexion par lien envoyé par e-mail), **invité** sans compte (jeton d'appareil
+    créé au premier passage). Session et jeton d'invité voyagent dans des cookies
+    `HttpOnly; Secure; SameSite=Lax`. Toute requête qui modifie vérifie l'en-tête `Origin`.
+
+    ## Versions
+
+    Chaque opération porte `x-version` : `V1` (implémentée) ou `V2` (décrite, non
+    routée, exclue de la documentation publiée). `x-ligne-contrat` renvoie à la ligne
+    de la table, `x-regles-metier` aux règles R1 à R21 qu'elle fait respecter.
+  license:
+    name: Tous droits réservés
+  contact:
+    name: Nayan
+    url: https://github.com/NayanMallet/avant-premiere
+servers:
+  - url: https://api.avant-premiere.example/v1
+    description: Production
+    x-internal: false
+security:
+  - session: []
+tags:
+  - name: Comptes
+    description: Inscription, sessions, liens de connexion, préférences, export et suppression (RGPD).
+  - name: Invités
+    description: Proches sans compte, reconnus par un jeton d'appareil gardé dans un cookie httpOnly.
+  - name: Artistes
+    description: Page publique d'un artiste et modification de son profil.
+  - name: Sons
+    description: "Sons inédits : fiche, pochette, visibilité."
+  - name: Versions
+    description: Mixes d'un son, de même durée à 1 s près, et leur fichier audio.
+  - name: Projets
+    description: "EP et albums : sons candidats, décisions, classement, validation de la tracklist."
+  - name: Partages
+    description: Liens privés, révocation et demandes de nouveau lien.
+  - name: Écoutes
+    description: Sessions de lecture, changement de version en pleine écoute, segments idempotents.
+  - name: Commentaires
+    description: Commentaires horodatés, filtrés à l'aveugle par l'API.
+  - name: Sondages
+    description: Sondages entre versions ou extraits ; un vote par auditeur (R1).
+  - name: Statistiques
+    description: Écoutes, rétention, carte de chaleur, pic et comparaison des versions.
+  - name: Supervision
+    description: Vivacité et disponibilité des dépendances.
+  - name: Abonnements
+    description: "V2 : suivre un artiste et recevoir ses exclus."
+    x-version: V2
+  - name: Notifications
+    description: "V2 : notifications du compte."
+    x-version: V2
+  - name: Soirées d'écoute
+    description: "V2 : une tablette fait voter les présents."
+    x-version: V2
+paths:
+  /comptes:
+    $ref: ./paths/comptes.yaml#/comptes
+  /sessions:
+    $ref: ./paths/comptes.yaml#/sessions
+  /sessions/liens:
+    $ref: ./paths/comptes.yaml#/sessions-liens
+  /sessions/liens/{jeton}:
+    $ref: ./paths/comptes.yaml#/sessions-liens-jeton
+  /sessions/courante:
+    $ref: ./paths/comptes.yaml#/sessions-courante
+  /comptes/moi:
+    $ref: ./paths/comptes.yaml#/comptes-moi
+  /comptes/moi/mot-de-passe:
+    $ref: ./paths/comptes.yaml#/comptes-moi-mot-de-passe
+  /comptes/moi/email:
+    $ref: ./paths/comptes.yaml#/comptes-moi-email
+  /confirmations-email/{jeton}:
+    $ref: ./paths/comptes.yaml#/confirmations-email-jeton
+  /comptes/moi/preferences:
+    $ref: ./paths/comptes.yaml#/comptes-moi-preferences
+  /comptes/moi/preferences-notifications:
+    $ref: ./paths/comptes.yaml#/comptes-moi-preferences-notifications
+  /comptes/moi/stockage:
+    $ref: ./paths/comptes.yaml#/comptes-moi-stockage
+  /comptes/moi/bibliotheque:
+    $ref: ./paths/comptes.yaml#/comptes-moi-bibliotheque
+  /comptes/moi/exports:
+    $ref: ./paths/comptes.yaml#/comptes-moi-exports
+  /exports/{id}:
+    $ref: ./paths/comptes.yaml#/exports-id
+  /comptes/moi/suppression:
+    $ref: ./paths/comptes.yaml#/comptes-moi-suppression
+  /invites:
+    $ref: ./paths/invites.yaml#/invites
+  /invites/moi:
+    $ref: ./paths/invites.yaml#/invites-moi
+  /artistes/{slug}:
+    $ref: ./paths/artistes.yaml#/artistes-slug
+  /artistes/{slug}/sons:
+    $ref: ./paths/artistes.yaml#/artistes-slug-sons
+  /artistes/{slug}/projets:
+    $ref: ./paths/artistes.yaml#/artistes-slug-projets
+  /artistes/moi:
+    $ref: ./paths/artistes.yaml#/artistes-moi
+  /artistes/moi/photo:
+    $ref: ./paths/artistes.yaml#/artistes-moi-photo
+  /artistes/moi/banniere:
+    $ref: ./paths/artistes.yaml#/artistes-moi-banniere
+  /sons:
+    $ref: ./paths/sons.yaml#/sons
+  /sons/{id}:
+    $ref: ./paths/sons.yaml#/sons-id
+  /sons/{id}/pochette:
+    $ref: ./paths/sons.yaml#/sons-id-pochette
+  /sons/{id}/projets:
+    $ref: ./paths/sons.yaml#/sons-id-projets
+  /sons/{id}/versions:
+    $ref: ./paths/versions.yaml#/sons-id-versions
+  /versions/{id}/audio:
+    $ref: ./paths/versions.yaml#/versions-id-audio
+  /versions/{id}:
+    $ref: ./paths/versions.yaml#/versions-id
+  /sons/{id}/ordre-versions:
+    $ref: ./paths/versions.yaml#/sons-id-ordre-versions
+  /projets:
+    $ref: ./paths/projets.yaml#/projets
+  /projets/{id}:
+    $ref: ./paths/projets.yaml#/projets-id
+  /projets/{id}/pochette:
+    $ref: ./paths/projets.yaml#/projets-id-pochette
+  /projets/{id}/sons:
+    $ref: ./paths/projets.yaml#/projets-id-sons
+  /projets/{id}/classement:
+    $ref: ./paths/projets.yaml#/projets-id-classement
+  /projets/{id}/statistiques:
+    $ref: ./paths/projets.yaml#/projets-id-statistiques
+  /projets/{id}/validation:
+    $ref: ./paths/projets.yaml#/projets-id-validation
+  /partages:
+    $ref: ./paths/partages.yaml#/partages
+  /partages/{jeton}:
+    $ref: ./paths/partages.yaml#/partages-jeton
+  /partages/{jeton}/revocation:
+    $ref: ./paths/partages.yaml#/partages-jeton-revocation
+  /partages/{jeton}/demandes:
+    $ref: ./paths/partages.yaml#/partages-jeton-demandes
+  /ecoutes:
+    $ref: ./paths/ecoutes.yaml#/ecoutes
+  /ecoutes/{id}:
+    $ref: ./paths/ecoutes.yaml#/ecoutes-id
+  /ecoutes/{id}/segments/{numero}:
+    $ref: ./paths/ecoutes.yaml#/ecoutes-id-segments-numero
+  /sons/{id}/commentaires:
+    $ref: ./paths/commentaires.yaml#/sons-id-commentaires
+  /commentaires/{id}:
+    $ref: ./paths/commentaires.yaml#/commentaires-id
+  /sondages:
+    $ref: ./paths/sondages.yaml#/sondages
+  /sondages/{id}:
+    $ref: ./paths/sondages.yaml#/sondages-id
+  /sondages/{id}/votes:
+    $ref: ./paths/sondages.yaml#/sondages-id-votes
+  /sondages/{id}/votes/moi:
+    $ref: ./paths/sondages.yaml#/sondages-id-votes-moi
+  /sondages/{id}/resultats:
+    $ref: ./paths/sondages.yaml#/sondages-id-resultats
+  /sondages/{id}/cloture:
+    $ref: ./paths/sondages.yaml#/sondages-id-cloture
+  /sons/{id}/statistiques:
+    $ref: ./paths/statistiques.yaml#/sons-id-statistiques
+  /sons/{id}/comparaison:
+    $ref: ./paths/statistiques.yaml#/sons-id-comparaison
+  /sante:
+    $ref: ./paths/supervision.yaml#/sante
+  /sante/pret:
+    $ref: ./paths/supervision.yaml#/sante-pret
+  /abonnements:
+    $ref: ./paths/abonnements.yaml#/abonnements
+  /abonnements/{id}:
+    $ref: ./paths/abonnements.yaml#/abonnements-id
+  /comptes/moi/notifications:
+    $ref: ./paths/comptes.yaml#/comptes-moi-notifications
+  /comptes/moi/sessions:
+    $ref: ./paths/comptes.yaml#/comptes-moi-sessions
+  /sessions/{id}:
+    $ref: ./paths/comptes.yaml#/sessions-id
+  /comptes/moi/double-authentification:
+    $ref: ./paths/comptes.yaml#/comptes-moi-double-authentification
+  /sons/{id}/telechargement:
+    $ref: ./paths/sons.yaml#/sons-id-telechargement
+  /soirees-ecoute:
+    $ref: ./paths/soirees-ecoute.yaml#/soirees-ecoute
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: session
+      description: |
+        Jeton de session aléatoire, stocké haché côté serveur. Posé par POST /sessions
+        ou POST /sessions/liens/{jeton}. Expiration glissante, rotation à la connexion.
+    invite:
+      type: apiKey
+      in: cookie
+      name: invite
+      description: |
+        Jeton d'appareil d'un invité sans compte, stocké haché côté serveur. Posé par
+        POST /invites depuis un partage valide. C'est lui qui rend « un vote par
+        personne » vérifiable sans compte.
+  responses:
+    RequeteIllisible:
+      $ref: ./components/responses/problemes.yaml#/RequeteIllisible
+    NonAuthentifie:
+      $ref: ./components/responses/problemes.yaml#/NonAuthentifie
+    IdentifiantsInvalides:
+      $ref: ./components/responses/problemes.yaml#/IdentifiantsInvalides
+    AccesRefuse:
+      $ref: ./components/responses/problemes.yaml#/AccesRefuse
+    CommentairesDesactives:
+      $ref: ./components/responses/problemes.yaml#/CommentairesDesactives
+    AnonymatNonAutorise:
+      $ref: ./components/responses/problemes.yaml#/AnonymatNonAutorise
+    ResultatsNonVisibles:
+      $ref: ./components/responses/problemes.yaml#/ResultatsNonVisibles
+    TelechargementDesactive:
+      $ref: ./components/responses/problemes.yaml#/TelechargementDesactive
+    RessourceIntrouvable:
+      $ref: ./components/responses/problemes.yaml#/RessourceIntrouvable
+    PartageInconnu:
+      $ref: ./components/responses/problemes.yaml#/PartageInconnu
+    MethodeNonAutorisee:
+      $ref: ./components/responses/problemes.yaml#/MethodeNonAutorisee
+    FormatNonAcceptable:
+      $ref: ./components/responses/problemes.yaml#/FormatNonAcceptable
+    EmailDejaUtilise:
+      $ref: ./components/responses/problemes.yaml#/EmailDejaUtilise
+    AdresseDejaPrise:
+      $ref: ./components/responses/problemes.yaml#/AdresseDejaPrise
+    SonPasPret:
+      $ref: ./components/responses/problemes.yaml#/SonPasPret
+    AudioDejaEcoute:
+      $ref: ./components/responses/problemes.yaml#/AudioDejaEcoute
+    DerniereVersion:
+      $ref: ./components/responses/problemes.yaml#/DerniereVersion
+    VersionPrincipale:
+      $ref: ./components/responses/problemes.yaml#/VersionPrincipale
+    ProjetValide:
+      $ref: ./components/responses/problemes.yaml#/ProjetValide
+    ProjetDejaValide:
+      $ref: ./components/responses/problemes.yaml#/ProjetDejaValide
+    PartageDejaRevoque:
+      $ref: ./components/responses/problemes.yaml#/PartageDejaRevoque
+    PartageEncoreValide:
+      $ref: ./components/responses/problemes.yaml#/PartageEncoreValide
+    SegmentDifferent:
+      $ref: ./components/responses/problemes.yaml#/SegmentDifferent
+    DejaVote:
+      $ref: ./components/responses/problemes.yaml#/DejaVote
+    SondageClos:
+      $ref: ./components/responses/problemes.yaml#/SondageClos
+    SondageDejaClos:
+      $ref: ./components/responses/problemes.yaml#/SondageDejaClos
+    ExportEnCours:
+      $ref: ./components/responses/problemes.yaml#/ExportEnCours
+    SuppressionDejaDemandee:
+      $ref: ./components/responses/problemes.yaml#/SuppressionDejaDemandee
+    DejaAbonne:
+      $ref: ./components/responses/problemes.yaml#/DejaAbonne
+    PartageExpire:
+      $ref: ./components/responses/problemes.yaml#/PartageExpire
+    PartageRevoque:
+      $ref: ./components/responses/problemes.yaml#/PartageRevoque
+    EcoutesMaxAtteint:
+      $ref: ./components/responses/problemes.yaml#/EcoutesMaxAtteint
+    LienExpire:
+      $ref: ./components/responses/problemes.yaml#/LienExpire
+    FichierTropLourd:
+      $ref: ./components/responses/problemes.yaml#/FichierTropLourd
+    FormatAudioNonSupporte:
+      $ref: ./components/responses/problemes.yaml#/FormatAudioNonSupporte
+    FormatImageNonSupporte:
+      $ref: ./components/responses/problemes.yaml#/FormatImageNonSupporte
+    FormatNonSupporte:
+      $ref: ./components/responses/problemes.yaml#/FormatNonSupporte
+    ValeursInvalides:
+      $ref: ./components/responses/problemes.yaml#/ValeursInvalides
+    FiltreInvalide:
+      $ref: ./components/responses/problemes.yaml#/FiltreInvalide
+    PositionHorsDuree:
+      $ref: ./components/responses/problemes.yaml#/PositionHorsDuree
+    DureeIncompatible:
+      $ref: ./components/responses/problemes.yaml#/DureeIncompatible
+    SonInconnu:
+      $ref: ./components/responses/problemes.yaml#/SonInconnu
+    AucunSonRetenu:
+      $ref: ./components/responses/problemes.yaml#/AucunSonRetenu
+    OptionInconnue:
+      $ref: ./components/responses/problemes.yaml#/OptionInconnue
+    VersionInconnue:
+      $ref: ./components/responses/problemes.yaml#/VersionInconnue
+    MotDePasseIncorrect:
+      $ref: ./components/responses/problemes.yaml#/MotDePasseIncorrect
+    ConfirmationInvalide:
+      $ref: ./components/responses/problemes.yaml#/ConfirmationInvalide
+    CodeInvalide:
+      $ref: ./components/responses/problemes.yaml#/CodeInvalide
+    TropDeRequetes:
+      $ref: ./components/responses/problemes.yaml#/TropDeRequetes
+    ErreurInterne:
+      $ref: ./components/responses/problemes.yaml#/ErreurInterne
+    ServiceIndisponible:
+      $ref: ./components/responses/problemes.yaml#/ServiceIndisponible

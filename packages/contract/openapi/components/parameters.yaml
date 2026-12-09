@@ -1,0 +1,128 @@
+# Paramètres réutilisables : pagination et identifiants de chemin.
+Page:
+  name: page
+  in: query
+  required: false
+  description: Numéro de page, à partir de 1.
+  schema:
+    type: integer
+    format: int32
+    minimum: 1
+    maximum: 10000
+    default: 1
+Limite:
+  name: limit
+  in: query
+  required: false
+  description: Taille de la page (50 au plus).
+  schema:
+    type: integer
+    format: int32
+    minimum: 1
+    maximum: 50
+    default: 20
+LimiteCommentaires:
+  name: limit
+  in: query
+  required: false
+  description: Taille de la page (100 au plus).
+  schema:
+    type: integer
+    format: int32
+    minimum: 1
+    maximum: 100
+    default: 50
+IdSonChemin:
+  name: id
+  in: path
+  required: true
+  description: Identifiant du son.
+  schema:
+    $ref: ./schemas/communs.yaml#/IdSon
+IdVersionChemin:
+  name: id
+  in: path
+  required: true
+  description: Identifiant de la version.
+  schema:
+    $ref: ./schemas/communs.yaml#/IdVersion
+IdProjetChemin:
+  name: id
+  in: path
+  required: true
+  description: Identifiant du projet.
+  schema:
+    $ref: ./schemas/communs.yaml#/IdProjet
+JetonPartageChemin:
+  name: jeton
+  in: path
+  required: true
+  description: Jeton secret du partage.
+  schema:
+    $ref: ./schemas/communs.yaml#/JetonPartage
+IdEcouteChemin:
+  name: id
+  in: path
+  required: true
+  description: Identifiant de l'écoute.
+  schema:
+    $ref: ./schemas/communs.yaml#/IdEcoute
+IdCommentaireChemin:
+  name: id
+  in: path
+  required: true
+  description: Identifiant du commentaire.
+  schema:
+    $ref: ./schemas/communs.yaml#/IdCommentaire
+IdSondageChemin:
+  name: id
+  in: path
+  required: true
+  description: Identifiant du sondage.
+  schema:
+    $ref: ./schemas/communs.yaml#/IdSondage
+IdExportChemin:
+  name: id
+  in: path
+  required: true
+  description: Identifiant de l'export.
+  schema:
+    $ref: ./schemas/communs.yaml#/IdExport
+SlugArtisteChemin:
+  name: slug
+  in: path
+  required: true
+  description: Adresse de la page de l'artiste.
+  schema:
+    $ref: ./schemas/communs.yaml#/Slug
+JetonLienChemin:
+  name: jeton
+  in: path
+  required: true
+  description: Jeton reçu par e-mail.
+  schema:
+    $ref: ./schemas/communs.yaml#/JetonLien
+IdAbonnementChemin:
+  name: id
+  in: path
+  required: true
+  description: Identifiant de l'abonnement.
+  schema:
+    $ref: ./schemas/communs.yaml#/IdAbonnement
+IdSessionChemin:
+  name: id
+  in: path
+  required: true
+  description: Identifiant de la session.
+  schema:
+    $ref: ./schemas/communs.yaml#/IdSession
+NumeroSegment:
+  name: numero
+  in: path
+  required: true
+  description: Numéro du segment dans l'écoute, à partir de 1.
+  schema:
+    type: integer
+    format: int32
+    minimum: 1
+    maximum: 100000

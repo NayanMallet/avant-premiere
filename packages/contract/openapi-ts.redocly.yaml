@@ -1,0 +1,2 @@
+# Configuration vide : openapi-typescript lit le contrat V1 déjà assemblé (dist/openapi.yaml).
+extends: []

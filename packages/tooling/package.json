@@ -1,0 +1,29 @@
+{
+  "name": "@avant-premiere/tooling",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Presets partagés : TypeScript, ESLint, Prettier et Vitest.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/node.json": "./tsconfig/node.json",
+    "./eslint": "./eslint/index.js",
+    "./prettier": "./prettier/index.js",
+    "./vitest": "./vitest/index.js"
+  },
+  "dependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-import-x": "4.19.0",
+    "eslint-plugin-unicorn": "80.0.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

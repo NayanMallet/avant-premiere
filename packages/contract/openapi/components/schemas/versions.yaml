@@ -1,0 +1,156 @@
+# Schémas du domaine « versions ».
+VersionListee:
+  type: object
+  required:
+    - id
+    - libelle
+    - principale
+    - dureeMs
+    - statut
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdVersion
+    libelle:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[^\x00-\x1F\x7F]*$
+    principale:
+      type: boolean
+    dureeMs:
+      oneOf:
+        - $ref: ./communs.yaml#/DureeMs
+        - type: "null"
+    statut:
+      $ref: ./sons.yaml#/StatutTraitement
+  additionalProperties: false
+ListeVersions:
+  type: object
+  description: "Liste ordonnée : la principale en tête, puis l'ordre choisi par l'artiste."
+  required:
+    - elements
+  properties:
+    elements:
+      type: array
+      maxItems: 20
+      items:
+        $ref: "#/VersionListee"
+  additionalProperties: false
+CreationVersion:
+  type: object
+  required:
+    - libelle
+  properties:
+    libelle:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[^\x00-\x1F\x7F]*$
+  additionalProperties: false
+ModificationVersion:
+  type: object
+  required:
+    - libelle
+  properties:
+    libelle:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[^\x00-\x1F\x7F]*$
+  additionalProperties: false
+VersionCreee:
+  type: object
+  required:
+    - id
+    - libelle
+    - principale
+    - statut
+    - liens
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdVersion
+    libelle:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[^\x00-\x1F\x7F]*$
+    principale:
+      type: boolean
+    statut:
+      $ref: ./sons.yaml#/StatutTraitement
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+AudioAccepte:
+  type: object
+  description: Fichier reçu et durée lue (ffprobe) ; la conversion continue en arrière-plan.
+  required:
+    - id
+    - statut
+    - dureeMs
+    - liens
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdVersion
+    statut:
+      $ref: ./sons.yaml#/StatutTraitement
+    dureeMs:
+      $ref: ./communs.yaml#/DureeMs
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+Version:
+  type: object
+  required:
+    - id
+    - sonId
+    - libelle
+    - principale
+    - statut
+    - dureeMs
+    - formeOndeUrl
+    - ajouteeLe
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdVersion
+    sonId:
+      $ref: ./communs.yaml#/IdSon
+    libelle:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[^\x00-\x1F\x7F]*$
+    principale:
+      type: boolean
+    statut:
+      $ref: ./sons.yaml#/StatutTraitement
+    dureeMs:
+      oneOf:
+        - $ref: ./communs.yaml#/DureeMs
+        - type: "null"
+    formeOndeUrl:
+      type:
+        - string
+        - "null"
+      description: Forme d'onde (JSON audiowaveform), URL signée.
+      format: uri
+      maxLength: 2048
+    ajouteeLe:
+      type: string
+      format: date-time
+      maxLength: 35
+  additionalProperties: false
+OrdreVersions:
+  type: object
+  required:
+    - versions
+  properties:
+    versions:
+      type: array
+      description: Toutes les versions du son, sans doublon, dans l'ordre voulu.
+      minItems: 1
+      maxItems: 20
+      uniqueItems: true
+      items:
+        $ref: ./communs.yaml#/IdVersion
+  additionalProperties: false

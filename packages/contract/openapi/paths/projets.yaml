@@ -1,0 +1,760 @@
+# Points d'entrée du domaine « projets ». Une clé par chemin, référencée depuis openapi.yaml.
+projets:
+  post:
+    operationId: creerProjet
+    summary: Créer un EP ou un album
+    description: |-
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 7, 10.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 43
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/projets.yaml#/CreationProjet
+          example:
+            titre: Avant l'aube
+            type: ep
+            sortiePrevueLe: "2027-03-27"
+            placesVisees: 4
+    responses:
+      "201":
+        description: Projet créé.
+        headers:
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/projets.yaml#/Projet
+            example:
+              id: p_01jfq8m4w6x2t9r3k5n7p00003
+              type: ep
+              titre: Avant l'aube
+              sortiePrevueLe: "2027-03-27"
+              placesVisees: 4
+              visibilite: privee
+              valide: false
+              creeLe: "2026-11-10T10:50:00+01:00"
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "403":
+        $ref: ../components/responses/problemes.yaml#/AccesRefuse
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  get:
+    operationId: listerProjets
+    summary: Lister mes projets
+    description: |-
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 2, 6.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 44
+    parameters:
+      - name: type
+        in: query
+        required: false
+        description: Filtrer par type.
+        schema:
+          $ref: ../components/schemas/communs.yaml#/TypeProjet
+      - name: tri
+        in: query
+        required: false
+        description: Tri (par défaut -creeLe).
+        schema:
+          type: string
+          enum:
+            - -creeLe
+            - creeLe
+            - titre
+      - $ref: ../components/parameters.yaml#/Page
+      - $ref: ../components/parameters.yaml#/Limite
+    responses:
+      "200":
+        description: Page de projets.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/projets.yaml#/ListeProjets
+            example:
+              elements:
+                - id: p_01jfq8m4w6x2t9r3k5n7p00003
+                  type: ep
+                  titre: Avant l'aube
+                  sons: 6
+                  placesVisees: 4
+                  valide: false
+              pagination:
+                page: 1
+                limit: 20
+                total: 2
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+projets-id:
+  get:
+    operationId: lireProjet
+    summary: Lire un projet
+    description: |-
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 2, 10.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 45
+    responses:
+      "200":
+        description: Le projet, sa validation et sa tracklist.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/projets.yaml#/Projet
+            example:
+              id: p_01jfq8m4w6x2t9r3k5n7p00003
+              type: ep
+              titre: Avant l'aube
+              sortiePrevueLe: "2027-03-27"
+              placesVisees: 4
+              valide: false
+              tracklist:
+                - so_01jfq8m4w6x2t9r3k5n7p00012
+                - so_01jfq8m4w6x2t9r3k5n7p00009
+                - so_01jfq8m4w6x2t9r3k5n7p00014
+              liens:
+                sons:
+                  href: /v1/projets/p_01jfq8m4w6x2t9r3k5n7p00003/sons
+                classement:
+                  href: /v1/projets/p_01jfq8m4w6x2t9r3k5n7p00003/classement
+                valider:
+                  href: /v1/projets/p_01jfq8m4w6x2t9r3k5n7p00003/validation
+                  methode: POST
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  patch:
+    operationId: modifierProjet
+    summary: Modifier un projet
+    description: |-
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 10.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 46
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/projets.yaml#/ModificationProjet
+          example:
+            sortiePrevueLe: "2027-03-27"
+    responses:
+      "200":
+        description: Projet modifié.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/projets.yaml#/Projet
+            example:
+              id: p_01jfq8m4w6x2t9r3k5n7p00003
+              type: ep
+              titre: Avant l'aube
+              sortiePrevueLe: "2027-03-27"
+              placesVisees: 4
+              valide: false
+              tracklist:
+                - so_01jfq8m4w6x2t9r3k5n7p00012
+                - so_01jfq8m4w6x2t9r3k5n7p00009
+                - so_01jfq8m4w6x2t9r3k5n7p00014
+              liens:
+                sons:
+                  href: /v1/projets/p_01jfq8m4w6x2t9r3k5n7p00003/sons
+                classement:
+                  href: /v1/projets/p_01jfq8m4w6x2t9r3k5n7p00003/classement
+                valider:
+                  href: /v1/projets/p_01jfq8m4w6x2t9r3k5n7p00003/validation
+                  methode: POST
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  delete:
+    operationId: supprimerProjet
+    summary: Supprimer un projet
+    description: |-
+      Les sons restent dans « Sons ».
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 6, 10.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 47
+    responses:
+      "204":
+        description: Projet supprimé ; ses sons restent.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdProjetChemin
+projets-id-pochette:
+  put:
+    operationId: remplacerPochetteProjet
+    summary: Remplacer la pochette d'un projet
+    description: |-
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 10.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 48
+    requestBody:
+      required: true
+      description: Image JPEG ou PNG, 5 Mo au plus. Le type est vérifié par signature binaire.
+      content:
+        image/jpeg:
+          schema:
+            type: string
+            format: binary
+            maxLength: 5242880
+        image/png:
+          schema:
+            type: string
+            format: binary
+            maxLength: 5242880
+    responses:
+      "200":
+        description: Projet modifié.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/projets.yaml#/Projet
+            example:
+              id: p_01jfq8m4w6x2t9r3k5n7p00003
+              type: ep
+              titre: Avant l'aube
+              sortiePrevueLe: "2027-03-27"
+              placesVisees: 4
+              valide: false
+              tracklist:
+                - so_01jfq8m4w6x2t9r3k5n7p00012
+                - so_01jfq8m4w6x2t9r3k5n7p00009
+                - so_01jfq8m4w6x2t9r3k5n7p00014
+              liens:
+                sons:
+                  href: /v1/projets/p_01jfq8m4w6x2t9r3k5n7p00003/sons
+                classement:
+                  href: /v1/projets/p_01jfq8m4w6x2t9r3k5n7p00003/classement
+                valider:
+                  href: /v1/projets/p_01jfq8m4w6x2t9r3k5n7p00003/validation
+                  methode: POST
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "413":
+        $ref: ../components/responses/problemes.yaml#/FichierTropLourd
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatImageNonSupporte
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdProjetChemin
+projets-id-sons:
+  get:
+    operationId: listerSonsDuProjet
+    summary: Lister les sons d'un projet
+    description: |-
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 2, 10.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 49
+    responses:
+      "200":
+        description: Sons du projet, décisions et résumé des statistiques.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/projets.yaml#/SonsDuProjet
+            example:
+              elements:
+                - position: 1
+                  sonId: so_01jfq8m4w6x2t9r3k5n7p00012
+                  titre: Minuit sur la Garonne
+                  decision: retenu
+                  ecoutes: 212
+                  tauxEcouteComplete: 0.82
+                  reecoutes: 58
+                  votes: 13
+                - position: 4
+                  sonId: so_01jfq8m4w6x2t9r3k5n7p00004
+                  titre: Brume
+                  decision: candidat
+                  ecoutes: 94
+                  tauxEcouteComplete: 0.59
+                  reecoutes: 14
+                  votes: 12
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  put:
+    operationId: remplacerSonsDuProjet
+    summary: Remplacer les sons d'un projet et leurs décisions
+    description: |-
+      Remplace toute la liste. La tracklist = les « retenu », dans l'ordre. Un seul menu Décision (écran 2).
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R8 : Une tracklist validée est verrouillée
+
+      **Écrans de la maquette :** 2, 10.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 50
+    x-regles-metier:
+      - R8
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/projets.yaml#/MiseAJourSonsDuProjet
+          example:
+            sons:
+              - sonId: so_01jfq8m4w6x2t9r3k5n7p00012
+                decision: retenu
+              - sonId: so_01jfq8m4w6x2t9r3k5n7p00004
+                decision: candidat
+    responses:
+      "200":
+        description: Nouvelle liste.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/projets.yaml#/SonsDuProjet
+            example:
+              elements:
+                - position: 1
+                  sonId: so_01jfq8m4w6x2t9r3k5n7p00012
+                  titre: Minuit sur la Garonne
+                  decision: retenu
+                  ecoutes: 212
+                  tauxEcouteComplete: 0.82
+                  reecoutes: 58
+                  votes: 13
+                - position: 4
+                  sonId: so_01jfq8m4w6x2t9r3k5n7p00004
+                  titre: Brume
+                  decision: candidat
+                  ecoutes: 94
+                  tauxEcouteComplete: 0.59
+                  reecoutes: 14
+                  votes: 12
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/ProjetValide
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        description: Son inconnu (son-inconnu) ; La requête contient des valeurs invalides (valeurs-invalides)
+        x-problemes:
+          - son-inconnu
+          - valeurs-invalides
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              anyOf:
+                - $ref: ../components/schemas/communs.yaml#/Probleme
+                - $ref: ../components/schemas/communs.yaml#/ProblemeValidation
+            examples:
+              son-inconnu:
+                $ref: ../components/examples/problemes.yaml#/SonInconnu
+              valeurs-invalides:
+                $ref: ../components/examples/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdProjetChemin
+projets-id-classement:
+  get:
+    operationId: lireClassement
+    summary: Classer les sons d'un projet
+    description: |-
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 2.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 51
+    parameters:
+      - name: critere
+        in: query
+        required: false
+        description: Critère de classement (par défaut global).
+        schema:
+          $ref: ../components/schemas/projets.yaml#/CritereClassement
+    responses:
+      "200":
+        description: Sons classés.
+        headers:
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Cache-Control:
+            $ref: ../components/headers.yaml#/CacheControl
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/projets.yaml#/Classement
+            example:
+              projetId: p_01jfq8m4w6x2t9r3k5n7p00003
+              critere: global
+              elements:
+                - rang: 1
+                  sonId: so_01jfq8m4w6x2t9r3k5n7p00012
+                  score: 87
+                  tauxEcouteComplete: 0.82
+                  reecoutes: 58
+                  votes: 13
+                - rang: 2
+                  sonId: so_01jfq8m4w6x2t9r3k5n7p00009
+                  score: 79
+                  tauxEcouteComplete: 0.76
+                  reecoutes: 41
+                  votes: 19
+              calculeLe: "2026-12-09T10:45:00+01:00"
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdProjetChemin
+projets-id-statistiques:
+  get:
+    operationId: lireStatistiquesProjet
+    summary: Lire les statistiques d'un projet
+    description: |-
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 2.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 52
+    parameters:
+      - name: depuis
+        in: query
+        required: false
+        description: Début de la période (ISO 8601).
+        schema:
+          type: string
+          format: date-time
+          maxLength: 35
+      - name: jusqu_a
+        in: query
+        required: false
+        description: Fin de la période (ISO 8601).
+        schema:
+          type: string
+          format: date-time
+          maxLength: 35
+    responses:
+      "200":
+        description: Statistiques du projet.
+        headers:
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Cache-Control:
+            $ref: ../components/headers.yaml#/CacheControl
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/projets.yaml#/StatistiquesProjet
+            example:
+              projetId: p_01jfq8m4w6x2t9r3k5n7p00003
+              ecoutes: 725
+              auditeurs: 23
+              auditeursAnonymes: 9
+              tauxEcouteComplete: 0.69
+              votes: 76
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdProjetChemin
+projets-id-validation:
+  post:
+    operationId: validerTracklist
+    summary: Valider la tracklist d'un projet
+    description: |-
+      « Valider la tracklist » : verrouille la liste.
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R9 : On ne valide pas une tracklist vide
+
+      **Écrans de la maquette :** 2.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 53
+    x-regles-metier:
+      - R9
+    x-sans-location: "La validation est une sous-ressource unique du projet : /projets/{id}/validation."
+    responses:
+      "201":
+        description: Tracklist validée et verrouillée.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/projets.yaml#/Validation
+            example:
+              projetId: p_01jfq8m4w6x2t9r3k5n7p00003
+              valideLe: "2026-12-09T11:00:00+01:00"
+              tracklist:
+                - so_01jfq8m4w6x2t9r3k5n7p00012
+                - so_01jfq8m4w6x2t9r3k5n7p00009
+                - so_01jfq8m4w6x2t9r3k5n7p00014
+                - so_01jfq8m4w6x2t9r3k5n7p00004
+              liens:
+                deverrouiller:
+                  href: /v1/projets/p_01jfq8m4w6x2t9r3k5n7p00003/validation
+                  methode: DELETE
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/ProjetDejaValide
+      "422":
+        $ref: ../components/responses/problemes.yaml#/AucunSonRetenu
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  delete:
+    operationId: deverrouillerTracklist
+    summary: Déverrouiller la tracklist d'un projet
+    description: |-
+      « Déverrouiller ».
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 2.
+    tags:
+      - Projets
+    x-version: V1
+    x-ligne-contrat: 54
+    responses:
+      "204":
+        description: Tracklist déverrouillée.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdProjetChemin

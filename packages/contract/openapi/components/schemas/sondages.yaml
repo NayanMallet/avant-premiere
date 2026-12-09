@@ -1,0 +1,260 @@
+# Schémas du domaine « sondages ».
+OptionVersion:
+  type: object
+  required:
+    - libelle
+    - versionId
+  properties:
+    libelle:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[^\x00-\x1F\x7F]*$
+    versionId:
+      $ref: ./communs.yaml#/IdVersion
+  additionalProperties: false
+OptionExtrait:
+  type: object
+  required:
+    - libelle
+    - sonId
+    - debutMs
+    - finMs
+  properties:
+    libelle:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[^\x00-\x1F\x7F]*$
+    sonId:
+      $ref: ./communs.yaml#/IdSon
+    debutMs:
+      $ref: ./communs.yaml#/PositionMs
+    finMs:
+      $ref: ./communs.yaml#/PositionMs
+  additionalProperties: false
+CreationSondage:
+  type: object
+  required:
+    - question
+    - options
+  properties:
+    question:
+      type: string
+      minLength: 1
+      maxLength: 140
+      pattern: ^[^\x00-\x1F\x7F]*$
+    options:
+      type: array
+      description: "2 à 4 options : des versions ou des extraits."
+      minItems: 2
+      maxItems: 4
+      items:
+        oneOf:
+          - $ref: "#/OptionVersion"
+          - $ref: "#/OptionExtrait"
+    aveugle:
+      description: Options renommées A, B… et mélangées pour chaque votant.
+      type: boolean
+    clotureLe:
+      type:
+        - string
+        - "null"
+      format: date-time
+      maxLength: 35
+    resultatsVisibles:
+      type: string
+      enum:
+        - artiste
+        - apres_vote
+  additionalProperties: false
+OptionSondage:
+  type: object
+  required:
+    - id
+    - libelle
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdOption
+    libelle:
+      type: string
+      minLength: 1
+      maxLength: 60
+      pattern: ^[^\x00-\x1F\x7F]*$
+    versionId:
+      $ref: ./communs.yaml#/IdVersion
+    sonId:
+      $ref: ./communs.yaml#/IdSon
+    debutMs:
+      $ref: ./communs.yaml#/PositionMs
+    finMs:
+      $ref: ./communs.yaml#/PositionMs
+  additionalProperties: false
+StatutSondage:
+  type: string
+  enum:
+    - ouvert
+    - clos
+Sondage:
+  type: object
+  required:
+    - id
+    - question
+    - options
+    - aveugle
+    - statut
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdSondage
+    question:
+      type: string
+      minLength: 1
+      maxLength: 140
+      pattern: ^[^\x00-\x1F\x7F]*$
+    options:
+      type: array
+      minItems: 2
+      maxItems: 4
+      items:
+        $ref: "#/OptionSondage"
+    aveugle:
+      type: boolean
+    statut:
+      $ref: "#/StatutSondage"
+    clotureLe:
+      type:
+        - string
+        - "null"
+      format: date-time
+      maxLength: 35
+    resultatsVisibles:
+      type: string
+      enum:
+        - artiste
+        - apres_vote
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+SondageResume:
+  type: object
+  required:
+    - id
+    - question
+    - statut
+    - votants
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdSondage
+    question:
+      type: string
+      minLength: 1
+      maxLength: 140
+      pattern: ^[^\x00-\x1F\x7F]*$
+    statut:
+      $ref: "#/StatutSondage"
+    votants:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+  additionalProperties: false
+ListeSondages:
+  type: object
+  required:
+    - elements
+    - pagination
+  properties:
+    elements:
+      type: array
+      maxItems: 50
+      items:
+        $ref: "#/SondageResume"
+    pagination:
+      $ref: ./communs.yaml#/Pagination
+  additionalProperties: false
+ChoixVote:
+  type: object
+  required:
+    - optionId
+  properties:
+    optionId:
+      $ref: ./communs.yaml#/IdOption
+  additionalProperties: false
+Vote:
+  type: object
+  required:
+    - sondageId
+    - optionId
+    - voteLe
+  properties:
+    sondageId:
+      $ref: ./communs.yaml#/IdSondage
+    optionId:
+      $ref: ./communs.yaml#/IdOption
+    voteLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    liens:
+      $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+Resultats:
+  type: object
+  required:
+    - sondageId
+    - statut
+    - votants
+    - options
+  properties:
+    sondageId:
+      $ref: ./communs.yaml#/IdSondage
+    statut:
+      $ref: "#/StatutSondage"
+    votants:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+    options:
+      type: array
+      maxItems: 4
+      items:
+        type: object
+        required:
+          - id
+          - libelle
+          - votes
+        properties:
+          id:
+            $ref: ./communs.yaml#/IdOption
+          libelle:
+            type: string
+            minLength: 1
+            maxLength: 60
+            pattern: ^[^\x00-\x1F\x7F]*$
+          votes:
+            type: integer
+            format: int32
+            minimum: 0
+            maximum: 1000000000
+        additionalProperties: false
+  additionalProperties: false
+Cloture:
+  type: object
+  required:
+    - sondageId
+    - clotureLe
+    - votants
+  properties:
+    sondageId:
+      $ref: ./communs.yaml#/IdSondage
+    clotureLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    votants:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+  additionalProperties: false

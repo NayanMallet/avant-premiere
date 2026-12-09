@@ -1,0 +1,22 @@
+#,Règle métier,Refus,Pourquoi
+R1,Un auditeur ne vote qu'une fois par sondage ; il peut changer son vote,409 deja-vote,Règle de la fiche projet. Le jeton d'invité rend la règle vérifiable sans compte
+R2,Un sondage clos n'accepte plus de vote ni de changement,409 sondage-clos,
+R3,Les résultats ne sont visibles qu'après son propre vote (si apres_vote),403 resultats-non-visibles,Ne pas influencer le choix
+R4,"Avis à l'aveugle : commentaires, carte de chaleur et nombre de votes des autres masqués tant qu'on n'a ni commenté ni voté",200 filtré (pas de refus),Des avis indépendants. Filtré par l'API pour ne pas fuiter dans le JSON
+R5,"Les versions d'un son ont la même durée, à 1 seconde près",422 duree-incompatible,Changer de mix « au même moment » n'a de sens que si elles sont calées
+R6,Un son garde au moins une version ; la principale ne se supprime pas,409 derniere-version · 409 version-principale,
+R7,Le fichier d'une version déjà écoutée ne se remplace pas,409 audio-deja-ecoute,Ses statistiques perdraient leur sens
+R8,Une tracklist validée est verrouillée,409 projet-valide,Déverrouiller d'abord
+R9,On ne valide pas une tracklist vide,422 aucun-son-retenu,
+R10,"Un lien expiré, révoqué ou épuisé ne donne plus accès",410 partage-expire · partage-revoque · ecoutes-max-atteint,Le 410 ne révèle que le nom de l'artiste
+R11,Un son privé n'existe pas pour qui n'y a pas accès,404 ressource-introuvable,Ne pas révéler son existence (OWASP API1)
+R12,Un son en traitement ne se partage pas et ne devient pas public,409 son-pas-pret,
+R13,Un segment déjà reçu n'est jamais compté deux fois,204 si identique · 409 segment-different,Idempotence du PUT
+R14,Un commentaire ou un extrait tombe dans la durée du son,422 position-hors-duree,
+R15,Commentaires et anonymat suivent les réglages du partage,403 commentaires-desactives · 403 anonymat-non-autorise,
+R16,"On ne demande un nouveau lien que pour un lien expiré, révoqué ou épuisé",409 partage-encore-valide · 404 partage-inconnu,
+R17,"Suppression de compte : écrire « SUPPRIMER », effacement à J+30, annulable",422 confirmation-invalide · 409 suppression-deja-demandee,RGPD
+R18,Un lien de connexion sert une fois et vit 15 minutes,410 lien-expire,
+R19,Une adresse de page (slug) est unique,409 adresse-deja-prise,
+R20,"Limites : bio 300, description 500, commentaire 500, 10 tags, 5 liens, 5 genres, 2 à 4 options par sondage",422 valeurs-invalides,
+R21,Moins de 5 auditeurs : les statistiques signalent qu'il n'y a pas assez de données,200 avec assezDeDonnees : false,Ne pas trancher sur trois écoutes

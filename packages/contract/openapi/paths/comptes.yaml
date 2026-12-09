@@ -1,0 +1,1385 @@
+# Points d'entrée du domaine « comptes ». Une clé par chemin, référencée depuis openapi.yaml.
+comptes:
+  post:
+    operationId: creerCompte
+    summary: S'inscrire
+    description: |-
+      Mot de passe haché (argon2id). jetonInvite rattache les écoutes, commentaires et votes d'un invité au nouveau compte (« Garde tes sons »).
+
+      **Qui :** tous. Accessible sans authentification.
+
+      **Écrans de la maquette :** 15 bis, 16.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 1
+    security: []
+    x-acces-public: "Inscription : personne n'a encore de compte."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/comptes.yaml#/CreationCompte
+          example:
+            email: lea@example.com
+            prenom: Léa
+            role: auditeur
+            jetonInvite: i_01jfq8m4w6x2t9r3k5n7p00077
+    responses:
+      "201":
+        description: "Compte artiste créé ; Location : /comptes/moi."
+        headers:
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Compte
+            example:
+              id: u_01jfq8m4w6x2t9r3k5n7p00208
+              email: lea@example.com
+              prenom: Léa
+              role: auditeur
+              creeLe: "2026-12-09T10:41:12+01:00"
+      "202":
+        description: Compte auditeur créé ; un lien de connexion part par e-mail.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Compte
+            example:
+              id: u_01jfq8m4w6x2t9r3k5n7p00208
+              email: lea@example.com
+              prenom: Léa
+              role: auditeur
+              creeLe: "2026-12-09T10:41:12+01:00"
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/EmailDejaUtilise
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+sessions:
+  post:
+    operationId: ouvrirSession
+    summary: Se connecter avec un mot de passe
+    description: |-
+      Connexion d'un artiste. Même message que l'e-mail soit inconnu ou le mot de passe faux.
+
+      **Qui :** tous. Accessible sans authentification.
+
+      **Écrans de la maquette :** 15.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 2
+    security: []
+    x-acces-public: "Connexion : c'est elle qui ouvre la session."
+    x-sans-location: "La session n'est pas une ressource adressable : elle vit dans un cookie httpOnly."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/comptes.yaml#/ConnexionMotDePasse
+          example:
+            email: nayan@example.com
+            motDePasse: une phrase de passe solide
+    responses:
+      "201":
+        description: Session ouverte, cookie httpOnly posé.
+        headers:
+          Set-Cookie:
+            $ref: ../components/headers.yaml#/SetCookieSession
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Session
+            example:
+              compte:
+                id: u_01jfq8m4w6x2t9r3k5n7p00001
+                prenom: Nayan
+                role: artiste
+              expireLe: "2027-01-08T10:41:12+01:00"
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/IdentifiantsInvalides
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+sessions-liens:
+  post:
+    operationId: demanderLienConnexion
+    summary: Demander un lien de connexion par e-mail
+    description: |-
+      Lien de connexion à usage unique, valable 15 min. Toujours 202 pour ne pas révéler quels e-mails existent.
+
+      **Qui :** tous. Accessible sans authentification.
+
+      **Écrans de la maquette :** 15, 16.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 3
+    security: []
+    x-acces-public: "Demande de lien de connexion : la personne n'a pas encore de session."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/comptes.yaml#/DemandeLienConnexion
+          example:
+            email: lea@example.com
+    responses:
+      "202":
+        description: Demande prise en compte (toujours 202, que l'adresse existe ou non).
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+sessions-liens-jeton:
+  post:
+    operationId: utiliserLienConnexion
+    summary: Échanger un lien de connexion contre une session
+    description: |-
+      Un lien déjà utilisé répond 410.
+
+      **Qui :** qui a reçu l'e-mail. Accessible sans authentification.
+
+      **Règles métier :**
+      - R18 : Un lien de connexion sert une fois et vit 15 minutes
+
+      **Écrans de la maquette :** 15, 16.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 4
+    x-regles-metier:
+      - R18
+    security: []
+    x-acces-public: Le jeton à usage unique reçu par e-mail est la preuve d'identité.
+    x-sans-location: "La session n'est pas une ressource adressable : elle vit dans un cookie httpOnly."
+    responses:
+      "201":
+        description: Session ouverte, cookie httpOnly posé.
+        headers:
+          Set-Cookie:
+            $ref: ../components/headers.yaml#/SetCookieSession
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Session
+            example:
+              compte:
+                id: u_01jfq8m4w6x2t9r3k5n7p00001
+                prenom: Nayan
+                role: artiste
+              expireLe: "2027-01-08T10:41:12+01:00"
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "410":
+        $ref: ../components/responses/problemes.yaml#/LienExpire
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/JetonLienChemin
+sessions-courante:
+  delete:
+    operationId: fermerSession
+    summary: Se déconnecter
+    description: |-
+      Déconnexion.
+
+      **Qui :** connecté. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 5
+    responses:
+      "204":
+        description: Session fermée.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+comptes-moi:
+  get:
+    operationId: lireMonCompte
+    summary: Lire mon compte
+    description: |-
+      **Qui :** connecté. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 6
+    responses:
+      "200":
+        description: Le compte connecté.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Compte
+            example:
+              id: u_01jfq8m4w6x2t9r3k5n7p00208
+              email: lea@example.com
+              prenom: Léa
+              role: auditeur
+              langue: fr
+              suppressionPrevueLe: null
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  patch:
+    operationId: modifierMonCompte
+    summary: Modifier mon compte
+    description: |-
+      **Qui :** connecté. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 7
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/comptes.yaml#/ModificationCompte
+          example:
+            prenom: Léa
+            langue: fr
+    responses:
+      "200":
+        description: Compte modifié.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Compte
+            example:
+              id: u_01jfq8m4w6x2t9r3k5n7p00208
+              email: lea@example.com
+              prenom: Léa
+              role: auditeur
+              langue: fr
+              suppressionPrevueLe: null
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+comptes-moi-mot-de-passe:
+  put:
+    operationId: changerMotDePasse
+    summary: Changer mon mot de passe
+    description: |-
+      Ferme les autres sessions.
+
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 8
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/comptes.yaml#/ChangementMotDePasse
+          example:
+            ancien: une phrase de passe solide
+            nouveau: une phrase encore plus solide
+    responses:
+      "204":
+        description: Mot de passe changé ; les autres sessions sont fermées.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        description:
+          Mot de passe actuel incorrect (mot-de-passe-incorrect) ; La requête contient des valeurs invalides
+          (valeurs-invalides)
+        x-problemes:
+          - mot-de-passe-incorrect
+          - valeurs-invalides
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              anyOf:
+                - $ref: ../components/schemas/communs.yaml#/Probleme
+                - $ref: ../components/schemas/communs.yaml#/ProblemeValidation
+            examples:
+              mot-de-passe-incorrect:
+                $ref: ../components/examples/problemes.yaml#/MotDePasseIncorrect
+              valeurs-invalides:
+                $ref: ../components/examples/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+comptes-moi-email:
+  post:
+    operationId: changerEmail
+    summary: Changer mon adresse e-mail
+    description: |-
+      L'ancienne adresse reste active jusqu'à la confirmation.
+
+      **Qui :** connecté. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 9
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/comptes.yaml#/ChangementEmail
+          example:
+            nouvelEmail: lea.martin@example.com
+    responses:
+      "202":
+        description: Lien de confirmation envoyé à la nouvelle adresse.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/EmailDejaUtilise
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+confirmations-email-jeton:
+  post:
+    operationId: confirmerEmail
+    summary: Confirmer une nouvelle adresse e-mail
+    description: |-
+      **Qui :** qui a reçu l'e-mail. Accessible sans authentification.
+
+      **Règles métier :**
+      - R18 : Un lien de connexion sert une fois et vit 15 minutes
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 10
+    x-regles-metier:
+      - R18
+    security: []
+    x-acces-public: Le jeton à usage unique reçu par e-mail est la preuve d'identité.
+    responses:
+      "204":
+        description: Nouvelle adresse active.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "410":
+        $ref: ../components/responses/problemes.yaml#/LienExpire
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/JetonLienChemin
+comptes-moi-preferences:
+  get:
+    operationId: lirePreferences
+    summary: Lire mes préférences
+    description: |-
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 4, 8, 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 11
+    responses:
+      "200":
+        description: Préférences.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Preferences
+            example:
+              nouveauxSons:
+                visibilite: privee
+                commentairesAutorises: true
+                votesAutorises: true
+                telechargementAutorise: false
+                qualiteStudio: true
+                genre: rap
+              partages:
+                expirationJours: 7
+                ecoutesMax: null
+                anonymatAutorise: true
+                aveugle: true
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  put:
+    operationId: remplacerPreferences
+    summary: Remplacer mes préférences
+    description: |-
+      Valeurs par défaut des écrans 4 et 8. Avis à l'aveugle activé et téléchargement coupé par défaut.
+
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 12
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/comptes.yaml#/Preferences
+          example:
+            nouveauxSons:
+              visibilite: privee
+              commentairesAutorises: true
+              votesAutorises: true
+              telechargementAutorise: false
+              qualiteStudio: true
+              genre: rap
+            partages:
+              expirationJours: 7
+              ecoutesMax: null
+              anonymatAutorise: true
+              aveugle: true
+    responses:
+      "200":
+        description: Préférences enregistrées.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Preferences
+            example:
+              nouveauxSons:
+                visibilite: privee
+                commentairesAutorises: true
+                votesAutorises: true
+                telechargementAutorise: false
+                qualiteStudio: true
+                genre: rap
+              partages:
+                expirationJours: 7
+                ecoutesMax: null
+                anonymatAutorise: true
+                aveugle: true
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+comptes-moi-preferences-notifications:
+  get:
+    operationId: lirePreferencesNotifications
+    summary: Lire mes préférences de notification
+    description: |-
+      **Qui :** connecté. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 13
+    responses:
+      "200":
+        description: Préférences de notification.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/PreferencesNotifications
+            example:
+              evenements:
+                nouveauCommentaire:
+                  email: false
+                  telephone: true
+                nouveauVote:
+                  email: false
+                  telephone: true
+                demandeDeLien:
+                  email: true
+                  telephone: true
+                premiereEcoute:
+                  email: false
+                  telephone: true
+                lienBientotExpire:
+                  email: true
+                  telephone: false
+                resumeHebdomadaire:
+                  email: true
+                  telephone: false
+              heuresCalmes:
+                debut: "23:00"
+                fin: 08:00
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  put:
+    operationId: remplacerPreferencesNotifications
+    summary: Remplacer mes préférences de notification
+    description: |-
+      **Qui :** connecté. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 14
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/comptes.yaml#/PreferencesNotifications
+          example:
+            evenements:
+              nouveauCommentaire:
+                email: false
+                telephone: true
+              nouveauVote:
+                email: false
+                telephone: true
+              demandeDeLien:
+                email: true
+                telephone: true
+              premiereEcoute:
+                email: false
+                telephone: true
+              lienBientotExpire:
+                email: true
+                telephone: false
+              resumeHebdomadaire:
+                email: true
+                telephone: false
+            heuresCalmes:
+              debut: "23:00"
+              fin: 08:00
+    responses:
+      "200":
+        description: Préférences enregistrées.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/PreferencesNotifications
+            example:
+              evenements:
+                nouveauCommentaire:
+                  email: false
+                  telephone: true
+                nouveauVote:
+                  email: false
+                  telephone: true
+                demandeDeLien:
+                  email: true
+                  telephone: true
+                premiereEcoute:
+                  email: false
+                  telephone: true
+                lienBientotExpire:
+                  email: true
+                  telephone: false
+                resumeHebdomadaire:
+                  email: true
+                  telephone: false
+              heuresCalmes:
+                debut: "23:00"
+                fin: 08:00
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        $ref: ../components/responses/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+comptes-moi-stockage:
+  get:
+    operationId: lireStockage
+    summary: Lire mon espace de stockage
+    description: |-
+      Jauge des écrans 7 et 12.
+
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 7, 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 15
+    responses:
+      "200":
+        description: Espace utilisé.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Stockage
+            example:
+              utiliseOctets: 2254857830
+              limiteOctets: 5368709120
+              detail:
+                originaux: 1717986918
+                versions: 429496729
+                pochettes: 107374182
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+comptes-moi-bibliotheque:
+  get:
+    operationId: lireBibliotheque
+    summary: Lister les sons partagés avec moi
+    description: |-
+      « Reprendre » de l'écran 16.
+
+      **Qui :** auditeur. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 16.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 16
+    parameters:
+      - name: tri
+        in: query
+        required: false
+        description: Tri (par défaut -ajouteLe).
+        schema:
+          type: string
+          enum:
+            - -ajouteLe
+            - ajouteLe
+      - $ref: ../components/parameters.yaml#/Page
+      - $ref: ../components/parameters.yaml#/Limite
+    responses:
+      "200":
+        description: Page de la bibliothèque.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Bibliotheque
+            example:
+              elements:
+                - sonId: so_01jfq8m4w6x2t9r3k5n7p00012
+                  titre: Minuit sur la Garonne
+                  artiste:
+                    slug: nayan
+                    nomScene: Nayan
+                  reprise:
+                    versionId: v_01jfq8m4w6x2t9r3k5n7p00021
+                    positionMs: 72000
+                  ajouteLe: "2026-12-02T21:03:10+01:00"
+              pagination:
+                page: 1
+                limit: 20
+                total: 6
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+comptes-moi-exports:
+  post:
+    operationId: demanderExport
+    summary: Demander l'export de mes données
+    description: |-
+      RGPD : préparé en arrière-plan.
+
+      **Qui :** connecté. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 17
+    responses:
+      "202":
+        description: "Export en préparation ; Location : /exports/{id}."
+        headers:
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Export
+            example:
+              id: x_01jfq8m4w6x2t9r3k5n7p00004
+              statut: en_preparation
+              liens:
+                self:
+                  href: /v1/exports/x_01jfq8m4w6x2t9r3k5n7p00004
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/ExportEnCours
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+exports-id:
+  get:
+    operationId: lireExport
+    summary: Suivre un export
+    description: |-
+      **Qui :** propriétaire de l'export. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 18
+    responses:
+      "200":
+        description: État de l'export.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/Export
+            example:
+              id: x_01jfq8m4w6x2t9r3k5n7p00004
+              statut: pret
+              url: https://media.avant-premiere.example/exports/x_01jfq8m4w6x2t9r3k5n7p00004.zip?exp=1765300000&sig=x9Qk
+              expireLe: "2026-12-10T10:00:00+01:00"
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  parameters:
+    - $ref: ../components/parameters.yaml#/IdExportChemin
+comptes-moi-suppression:
+  post:
+    operationId: demanderSuppressionCompte
+    summary: Demander la suppression de mon compte
+    description: |-
+      Compte désactivé tout de suite, effacé à J+30 par une tâche planifiée. Remplace l'ancien DELETE /comptes/moi.
+
+      **Qui :** connecté. Session (cookie `session`) obligatoire.
+
+      **Règles métier :**
+      - R17 : Suppression de compte : écrire « SUPPRIMER », effacement à J+30, annulable
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 19
+    x-regles-metier:
+      - R17
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/comptes.yaml#/DemandeSuppression
+          example:
+            confirmation: SUPPRIMER
+    responses:
+      "202":
+        description: Compte désactivé, effacé à J+30.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/comptes.yaml#/SuppressionCompte
+            example:
+              demandeeLe: "2026-12-08T15:00:00+01:00"
+              effectiveLe: "2027-01-07T15:00:00+01:00"
+              liens:
+                annuler:
+                  href: /v1/comptes/moi/suppression
+                  methode: DELETE
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/SuppressionDejaDemandee
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        description: Confirmation invalide (confirmation-invalide) ; La requête contient des valeurs invalides (valeurs-invalides)
+        x-problemes:
+          - confirmation-invalide
+          - valeurs-invalides
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              anyOf:
+                - $ref: ../components/schemas/communs.yaml#/Probleme
+                - $ref: ../components/schemas/communs.yaml#/ProblemeValidation
+            examples:
+              confirmation-invalide:
+                $ref: ../components/examples/problemes.yaml#/ConfirmationInvalide
+              valeurs-invalides:
+                $ref: ../components/examples/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  delete:
+    operationId: annulerSuppressionCompte
+    summary: Annuler la suppression de mon compte
+    description: |-
+      Annuler pendant les 30 jours.
+
+      **Qui :** connecté. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V1
+    x-ligne-contrat: 20
+    responses:
+      "204":
+        description: Suppression annulée.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+comptes-moi-notifications:
+  get:
+    operationId: listerNotifications
+    summary: Lister mes notifications
+    description: "**Qui :** connecté. Session (cookie `session`) obligatoire."
+    tags:
+      - Notifications
+    x-version: V2
+    x-ligne-contrat: 81
+    parameters:
+      - name: non_lues
+        in: query
+        required: false
+        description: Seulement les non lues.
+        schema:
+          type: boolean
+      - name: apres
+        in: query
+        required: false
+        description: Curseur opaque.
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^[A-Za-z0-9_-]+$
+      - $ref: ../components/parameters.yaml#/LimiteCommentaires
+    responses:
+      "200":
+        description: Notifications.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/v2.yaml#/ListeNotifications
+            example:
+              elements:
+                - id: n-1
+                  type: nouveau_commentaire
+                  texte: Léa a commenté Minuit sur la Garonne à 1:14.
+                  lue: false
+                  creeLe: "2027-04-02T21:04:02+02:00"
+              pagination:
+                limit: 50
+                suivant: null
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+comptes-moi-sessions:
+  get:
+    operationId: listerAppareils
+    summary: Lister les appareils connectés
+    description: |-
+      Bloc « Bientôt » de l'écran 12.
+
+      **Qui :** connecté. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V2
+    x-ligne-contrat: 82
+    responses:
+      "200":
+        description: Sessions ouvertes.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/v2.yaml#/ListeAppareils
+            example:
+              elements:
+                - id: se_01jfq8m4w6x2t9r3k5n7p00001
+                  appareil: Safari · iPhone
+                  derniereActiviteLe: "2027-04-02T21:04:02+02:00"
+                  courante: true
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+sessions-id:
+  delete:
+    operationId: fermerSessionDistante
+    summary: Déconnecter un appareil
+    description: |-
+      Déconnecter un appareil à distance.
+
+      **Qui :** connecté. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V2
+    x-ligne-contrat: 83
+    responses:
+      "204":
+        description: Session fermée.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "403":
+        $ref: ../components/responses/problemes.yaml#/AccesRefuse
+      "404":
+        $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
+    parameters:
+      - $ref: ../components/parameters.yaml#/IdSessionChemin
+comptes-moi-double-authentification:
+  post:
+    operationId: activerDoubleAuthentification
+    summary: Activer la double authentification
+    description: |-
+      Bloc « Bientôt ».
+
+      **Qui :** artiste. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 12.
+    tags:
+      - Comptes
+    x-version: V2
+    x-ligne-contrat: 84
+    x-sans-location: La double authentification est un réglage du compte, sans URI propre.
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/v2.yaml#/CodeDoubleAuthentification
+          example:
+            code: "123456"
+    responses:
+      "201":
+        description: Double authentification activée.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas/v2.yaml#/DoubleAuthentification
+            example:
+              activeeLe: "2027-04-02T18:00:00+02:00"
+      "400":
+        $ref: ../components/responses/problemes.yaml#/RequeteIllisible
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "415":
+        $ref: ../components/responses/problemes.yaml#/FormatNonSupporte
+      "422":
+        description: Code invalide (code-invalide) ; La requête contient des valeurs invalides (valeurs-invalides)
+        x-problemes:
+          - code-invalide
+          - valeurs-invalides
+        headers:
+          Content-Language:
+            $ref: ../components/headers.yaml#/ContentLanguage
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+        content:
+          application/problem+json:
+            schema:
+              anyOf:
+                - $ref: ../components/schemas/communs.yaml#/Probleme
+                - $ref: ../components/schemas/communs.yaml#/ProblemeValidation
+            examples:
+              code-invalide:
+                $ref: ../components/examples/problemes.yaml#/CodeInvalide
+              valeurs-invalides:
+                $ref: ../components/examples/problemes.yaml#/ValeursInvalides
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne

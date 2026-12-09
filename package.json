@@ -1,0 +1,44 @@
+{
+  "name": "avant-premiere",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Avant-première : faire écouter ses sons inédits à ses proches et décider quoi sortir grâce à leurs avis.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=26.15.0 <27",
+    "pnpm": ">=12.28.0 <13"
+  },
+  "scripts": {
+    "prepare": "husky",
+    "build": "turbo run build",
+    "generate": "turbo run generate",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "eslint --cache --max-warnings=0 .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "archi": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "archi:graphe": "depcruise apps packages --config .dependency-cruiser.cjs --output-type mermaid --output-to docs/architecture/dependances.mmd",
+    "contrat:lint": "turbo run lint:contrat",
+    "contrat:a-jour": "pnpm --filter @avant-premiere/contract bundle && git diff --exit-code -- packages/contract/openapi.yaml",
+    "knip": "knip",
+    "changelog": "git-cliff --output CHANGELOG.md",
+    "verify": "pnpm format:check && pnpm generate && pnpm lint && pnpm typecheck && pnpm archi && pnpm contrat:lint && pnpm contrat:a-jour && pnpm knip && pnpm test"
+  },
+  "devDependencies": {
+    "@avant-premiere/tooling": "workspace:*",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "dependency-cruiser": "18.9.1",
+    "eslint": "10.16.0",
+    "git-cliff": "2.14.2",
+    "husky": "9.1.7",
+    "knip": "6.54.0",
+    "lint-staged": "17.7.0",
+    "prettier": "3.10.2",
+    "turbo": "2.11.14",
+    "typescript": "6.0.3"
+  }
+}
