@@ -23,7 +23,8 @@ module.exports = {
       severity: "error",
       comment:
         "Le domaine et les cas d'usage sont du TypeScript pur : aucun paquet externe, aucun module Node.js.",
-      from: { path: "^packages/core/src" },
+      // Les tests du cœur utilisent ses doublures (packages/core/test/fakes).
+      from: { path: "^packages/core/src", pathNot: "\\.test\\.ts$" },
       to: {
         pathNot: ["^packages/core/src"],
       },
