@@ -1,5 +1,5 @@
 import type { IdOperation } from "../contrat/types.js";
-import type { ContexteRoutes } from "../routes/contexte.js";
+import type { ContexteRoutes, RegistreMethodes } from "./contexte.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 declare module "fastify" {
@@ -10,9 +10,6 @@ declare module "fastify" {
 }
 
 export type Gestionnaire = (requete: FastifyRequest, reponse: FastifyReply) => Promise<unknown>;
-
-/** Méthodes déclarées par chemin : sert à répondre 405 avec l'en-tête Allow. */
-export type RegistreMethodes = Map<string, Set<string>>;
 
 /**
  * Déclare une route à partir de son operationId : méthode, chemin, validation

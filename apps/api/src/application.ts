@@ -19,18 +19,12 @@ import { routesSupervision } from "./routes/supervision.js";
 import type { CasDUsage, Sondes } from "./cas-d-usage.js";
 import type { SchemasOperation } from "./contrat/contrat.js";
 import type { IdOperation } from "./contrat/types.js";
-import type { RegistreMethodes } from "./http/routes-contrat.js";
-import type { ContexteRoutes } from "./routes/contexte.js";
+import type { ContexteRoutes, Limite, RegistreMethodes } from "./http/contexte.js";
 import type { FastifyInstance, FastifyServerOptions } from "fastify";
 
 export const PREFIXE_VERSION = "/v1";
 /** Un corps JSON de l'API tient en quelques kilo-octets (OWASP API4). */
 const TAILLE_CORPS_MAX_OCTETS = 16 * 1024;
-
-export interface Limite {
-  readonly max: number;
-  readonly fenetreMs: number;
-}
 
 export interface LimitesDebit {
   /** Toutes les routes, par adresse IP. */

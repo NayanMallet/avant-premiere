@@ -3,7 +3,7 @@ import { routeDuContrat } from "../http/routes-contrat.js";
 
 import type { Sondes } from "../cas-d-usage.js";
 import type { CorpsReponse } from "../contrat/types.js";
-import type { ContexteRoutes } from "./contexte.js";
+import type { ContexteRoutes } from "../http/contexte.js";
 import type { FastifyInstance } from "fastify";
 
 /** Lignes 77 et 78 du contrat : vivacité et disponibilité. */

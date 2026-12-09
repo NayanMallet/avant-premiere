@@ -3,7 +3,7 @@ import { routeDuContrat } from "../http/routes-contrat.js";
 
 import type { CasDUsage } from "../cas-d-usage.js";
 import type { CorpsReponse, CorpsRequete } from "../contrat/types.js";
-import type { ContexteRoutes } from "./contexte.js";
+import type { ContexteRoutes } from "../http/contexte.js";
 import type { Invite } from "@avant-premiere/core";
 import type { FastifyInstance } from "fastify";
 
