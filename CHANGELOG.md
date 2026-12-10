@@ -92,6 +92,11 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **statistiques** : Écran 3, statistiques d'un son et comparaison des versions
 - **projets** : Écrans 10 et 2, créer un projet et piloter sa tracklist
 - **projets** : Supprimer un projet depuis son écran de modification
+- **partages** : Partager un projet entier à ses proches
+- **infra** : Rattacher un partage à son projet (migration 0005)
+- **api** : Présenter un projet partagé à l'ouverture du lien
+- **partages** : Partager un projet depuis son tableau de bord
+- **ecoutes** : Écran 5, écouter un projet partagé dans l'ordre
 
 ### Corrections
 
@@ -107,6 +112,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : Corriger les écarts d'accessibilité relevés par axe sur les avis
 - **web** : Relire votes et commentaires à chaque ouverture
 - **web** : La navigation du studio occupe toute la hauteur de l'écran
+- **contrat** : Accepter l'identifiant d'un projet comme cible de partage
 
 ### Remaniements
 
@@ -160,6 +166,9 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **adr** : 0018 statistiques et 0019 projets et verrou de tracklist
 - Écarts M5a à M5h et recette des projets et statistiques
 - Matrice des compétences à la fin de M5
+- Journal des versions du jalon M5
+- **adr** : 0020 ce qu'ouvre un lien de projet
+- Écarts M5i à M5k, recette du projet partagé et matrice
 
 ### Tests
 
@@ -171,6 +180,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **infra** : Couvrir la portée publique des commentaires et les votes d'un compte
 - **projets** : Parcours e2e projet, tracklist et statistiques avec axe
 - **statistiques** : Écran 3, chiffres, filtre par version et R21
+- **projets** : Un proche écoute le projet partagé, avec axe
 
 ### Intégration continue
 
