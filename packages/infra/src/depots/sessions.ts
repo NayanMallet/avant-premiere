@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 
 import { sessions } from "../base/schema.js";
 
@@ -27,5 +27,11 @@ export class DepotSessionsDrizzle implements DepotSessions {
 
   async supprimer(id: IdSession): Promise<void> {
     await this.executeur.delete(sessions).where(eq(sessions.id, id));
+  }
+
+  async supprimerAutres(compteId: IdCompte, sauf: IdSession): Promise<void> {
+    await this.executeur
+      .delete(sessions)
+      .where(and(eq(sessions.compteId, compteId), ne(sessions.id, sauf)));
   }
 }

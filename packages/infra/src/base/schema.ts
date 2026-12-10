@@ -72,6 +72,22 @@ export const liensConnexion = pgTable(
   (table) => [index("liens_connexion_compte_id_index").on(table.compteId)],
 );
 
+/** Lignes 9 et 10 : la nouvelle adresse attend l'ouverture de son lien (R18). */
+export const confirmationsEmail = pgTable(
+  "confirmations_email",
+  {
+    empreinteJeton: text().primaryKey(),
+    compteId: text()
+      .notNull()
+      .references(() => comptes.id, { onDelete: "cascade" }),
+    nouvelEmail: text().notNull(),
+    creeLe: date().notNull(),
+    expireLe: date().notNull(),
+    utiliseLe: date(),
+  },
+  (table) => [index("confirmations_email_compte_id_index").on(table.compteId)],
+);
+
 const TYPES_CIBLE = ["son", "projet", "sondage"] as const;
 
 /**

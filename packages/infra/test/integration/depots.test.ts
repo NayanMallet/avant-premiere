@@ -217,6 +217,53 @@ describe("dépôts des partages et des invités", () => {
   });
 });
 
+describe("sessions et confirmations d'adresse", () => {
+  it("ferme les autres sessions du compte, pas celle-ci ni celles des autres", async () => {
+    const a = compte();
+    const b = compte({ email: "b@example.com" as Email });
+    await depots.comptes.ajouter(a);
+    await depots.comptes.ajouter(b);
+    const session = (compteId: IdCompte, n: string) => ({
+      id: ids.generer("session"),
+      compteId,
+      empreinteJeton: `empreinte-${n}`,
+      creeLe: MAINTENANT,
+      expireLe: new Date(MAINTENANT.getTime() + 86_400_000),
+    });
+    const garde = session(a.id, "1");
+    for (const s of [garde, session(a.id, "2"), session(b.id, "3")])
+      await depots.sessions.ajouter(s);
+
+    await depots.sessions.supprimerAutres(a.id, garde.id);
+
+    await expect(depots.sessions.trouverParEmpreinte("empreinte-1")).resolves.not.toBeNull();
+    await expect(depots.sessions.trouverParEmpreinte("empreinte-2")).resolves.toBeNull();
+    await expect(depots.sessions.trouverParEmpreinte("empreinte-3")).resolves.not.toBeNull();
+  });
+
+  it("R18 — une confirmation d'adresse ne sert qu'une fois", async () => {
+    const a = compte();
+    await depots.comptes.ajouter(a);
+    await depots.confirmationsEmail.ajouter({
+      empreinteJeton: "conf",
+      compteId: a.id,
+      nouvelEmail: "neuve@example.com" as Email,
+      creeLe: MAINTENANT,
+      expireLe: new Date(MAINTENANT.getTime() + 900_000),
+      utiliseLe: null,
+    });
+    await expect(depots.confirmationsEmail.trouverParEmpreinte("conf")).resolves.toMatchObject({
+      nouvelEmail: "neuve@example.com",
+    });
+    await expect(depots.confirmationsEmail.trouverParEmpreinte("autre")).resolves.toBeNull();
+    const [premier, second] = await Promise.all([
+      depots.confirmationsEmail.marquerUtilisee("conf", MAINTENANT),
+      depots.confirmationsEmail.marquerUtilisee("conf", MAINTENANT),
+    ]);
+    expect([premier, second].filter(Boolean)).toHaveLength(1);
+  });
+});
+
 describe("dépôt des préférences", () => {
   it("crée la ligne à la première écriture, puis remplace chaque moitié à part", async () => {
     const { id } = compte();
