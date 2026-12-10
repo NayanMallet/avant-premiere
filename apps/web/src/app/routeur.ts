@@ -4,7 +4,7 @@ import { compteConnecte } from "@/features/compte";
 
 import type { ClientApi } from "@/shared/api/client";
 import type { QueryClient } from "@tanstack/vue-query";
-import type { Router, RouterHistory } from "vue-router";
+import type { RouteRecordRaw, Router, RouterHistory } from "vue-router";
 
 declare module "vue-router" {
   interface RouteMeta {
@@ -15,6 +15,14 @@ declare module "vue-router" {
     titre: string;
   }
 }
+
+/** Le lien de partage, ouvert par un proche sans compte (écrans 1 et 13). */
+const ROUTE_ECOUTE: RouteRecordRaw = {
+  path: "/p/:jeton",
+  component: () => import("@/pages/EcoutePage.vue"),
+  props: true,
+  meta: { titre: "Écoute" },
+};
 
 /** Routes de l'application ; chaque page est chargée à la demande (découpage par route). */
 export function creerRouteur(
@@ -36,6 +44,7 @@ export function creerRouteur(
         props: true,
         meta: { titre: "Connexion par lien" },
       },
+      ROUTE_ECOUTE,
       {
         path: "/",
         redirect: "/studio",
