@@ -97,6 +97,8 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **api** : Présenter un projet partagé à l'ouverture du lien
 - **partages** : Partager un projet depuis son tableau de bord
 - **ecoutes** : Écran 5, écouter un projet partagé dans l'ordre
+- **versions** : Ouvrir aux proches la forme d'onde d'une version prête
+- **ecoutes** : La frise du lecteur suit la vraie forme d'onde
 
 ### Corrections
 
@@ -169,6 +171,8 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Journal des versions du jalon M5
 - **adr** : 0020 ce qu'ouvre un lien de projet
 - Écarts M5i à M5k, recette du projet partagé et matrice
+- Journal des versions, partage de projet
+- Écart M5k résolu et recette de la forme d'onde
 
 ### Tests
 
@@ -181,6 +185,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **projets** : Parcours e2e projet, tracklist et statistiques avec axe
 - **statistiques** : Écran 3, chiffres, filtre par version et R21
 - **projets** : Un proche écoute le projet partagé, avec axe
+- **partages** : La forme d'onde arrive au proche par son URL signée
 
 ### Intégration continue
 
