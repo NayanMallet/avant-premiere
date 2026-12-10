@@ -1,8 +1,9 @@
 import { DepotArtistesDrizzle } from "./artistes.js";
 import { DepotComptesDrizzle } from "./comptes.js";
+import { DepotEcoutesDrizzle, DepotSegmentsDrizzle } from "./ecoutes.js";
 import { DepotInvitesDrizzle } from "./invites.js";
 import { DepotLiensConnexionDrizzle } from "./liens-connexion.js";
-import { DepotPartagesDrizzle } from "./partages.js";
+import { DepotDemandesLienDrizzle, DepotPartagesDrizzle } from "./partages.js";
 import { DepotSessionsDrizzle } from "./sessions.js";
 import { DepotSonsDrizzle } from "./sons.js";
 import { DepotVersionsDrizzle } from "./versions.js";
@@ -18,6 +19,9 @@ export function depotsDrizzle(executeur: Executeur): Depots {
     liensConnexion: new DepotLiensConnexionDrizzle(executeur),
     invites: new DepotInvitesDrizzle(executeur),
     partages: new DepotPartagesDrizzle(executeur),
+    demandesLien: new DepotDemandesLienDrizzle(executeur),
+    ecoutes: new DepotEcoutesDrizzle(executeur),
+    segments: new DepotSegmentsDrizzle(executeur),
     artistes: new DepotArtistesDrizzle(executeur),
     sons: new DepotSonsDrizzle(executeur),
     versions: new DepotVersionsDrizzle(executeur),

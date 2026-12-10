@@ -9,6 +9,7 @@ export {
   TraitementFfmpeg,
   verifierOutilsAudio,
 } from "./services/audio-ffmpeg.js";
+export { ChiffreurAesGcm } from "./services/chiffreur-jetons.js";
 export { ReceptionSurDisque } from "./services/fichiers-temporaires.js";
 export { fileDeTachesPgBoss, REGLAGES_FILES } from "./services/file-pg-boss.js";
 export type { FilePgBoss } from "./services/file-pg-boss.js";
