@@ -134,3 +134,38 @@
 - **Leçon** : une règle générique (validation) se teste sur chaque forme
   d'entrée qu'elle couvre, pas seulement sur celles déjà utilisées.
 - **Statut** : corrigée.
+
+### A-005 : « La lecture n'a pas pu démarrer » après un changement de version rapide
+
+- **Détectée** le 10 décembre 2026 en développement (jalon M4), par le
+  parcours e2e `partage.spec.ts` une fois le choix de version passé en menu.
+- **Gravité** : mineure (la nouvelle version joue bien, mais un message
+  d'erreur faux s'affiche et inquiète le proche).
+- **Étapes** : sur l'écran 1, « Écouter » puis, aussitôt, choisir une autre
+  version dans le menu.
+- **Attendu** : la lecture continue sur la nouvelle version, sans message.
+  **Obtenu** : alerte « La lecture n'a pas pu démarrer. Réessaie. ».
+- **Analyse** : le premier `play()` attend encore les données quand le
+  changement de version recharge la source ; le navigateur rejette alors la
+  promesse en `AbortError`, que le lecteur traitait comme une panne. Avec
+  les anciens boutons radio, le clic était assez lent pour que le défaut ne
+  se montre pas.
+- **Correctif** : un `AbortError` n'est plus signalé (commit `ef231d6`,
+  `apps/web/src/features/ecoute/lecteur.ts`).
+- **Non-régression** : « ne signale pas une lecture interrompue par un
+  changement de source » (`apps/web/test/ecoute.test.ts`) et le parcours e2e.
+- **Leçon** : une promesse du navigateur peut échouer pour une raison
+  normale ; distinguer l'interruption voulue de la vraie panne.
+- **Statut** : corrigée.
+
+### A-006 : bouton d'un commentaire dont le nom ne contient pas le texte visible
+
+- **Détectée** le 10 décembre 2026 (jalon M4) par la passe axe du parcours
+  `avis.spec.ts`, règle `label-content-name-mismatch` (WCAG 2.5.3).
+- **Gravité** : majeure pour l'accessibilité (un utilisateur de commande
+  vocale dit « 1:12 » et le bouton ne répond pas : il s'appelait « Écouter à
+  1 min 12 s »).
+- **Correctif** : le nom reprend l'heure affichée, « Écouter à 1:12 » (commit
+  `0c6a2fc`).
+- **Non-régression** : le parcours e2e (axe bloquant) et `apps/web/test/avis.test.ts`.
+- **Statut** : corrigée.
