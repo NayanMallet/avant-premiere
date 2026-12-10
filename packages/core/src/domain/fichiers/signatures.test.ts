@@ -14,6 +14,8 @@ function octets(...parties: (string | number[])[]): Uint8Array {
 describe("signatures binaires (OWASP API10)", () => {
   it.each([
     ["wav", octets("RIFF", [1, 2, 3, 4], "WAVE")],
+    ["wav", octets("RF64", [255, 255, 255, 255], "WAVE")],
+    ["wav", octets("BW64", [255, 255, 255, 255], "WAVE")],
     ["flac", octets("fLaC")],
     ["aiff", octets("FORM", [0, 0, 0, 0], "AIFF")],
     ["aiff", octets("FORM", [0, 0, 0, 0], "AIFC")],
