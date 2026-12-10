@@ -12,6 +12,7 @@ import type {
   FichierLocal,
   FileDeTaches,
   NomTache,
+  ObjetMesure,
   ReceptionFichiers,
   StockageFichiers,
   TacheVersion,
@@ -212,6 +213,14 @@ export class StockageEnMemoire implements StockageFichiers {
   urlSignee(cle: string): Promise<UrlSignee> {
     const expireLe = new Date(this.horloge.maintenant().getTime() + DUREE_URL_SIGNEE_MS);
     return Promise.resolve({ url: `https://stockage.test/${cle}?signature=test`, expireLe });
+  }
+
+  mesurer(prefixe: string): Promise<readonly ObjetMesure[]> {
+    return Promise.resolve(
+      [...this.objets.entries()]
+        .filter(([cle]) => cle.startsWith(prefixe))
+        .map(([cle, objet]) => ({ cle, octets: objet.octets.length })),
+    );
   }
 
   supprimerDossier(prefixe: string): Promise<void> {

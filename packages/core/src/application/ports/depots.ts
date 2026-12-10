@@ -262,6 +262,8 @@ export interface DepotSons {
   lister(artisteId: IdCompte, filtres: FiltresSons, page: Page): Promise<PageDe<ResumeSon>>;
   /** Parmi ces identifiants, les sons de cet artiste ; les autres sont ignorés. */
   listerParIds(artisteId: IdCompte, ids: readonly IdSon[]): Promise<readonly Son[]>;
+  /** Tous les identifiants des sons de l'artiste (mesure du stockage, export). */
+  listerIds(artisteId: IdCompte): Promise<readonly IdSon[]>;
 }
 
 export interface DepotVersions {
@@ -296,6 +298,8 @@ export interface DepotProjets {
   /** Supprime le projet et sa liste ; les sons restent dans la bibliothèque (ligne 47). */
   supprimer(id: IdProjet): Promise<void>;
   lister(artisteId: IdCompte, filtres: FiltresProjets, page: Page): Promise<PageDe<ResumeProjet>>;
+  /** Tous les identifiants des projets de l'artiste (mesure du stockage, export). */
+  listerIds(artisteId: IdCompte): Promise<readonly IdProjet[]>;
   /** Les sons du projet, dans l'ordre de leur position. */
   listerSons(projetId: IdProjet): Promise<readonly SonDuProjet[]>;
   /** Remplace toute la liste (ligne 50). */

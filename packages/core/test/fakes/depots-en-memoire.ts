@@ -380,6 +380,12 @@ export class SonsEnMemoire implements DepotSons {
     private readonly projets: ProjetsEnMemoire,
   ) {}
 
+  listerIds(artisteId: IdCompte): Promise<readonly IdSon[]> {
+    return Promise.resolve(
+      [...this.lignes.values()].filter((son) => son.artisteId === artisteId).map((son) => son.id),
+    );
+  }
+
   ajouter(son: Son): Promise<void> {
     this.lignes.set(son.id, son);
     return Promise.resolve();

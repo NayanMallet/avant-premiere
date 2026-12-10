@@ -45,6 +45,12 @@ export class ProjetsEnMemoire implements DepotProjets {
     return Promise.resolve(this.lignes.get(id) ?? null);
   }
 
+  listerIds(artisteId: IdCompte): Promise<readonly IdProjet[]> {
+    return Promise.resolve(
+      [...this.lignes.values()].filter((p) => p.artisteId === artisteId).map((p) => p.id),
+    );
+  }
+
   enregistrer(projet: Projet): Promise<void> {
     if (this.lignes.has(projet.id)) this.lignes.set(projet.id, projet);
     return Promise.resolve();

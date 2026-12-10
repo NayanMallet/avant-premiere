@@ -1,3 +1,4 @@
+import type { ObjetMesure } from "../../domain/stockage/stockage.js";
 import type {
   Identifiants,
   IdVersion,
@@ -97,6 +98,8 @@ export interface StockageFichiers {
   urlSignee(cle: string): Promise<UrlSignee>;
   /** Supprime tout ce qui commence par `prefixe` (le dossier d'un son). */
   supprimerDossier(prefixe: string): Promise<void>;
+  /** Les objets dont la clé commence par `prefixe`, avec leur taille (ligne 15). */
+  mesurer(prefixe: string): Promise<readonly ObjetMesure[]>;
 }
 
 export interface AnalyseurAudio {
