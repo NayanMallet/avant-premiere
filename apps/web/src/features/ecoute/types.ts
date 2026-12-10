@@ -12,3 +12,18 @@ export type EtatLien =
   | { readonly etat: "inconnu" };
 
 export type SlugIndisponible = "partage-expire" | "partage-revoque" | "ecoutes-max-atteint";
+
+/** Ce que le lecteur prête aux avis : le moment écouté et de quoi y ramener la lecture. */
+export interface PorteeLecteur {
+  readonly positionMs: number;
+  readonly versionId: string;
+  readonly chercher: (positionMs: number) => void;
+  readonly changerVersion: (versionId: string) => void;
+}
+
+/** La même portée, avec le lien ouvert : de quoi monter les avis sous le lecteur. */
+export interface PorteeAvis extends PorteeLecteur {
+  readonly jeton: string;
+  readonly partage: PartageOuvert;
+  readonly son: CibleSon;
+}

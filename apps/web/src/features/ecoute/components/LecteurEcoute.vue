@@ -6,14 +6,16 @@ import { Button } from "@/shared/ui/button";
 
 import { useLecteur } from "../lecteur";
 
-import type { CibleSon, PartageOuvert } from "../types";
+import type { CibleSon, PartageOuvert, PorteeLecteur } from "../types";
 
 /**
- * Écran 1, partie lecteur (jalon M3) : écouter, changer de version au même
- * moment du son. Commentaires et sondages arrivent avec le jalon M4.
+ * Écran 1, partie lecteur : écouter, changer de version au même moment du
+ * son. Les avis (jalon M4) viennent d'une autre fonctionnalité, par le slot
+ * « avis », qui reçoit le moment écouté et de quoi y ramener le lecteur.
  */
 const props = defineProps<{ jeton: string; partage: PartageOuvert; son: CibleSon }>();
 const emit = defineEmits<{ indisponible: [slug: string] }>();
+defineSlots<{ avis?: (portee: PorteeLecteur) => unknown }>();
 
 const audio = ref<HTMLAudioElement | null>(null);
 const lecteur = useLecteur({ jeton: props.jeton, son: props.son, audio });
@@ -39,6 +41,17 @@ function chercher(evenement: Event): void {
 function choisirVersion(evenement: Event): void {
   void lecteur.changerVersion((evenement.target as HTMLInputElement).value);
 }
+
+const portee = computed<PorteeLecteur>(() => ({
+  positionMs: positionMs.value,
+  versionId: versionId.value,
+  chercher: (ms) => {
+    lecteur.chercher(ms);
+  },
+  changerVersion: (id) => {
+    void lecteur.changerVersion(id);
+  },
+}));
 </script>
 
 <template>
@@ -109,6 +122,8 @@ function choisirVersion(evenement: Event): void {
       <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
       <audio ref="audio" preload="none" />
     </section>
+
+    <slot name="avis" v-bind="portee" />
 
     <p class="m-0 text-[13px] text-muted-foreground">
       Lien de partage de {{ partage.artiste.nomScene }} · {{ expiration }} · sans compte
