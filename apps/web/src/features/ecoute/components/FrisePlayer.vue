@@ -3,19 +3,33 @@ import { computed } from "vue";
 
 import { formaterPosition, positionParlee } from "@/shared/lib/temps";
 
+import { useFormeOnde } from "../api/requetes";
+import { barresDepuisFormeOnde } from "../forme-onde";
+
 /**
  * La frise du lecteur (écran 1) : des barres, la tête de lecture et, par-dessus,
  * le vrai curseur (input range) qui porte le clavier et les lecteurs d'écran.
- * Les barres sont un motif stable tiré de l'identifiant de la version : la forme
- * d'onde calculée par le worker n'est pas encore servie aux proches.
+ * Les barres suivent la forme d'onde calculée par le worker ; en attendant
+ * (ou si elle manque), un motif stable tiré de l'identifiant de la version.
  */
-const props = defineProps<{ versionId: string; positionMs: number; dureeMs: number }>();
+const props = defineProps<{
+  versionId: string;
+  positionMs: number;
+  dureeMs: number;
+  /**
+   * Le proche n'a d'identité qu'après son premier « Écouter » (ADR 0007) : la
+   * forme d'onde, réservée à qui a accès au son, se lit à partir de là.
+   */
+  identifie?: boolean;
+}>();
 const emit = defineEmits<{ chercher: [positionMs: number] }>();
 
 const NOMBRE_BARRES = 64;
 
+const formeOnde = useFormeOnde(() => (props.identifie ? props.versionId : ""));
+
 /** Hauteurs pseudo-aléatoires mais stables (FNV-1a), adoucies vers les bords du son. */
-const hauteurs = computed(() => {
+const motif = computed(() => {
   let graine = 2_166_136_261;
   for (const caractere of props.versionId) {
     graine = Math.imul(graine ^ (caractere.codePointAt(0) ?? 0), 16_777_619) >>> 0;
@@ -26,6 +40,11 @@ const hauteurs = computed(() => {
     const enveloppe = Math.sin((Math.PI * (index + 0.5)) / NOMBRE_BARRES);
     return Math.round(22 + 70 * enveloppe * (0.45 + 0.55 * bruit));
   });
+});
+
+const hauteurs = computed(() => {
+  const forme = formeOnde.data.value;
+  return (forme ? barresDepuisFormeOnde(forme, NOMBRE_BARRES) : null) ?? motif.value;
 });
 
 const avancement = computed(() =>
