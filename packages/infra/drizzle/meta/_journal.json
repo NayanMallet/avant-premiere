@@ -15,6 +15,13 @@
       "when": 1796891141027,
       "tag": "0001_ajouter-artistes-sons-versions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796895749907,
+      "tag": "0002_ajouter-partages-ecoutes",
+      "breakpoints": true
     }
   ]
 }
