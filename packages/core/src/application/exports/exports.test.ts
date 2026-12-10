@@ -89,15 +89,16 @@ describe("export des données (lignes 17 et 18, R17)", () => {
     ).resolves.toBeUndefined();
   });
 
-  it("l'export d'un autre compte est introuvable (404)", async () => {
+  it("l'export d'un autre compte, ou sans session, est introuvable (404)", async () => {
     const demande = await demanderEtPreparer();
     const autre = monde.connecte(await monde.artiste({ email: "autre@example.com" as never }));
     await expect(monde.casDUsage.lireExport.executer(autre, demande.id)).rejects.toThrow(
       RessourceIntrouvable,
     );
     await expect(monde.casDUsage.lireExport.executer(ANONYME, demande.id)).rejects.toThrow(
-      NonAuthentifie,
+      RessourceIntrouvable,
     );
+    await expect(monde.casDUsage.demanderExport.executer(ANONYME)).rejects.toThrow(NonAuthentifie);
   });
 
   it("après 7 jours : expiré, sans URL, puis effacé par la tâche de nuit", async () => {

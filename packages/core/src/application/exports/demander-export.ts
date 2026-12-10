@@ -50,7 +50,8 @@ export class DemanderExport {
 
 /**
  * Contrat, ligne 18 : suivre un export. Celui d'un autre compte est
- * introuvable (404), pas interdit : on ne révèle pas qu'il existe.
+ * introuvable (404), pas interdit : on ne révèle pas qu'il existe. Le contrat
+ * ne prévoit pas de 401 ici : sans session, la réponse est aussi 404 (écart M6c).
  */
 export class LireExport {
   constructor(
@@ -62,10 +63,10 @@ export class LireExport {
   ) {}
 
   async executer(identite: Identite, id: IdExport): Promise<VueExport> {
-    const compte = exigerCompte(identite);
     const { exports, stockage, horloge } = this.dependances;
+    if (identite.compte === null) throw new RessourceIntrouvable();
     const exportation = await exports.trouverParId(id);
-    if (exportation?.compteId !== compte.id) throw new RessourceIntrouvable();
+    if (exportation?.compteId !== identite.compte.id) throw new RessourceIntrouvable();
     const statut = statutExport(exportation, horloge.maintenant());
     const url =
       statut === "pret"
