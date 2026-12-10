@@ -181,7 +181,12 @@ describe("lignes 49 et 50 : les sons du projet et leurs décisions", () => {
       ]);
     }
     const projets = await monde.casDUsage.listerProjetsDuSon.executer(nayan, minuit.id);
-    expect(projets.map((p) => p.id).toSorted()).toEqual([ep.id, album.id].toSorted());
+    expect(projets.map((p) => [p.projet.id, p.decision]).toSorted()).toEqual(
+      [
+        [ep.id, "candidat"],
+        [album.id, "candidat"],
+      ].toSorted(),
+    );
     await monde.casDUsage.supprimerSon.executer(nayan, minuit.id);
     expect(await monde.casDUsage.listerSonsDuProjet.executer(nayan, ep.id)).toEqual([]);
   });

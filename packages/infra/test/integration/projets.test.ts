@@ -252,7 +252,10 @@ describe("dépôt des projets", () => {
       { sonId: minuit.id, decision: "ecarte", position: 2 },
     ]);
     const projets = await depots.projets.projetsDuSon(minuit.id);
-    expect(projets.map((p) => p.id)).toEqual([album.id, ep.id]);
+    expect(projets.map((p) => [p.projet.id, p.decision])).toEqual([
+      [album.id, "candidat"],
+      [ep.id, "ecarte"],
+    ]);
 
     const filtres = { projetId: album.id, tri: "-creeLe" } as const;
     const sons = await depots.sons.lister(nayan.id, filtres, PAGE);

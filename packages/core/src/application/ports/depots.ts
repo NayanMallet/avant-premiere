@@ -5,7 +5,13 @@ import type { Ecoute, Segment } from "../../domain/ecoutes/ecoute.js";
 import type { Invite } from "../../domain/invites/invite.js";
 import type { DemandeLien } from "../../domain/partages/demande-lien.js";
 import type { Partage, TypeCible } from "../../domain/partages/partage.js";
-import type { Projet, SonDuProjet, TriProjets, TypeProjet } from "../../domain/projets/projet.js";
+import type {
+  Decision,
+  Projet,
+  SonDuProjet,
+  TriProjets,
+  TypeProjet,
+} from "../../domain/projets/projet.js";
 import type { LienConnexion } from "../../domain/sessions/lien-connexion.js";
 import type { Session } from "../../domain/sessions/session.js";
 import type { Sondage, StatutSondage, Vote } from "../../domain/sondages/sondage.js";
@@ -243,6 +249,12 @@ export interface FiltresProjets {
   readonly tri: TriProjets;
 }
 
+/** Un projet qui contient un son, et le sort de ce son dans le projet. */
+export interface ProjetDuSon {
+  readonly projet: Projet;
+  readonly decision: Decision;
+}
+
 /** Une ligne de la liste des projets : le projet et son nombre de sons. */
 export interface ResumeProjet {
   readonly projet: Projet;
@@ -260,8 +272,8 @@ export interface DepotProjets {
   listerSons(projetId: IdProjet): Promise<readonly SonDuProjet[]>;
   /** Remplace toute la liste (ligne 50). */
   remplacerSons(projetId: IdProjet, sons: readonly SonDuProjet[]): Promise<void>;
-  /** Les projets qui contiennent ce son, les plus récents d'abord (ligne 35). */
-  projetsDuSon(sonId: IdSon): Promise<readonly Projet[]>;
+  /** Les projets qui contiennent ce son, et sa décision dans chacun, récents d'abord (ligne 35). */
+  projetsDuSon(sonId: IdSon): Promise<readonly ProjetDuSon[]>;
 }
 
 /** Une période de statistiques (`?depuis`, `?jusqu_a`) ; une borne absente n'en limite pas. */

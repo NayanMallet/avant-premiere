@@ -1,5 +1,5 @@
 import { decalage } from "@avant-premiere/core";
-import { and, asc, count, desc, eq, exists, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 
 import { projets, sonsDuProjet } from "../base/schema.js";
 
@@ -14,6 +14,7 @@ import type {
   Page,
   PageDe,
   Projet,
+  ProjetDuSon,
   ResumeProjet,
   SonDuProjet,
   TriProjets,
@@ -114,19 +115,13 @@ export class DepotProjetsDrizzle implements DepotProjets {
     });
   }
 
-  async projetsDuSon(sonId: IdSon): Promise<readonly Projet[]> {
+  async projetsDuSon(sonId: IdSon): Promise<readonly ProjetDuSon[]> {
     const lignes = await this.executeur
-      .select()
+      .select({ projet: projets, decision: sonsDuProjet.decision })
       .from(projets)
-      .where(
-        exists(
-          this.executeur
-            .select({ un: sonsDuProjet.sonId })
-            .from(sonsDuProjet)
-            .where(and(eq(sonsDuProjet.projetId, projets.id), eq(sonsDuProjet.sonId, sonId))),
-        ),
-      )
+      .innerJoin(sonsDuProjet, eq(sonsDuProjet.projetId, projets.id))
+      .where(eq(sonsDuProjet.sonId, sonId))
       .orderBy(...ORDRES["-creeLe"]);
-    return lignes.map(versProjet);
+    return lignes.map((ligne) => ({ projet: versProjet(ligne.projet), decision: ligne.decision }));
   }
 }

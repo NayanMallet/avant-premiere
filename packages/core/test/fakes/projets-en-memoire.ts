@@ -18,6 +18,7 @@ import type {
   PageDe,
   Periode,
   Projet,
+  ProjetDuSon,
   ResumeProjet,
   Segment,
   SonDuProjet,
@@ -79,11 +80,12 @@ export class ProjetsEnMemoire implements DepotProjets {
     return Promise.resolve();
   }
 
-  projetsDuSon(sonId: IdSon): Promise<readonly Projet[]> {
+  projetsDuSon(sonId: IdSon): Promise<readonly ProjetDuSon[]> {
     return Promise.resolve(
-      [...this.lignes.values()]
-        .filter((projet) => this.sons.get(projet.id)?.some((son) => son.sonId === sonId))
-        .toSorted(COMPARER_PROJETS["-creeLe"]),
+      [...this.lignes.values()].toSorted(COMPARER_PROJETS["-creeLe"]).flatMap((projet) => {
+        const entree = this.sons.get(projet.id)?.find((son) => son.sonId === sonId);
+        return entree === undefined ? [] : [{ projet, decision: entree.decision }];
+      }),
     );
   }
 
