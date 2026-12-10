@@ -106,6 +106,12 @@ export class HacheurFactice implements HacheurMotDePasse {
 
 export class MessagerieEnMemoire implements Messagerie {
   readonly liensConnexion: MessageLienConnexion[] = [];
+  readonly confirmationsEmail: MessageLienConnexion[] = [];
+
+  envoyerConfirmationEmail(message: MessageLienConnexion): Promise<void> {
+    this.confirmationsEmail.push(message);
+    return Promise.resolve();
+  }
 
   envoyerLienConnexion(message: MessageLienConnexion): Promise<void> {
     this.liensConnexion.push(message);
@@ -122,6 +128,7 @@ export class MessagerieEnMemoire implements Messagerie {
 
 export const ADRESSES_WEB_TEST: AdressesWeb = {
   lienConnexion: (jeton) => `https://web.test/connexion/lien/${jeton}`,
+  confirmationEmail: (jeton) => `https://web.test/confirmer-email/${jeton}`,
   lienPartage: (jeton) => `https://web.test/p/${jeton}`,
 };
 

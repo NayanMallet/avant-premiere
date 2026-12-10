@@ -1,6 +1,7 @@
 import type { ProfilArtiste } from "../../domain/artistes/artiste.js";
 import type { Commentaire } from "../../domain/commentaires/commentaire.js";
 import type { Compte } from "../../domain/comptes/compte.js";
+import type { ConfirmationEmail } from "../../domain/comptes/confirmation-email.js";
 import type { Ecoute, Segment } from "../../domain/ecoutes/ecoute.js";
 import type { Invite } from "../../domain/invites/invite.js";
 import type { DemandeLien } from "../../domain/partages/demande-lien.js";
@@ -57,6 +58,8 @@ export interface DepotSessions {
   trouverParEmpreinte(empreinteJeton: string): Promise<Session | null>;
   prolonger(id: IdSession, expireLe: Date): Promise<void>;
   supprimer(id: IdSession): Promise<void>;
+  /** Ferme toutes les sessions du compte sauf celle-ci (changement de mot de passe). */
+  supprimerAutres(compteId: IdCompte, sauf: IdSession): Promise<void>;
 }
 
 export interface DepotLiensConnexion {
@@ -67,6 +70,13 @@ export interface DepotLiensConnexion {
    * conditionnelle. Faux si une autre requête l'a utilisé entre-temps (R18).
    */
   marquerUtilise(empreinteJeton: string, maintenant: Date): Promise<boolean>;
+}
+
+export interface DepotConfirmationsEmail {
+  ajouter(confirmation: ConfirmationEmail): Promise<void>;
+  trouverParEmpreinte(empreinteJeton: string): Promise<ConfirmationEmail | null>;
+  /** Comme pour un lien de connexion : faux si une autre requête l'a utilisé (R18). */
+  marquerUtilisee(empreinteJeton: string, maintenant: Date): Promise<boolean>;
 }
 
 export interface DepotInvites {
@@ -314,6 +324,7 @@ export interface Depots {
   readonly comptes: DepotComptes;
   readonly sessions: DepotSessions;
   readonly liensConnexion: DepotLiensConnexion;
+  readonly confirmationsEmail: DepotConfirmationsEmail;
   readonly invites: DepotInvites;
   readonly partages: DepotPartages;
   readonly demandesLien: DepotDemandesLien;

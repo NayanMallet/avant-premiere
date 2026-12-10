@@ -34,6 +34,8 @@ import type {
   DepotComptes,
   DepotInvites,
   DepotLiensConnexion,
+  ConfirmationEmail,
+  DepotConfirmationsEmail,
   DepotPartages,
   DepotPreferences,
   Depots,
@@ -76,6 +78,10 @@ export class ComptesEnMemoire implements DepotComptes {
   }
 
   enregistrer(compte: Compte): Promise<void> {
+    const autres = [...this.lignes.values()].filter((ligne) => ligne.id !== compte.id);
+    if (autres.some((ligne) => ligne.email === compte.email)) {
+      return Promise.reject(new EmailDejaUtilise());
+    }
     this.lignes.set(compte.id, compte);
     return Promise.resolve();
   }
@@ -106,6 +112,13 @@ export class SessionsEnMemoire implements DepotSessions {
     this.lignes.delete(id);
     return Promise.resolve();
   }
+
+  supprimerAutres(compteId: IdCompte, sauf: IdSession): Promise<void> {
+    for (const session of [...this.lignes.values()]) {
+      if (session.compteId === compteId && session.id !== sauf) this.lignes.delete(session.id);
+    }
+    return Promise.resolve();
+  }
 }
 
 export class LiensConnexionEnMemoire implements DepotLiensConnexion {
@@ -125,6 +138,26 @@ export class LiensConnexionEnMemoire implements DepotLiensConnexion {
     if (lien === undefined) return Promise.resolve(false);
     if (lien.utiliseLe !== null) return Promise.resolve(false);
     this.lignes.set(empreinteJeton, { ...lien, utiliseLe: maintenant });
+    return Promise.resolve(true);
+  }
+}
+
+export class ConfirmationsEmailEnMemoire implements DepotConfirmationsEmail {
+  readonly lignes = new Map<string, ConfirmationEmail>();
+
+  ajouter(confirmation: ConfirmationEmail): Promise<void> {
+    this.lignes.set(confirmation.empreinteJeton, confirmation);
+    return Promise.resolve();
+  }
+
+  trouverParEmpreinte(empreinteJeton: string): Promise<ConfirmationEmail | null> {
+    return Promise.resolve(this.lignes.get(empreinteJeton) ?? null);
+  }
+
+  marquerUtilisee(empreinteJeton: string, maintenant: Date): Promise<boolean> {
+    const confirmation = this.lignes.get(empreinteJeton);
+    if (confirmation?.utiliseLe !== null) return Promise.resolve(false);
+    this.lignes.set(empreinteJeton, { ...confirmation, utiliseLe: maintenant });
     return Promise.resolve(true);
   }
 }
@@ -454,6 +487,7 @@ export class DepotsEnMemoire implements Depots, UniteDeTravail {
   readonly comptes = new ComptesEnMemoire();
   readonly sessions = new SessionsEnMemoire();
   readonly liensConnexion = new LiensConnexionEnMemoire();
+  readonly confirmationsEmail = new ConfirmationsEmailEnMemoire();
   readonly invites = new InvitesEnMemoire();
   readonly ecoutes = new EcoutesEnMemoire();
   readonly partages = new PartagesEnMemoire(this.ecoutes);

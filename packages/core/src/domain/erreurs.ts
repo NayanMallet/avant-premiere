@@ -32,6 +32,15 @@ export class IdentifiantsInvalides extends ErreurMetier {
   }
 }
 
+/** Ligne 8 : l'ancien mot de passe ne correspond pas (pas d'indice sur le compte). */
+export class MotDePasseIncorrect extends ErreurMetier {
+  readonly slug = "mot-de-passe-incorrect";
+
+  constructor() {
+    super("Le mot de passe actuel ne correspond pas.");
+  }
+}
+
 export class AnonymatNonAutorise extends ErreurMetier {
   readonly slug = "anonymat-non-autorise";
 

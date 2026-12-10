@@ -50,11 +50,14 @@ export interface MessageLienConnexion {
 
 export interface Messagerie {
   envoyerLienConnexion(message: MessageLienConnexion): Promise<void>;
+  /** Ligne 9 : le lien part vers la nouvelle adresse, pour prouver qu'elle est à la personne. */
+  envoyerConfirmationEmail(message: MessageLienConnexion): Promise<void>;
 }
 
 /** Fabrique les adresses de l'application web citées dans les e-mails. */
 export interface AdressesWeb {
   lienConnexion(jeton: string): string;
+  confirmationEmail(jeton: string): string;
   /** Le lien à envoyer aux proches (écran 1). */
   lienPartage(jeton: string): string;
 }

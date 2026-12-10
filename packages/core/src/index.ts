@@ -10,6 +10,7 @@ export * from "./domain/sons/son.js";
 export * from "./domain/versions/version.js";
 export * from "./domain/valeurs/slug.js";
 export * from "./domain/comptes/compte.js";
+export type * from "./domain/comptes/confirmation-email.js";
 export * from "./domain/invites/invite.js";
 export * from "./domain/partages/partage.js";
 export type * from "./domain/partages/demande-lien.js";
@@ -33,6 +34,8 @@ export * from "./application/taches.js";
 export type * from "./application/ports/depots.js";
 export type * from "./application/ports/services.js";
 
+export * from "./application/comptes/changer-email.js";
+export * from "./application/comptes/changer-mot-de-passe.js";
 export * from "./application/comptes/creer-compte.js";
 export * from "./application/comptes/lire-mon-compte.js";
 export * from "./application/comptes/modifier-mon-compte.js";
