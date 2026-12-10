@@ -16,6 +16,7 @@ import { routesCommentaires } from "./routes/commentaires.js";
 import { routesComptes } from "./routes/comptes.js";
 import { routesEcoutes } from "./routes/ecoutes.js";
 import { routesInvites } from "./routes/invites.js";
+import { routesMonCompte } from "./routes/mon-compte.js";
 import { routesPartages } from "./routes/partages.js";
 import { routesPochettesProjets, routesProjets } from "./routes/projets.js";
 import { routesSessions } from "./routes/sessions.js";
@@ -158,6 +159,7 @@ export async function construireApplication(options: OptionsApplication): Promis
         limitesRenforcees: (options.limites ?? LIMITES_PAR_DEFAUT).renforcees,
       };
       routesComptes(version, options.casDUsage, contexte);
+      routesMonCompte(version, options.casDUsage, contexte);
       routesSessions(version, options.casDUsage, contexte);
       routesInvites(version, options.casDUsage, contexte);
       routesSons(version, options.casDUsage, contexte);

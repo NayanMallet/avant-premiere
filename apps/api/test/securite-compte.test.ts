@@ -147,3 +147,51 @@ describe("GET /v1/comptes/moi/bibliotheque (ligne 16)", () => {
     verifierContrat("lireBibliotheque", reponse);
   });
 });
+
+describe("/v1/comptes/moi/suppression (lignes 19 et 20, R17)", () => {
+  const demander = (confirmation: string) =>
+    api.application.inject({
+      method: "POST",
+      url: "/v1/comptes/moi/suppression",
+      cookies: { session },
+      payload: { confirmation },
+    });
+  const annuler = () =>
+    api.application.inject({
+      method: "DELETE",
+      url: "/v1/comptes/moi/suppression",
+      cookies: { session },
+    });
+
+  it("202 puis 409, puis 204 à l'annulation et 404 ensuite", async () => {
+    const demande = await demander("SUPPRIMER");
+    expect(demande.statusCode).toBe(202);
+    verifierContrat("demanderSuppressionCompte", demande);
+    const { demandeeLe, effectiveLe } = demande.json<{ demandeeLe: string; effectiveLe: string }>();
+    expect(Date.parse(effectiveLe) - Date.parse(demandeeLe)).toBe(30 * 86_400_000);
+
+    const moi = await api.application.inject({
+      method: "GET",
+      url: "/v1/comptes/moi",
+      cookies: { session },
+    });
+    expect(moi.json()).toMatchObject({ suppressionPrevueLe: effectiveLe });
+
+    const encore = await demander("SUPPRIMER");
+    expect(encore.statusCode).toBe(409);
+    verifierContrat("demanderSuppressionCompte", encore);
+
+    const annulee = await annuler();
+    expect(annulee.statusCode).toBe(204);
+    verifierContrat("annulerSuppressionCompte", annulee);
+    const rien = await annuler();
+    expect(rien.statusCode).toBe(404);
+    verifierContrat("annulerSuppressionCompte", rien);
+  });
+
+  it("422 : sans le mot SUPPRIMER", async () => {
+    const reponse = await demander("supprimer");
+    expect(reponse.statusCode).toBe(422);
+    verifierContrat("demanderSuppressionCompte", reponse);
+  });
+});

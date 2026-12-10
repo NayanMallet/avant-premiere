@@ -52,8 +52,10 @@ import type {
   DemanderLienConnexion,
   FermerSession,
   Identifier,
+  AnnulerSuppressionCompte,
   ChangerEmail,
   ChangerMotDePasse,
+  DemanderSuppressionCompte,
   ConfirmerEmail,
   LireBibliotheque,
   LireMonCompte,
@@ -79,6 +81,8 @@ export interface CasDUsage {
   readonly lirePreferences: LirePreferences;
   readonly lireStockage: LireStockage;
   readonly lireBibliotheque: LireBibliotheque;
+  readonly demanderSuppressionCompte: DemanderSuppressionCompte;
+  readonly annulerSuppressionCompte: AnnulerSuppressionCompte;
   readonly remplacerPreferences: RemplacerPreferences;
   readonly lirePreferencesNotifications: LirePreferencesNotifications;
   readonly remplacerPreferencesNotifications: RemplacerPreferencesNotifications;
