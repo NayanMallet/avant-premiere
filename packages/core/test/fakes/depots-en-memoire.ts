@@ -1,8 +1,17 @@
 import { AdresseDejaPrise, EmailDejaUtilise } from "../../src/domain/erreurs.js";
-import { decalage } from "../../src/index.js";
+import { decalage, etatPartage } from "../../src/index.js";
 
 import type {
-  AccesPartage,
+  DemandeLien,
+  DepotDemandesLien,
+  DepotEcoutes,
+  DepotSegments,
+  Ecoute,
+  FiltresPartages,
+  IdEcoute,
+  Partage,
+  ResultatSegment,
+  Segment,
   DepotArtistes,
   DepotSons,
   DepotVersions,
@@ -141,15 +150,116 @@ export class InvitesEnMemoire implements DepotInvites {
 
 export class PartagesEnMemoire implements DepotPartages {
   /** Indexés par empreinte du jeton, comme en base. */
-  readonly lignes = new Map<string, AccesPartage>();
+  readonly lignes = new Map<string, Partage>();
 
-  trouverParEmpreinte(empreinteJeton: string): Promise<AccesPartage | null> {
+  ajouter(partage: Partage): Promise<void> {
+    this.lignes.set(partage.empreinteJeton, partage);
+    return Promise.resolve();
+  }
+
+  trouverParEmpreinte(empreinteJeton: string): Promise<Partage | null> {
     return Promise.resolve(this.lignes.get(empreinteJeton) ?? null);
   }
 
-  trouverParId(id: IdPartage): Promise<AccesPartage | null> {
-    const partage = [...this.lignes.values()].find((ligne) => ligne.id === id);
-    return Promise.resolve(partage ?? null);
+  trouverParId(id: IdPartage): Promise<Partage | null> {
+    return Promise.resolve(this.parId(id) ?? null);
+  }
+
+  lister(
+    artisteId: IdCompte,
+    filtres: FiltresPartages,
+    maintenant: Date,
+    page: Page,
+  ): Promise<PageDe<Partage>> {
+    const retenus = [...this.lignes.values()]
+      .filter(
+        (partage) =>
+          partage.artisteId === artisteId &&
+          (filtres.cibleType === undefined || partage.cible.type === filtres.cibleType) &&
+          (filtres.cibleId === undefined || partage.cible.id === filtres.cibleId) &&
+          (filtres.actif === undefined ||
+            (etatPartage(partage, maintenant) === "valide") === filtres.actif),
+      )
+      .toSorted((a, b) => b.creeLe.getTime() - a.creeLe.getTime());
+    const debut = decalage(page);
+    return Promise.resolve({
+      elements: retenus.slice(debut, debut + page.limit),
+      total: retenus.length,
+    });
+  }
+
+  revoquer(id: IdPartage, revoqueLe: Date, motif: string | null): Promise<boolean> {
+    const partage = this.parId(id);
+    if (partage?.revoqueLe !== null) return Promise.resolve(false);
+    this.lignes.set(partage.empreinteJeton, { ...partage, revoqueLe, motifRevocation: motif });
+    return Promise.resolve(true);
+  }
+
+  consommerEcoute(id: IdPartage): Promise<boolean> {
+    const partage = this.parId(id);
+    if (partage === undefined) return Promise.resolve(false);
+    if (partage.ecoutesMax !== null && partage.ecoutesUtilisees >= partage.ecoutesMax) {
+      return Promise.resolve(false);
+    }
+    this.lignes.set(partage.empreinteJeton, {
+      ...partage,
+      ecoutesUtilisees: partage.ecoutesUtilisees + 1,
+    });
+    return Promise.resolve(true);
+  }
+
+  private parId(id: IdPartage): Partage | undefined {
+    return [...this.lignes.values()].find((ligne) => ligne.id === id);
+  }
+}
+
+export class DemandesLienEnMemoire implements DepotDemandesLien {
+  readonly lignes: DemandeLien[] = [];
+
+  ajouter(demande: DemandeLien): Promise<void> {
+    this.lignes.push(demande);
+    return Promise.resolve();
+  }
+
+  listerDuPartage(partageId: IdPartage, page: Page): Promise<PageDe<DemandeLien>> {
+    const retenues = this.lignes
+      .filter((demande) => demande.partageId === partageId)
+      .toSorted((a, b) => b.demandeeLe.getTime() - a.demandeeLe.getTime());
+    const debut = decalage(page);
+    return Promise.resolve({
+      elements: retenues.slice(debut, debut + page.limit),
+      total: retenues.length,
+    });
+  }
+}
+
+export class EcoutesEnMemoire implements DepotEcoutes {
+  readonly lignes = new Map<IdEcoute, Ecoute>();
+
+  ajouter(ecoute: Ecoute): Promise<void> {
+    this.lignes.set(ecoute.id, ecoute);
+    return Promise.resolve();
+  }
+
+  trouverParId(id: IdEcoute): Promise<Ecoute | null> {
+    return Promise.resolve(this.lignes.get(id) ?? null);
+  }
+
+  enregistrer(ecoute: Ecoute): Promise<void> {
+    this.lignes.set(ecoute.id, ecoute);
+    return Promise.resolve();
+  }
+}
+
+export class SegmentsEnMemoire implements DepotSegments {
+  readonly lignes = new Map<string, Segment>();
+
+  ajouterSiNouveau(segment: Segment): Promise<ResultatSegment> {
+    const cle = `${segment.ecouteId}#${String(segment.numero)}`;
+    const existant = this.lignes.get(cle);
+    if (existant !== undefined) return Promise.resolve({ cree: false, existant });
+    this.lignes.set(cle, segment);
+    return Promise.resolve({ cree: true });
   }
 }
 
@@ -288,6 +398,9 @@ export class DepotsEnMemoire implements Depots, UniteDeTravail {
   readonly liensConnexion = new LiensConnexionEnMemoire();
   readonly invites = new InvitesEnMemoire();
   readonly partages = new PartagesEnMemoire();
+  readonly demandesLien = new DemandesLienEnMemoire();
+  readonly ecoutes = new EcoutesEnMemoire();
+  readonly segments = new SegmentsEnMemoire();
   readonly artistes = new ArtistesEnMemoire();
   readonly versions = new VersionsEnMemoire();
   readonly sons = new SonsEnMemoire(this.versions);

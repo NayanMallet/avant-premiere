@@ -6,6 +6,7 @@ import {
 } from "../../src/index.js";
 
 import type {
+  ChiffreurJetons,
   AdressesWeb,
   AnalyseurAudio,
   FichierLocal,
@@ -75,6 +76,17 @@ export class JetonsPrevisibles implements GenerateurJetons {
   }
 }
 
+/** « Chiffrement » réversible et lisible : les tests vérifient qu'aucun jeton n'est stocké en clair. */
+export class ChiffreurFactice implements ChiffreurJetons {
+  chiffrer(jeton: string): string {
+    return `chiffre(${jeton})`;
+  }
+
+  dechiffrer(chiffre: string): string {
+    return chiffre.slice("chiffre(".length, -1);
+  }
+}
+
 export class HacheurFactice implements HacheurMotDePasse {
   verificationsFactices = 0;
 
@@ -110,6 +122,7 @@ export class MessagerieEnMemoire implements Messagerie {
 
 export const ADRESSES_WEB_TEST: AdressesWeb = {
   lienConnexion: (jeton) => `https://web.test/connexion/lien/${jeton}`,
+  lienPartage: (jeton) => `https://web.test/p/${jeton}`,
 };
 
 /** Un fichier « reçu » gardé en mémoire : les tests lisent ce qui a été déposé. */
