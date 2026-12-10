@@ -51,6 +51,25 @@ Fichiers de test : `api/…` = `apps/api/test/`, `core/…` = `packages/core/src
 | RS-18 | F    | Suppression d'un son après confirmation                          | 204, retour à la liste ; fichiers effacés du stockage                                | `api/sons.test.ts`, `web/sons.test.ts`                            |
 | RS-19 | A    | Écrans Importer, Infos, Sons et Modifier, avec erreurs affichées | 0 violation axe ; focus sur le premier champ en erreur ; annonces `aria-live`        | `e2e/sons.spec.ts`, `web/sons.test.ts`                            |
 
+## Partages et écoutes (M3)
+
+| #     | Type | Scénario                                                                        | Résultat attendu                                                                       | Test automatisé                                                                            |
+| ----- | ---- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| RP-01 | F    | L'artiste crée un lien privé pour un son prêt (écran 4)                         | 201, URL `/p/{jeton}` affichée prête à copier, lien listé « Actif »                    | `api/partages.test.ts`, `web/partages.test.ts`, `e2e/partage.spec.ts`                      |
+| RP-02 | F    | Partager un son encore en traitement ; une expiration passée                    | 409 `son-pas-pret` ; 422 sur l'expiration                                              | `api/partages.test.ts`, `core/application/partages/partages.test.ts`                       |
+| RP-03 | S    | Une copie de la base est consultée                                              | Le jeton n'y figure qu'en empreinte SHA-256 et chiffré en AES-256-GCM (ADR 0014)       | `packages/infra/src/services/services.test.ts`, `infra/partages.test.ts`                   |
+| RP-04 | F    | Un proche ouvre le lien, sans compte                                            | Titre, artiste et versions prêtes ; aucune écoute comptée à l'ouverture                | `api/partages.test.ts`, `web/ecoute.test.ts`, `e2e/partage.spec.ts`                        |
+| RP-05 | F    | Il appuie sur « Écouter »                                                       | Invité créé, écoute ouverte (201), lecture d'une URL signée ; le lien affiche 1 écoute | `api/partages.test.ts`, `web/ecoute.test.ts`, `e2e/partage.spec.ts`                        |
+| RP-06 | F    | Il change de version en pleine écoute                                           | Même position, nouvelle URL ; les passages de l'ancienne version sont envoyés avant    | `web/ecoute.test.ts`, `e2e/partage.spec.ts`                                                |
+| RP-07 | I    | Deux écoutes simultanées sur un lien à une écoute restante (R10)                | Une seule réussit ; l'autre reçoit 410 `ecoutes-max-atteint`                           | `infra/partages.test.ts`, `api/partages.test.ts`                                           |
+| RP-08 | I    | Un segment renvoyé après une coupure réseau, même en parallèle (R13)            | Enregistré une fois : 201 puis 204 ; contenu différent : 409 `segment-different`       | `infra/partages.test.ts`, `core/application/ecoutes/ecoutes.test.ts`, `web/ecoute.test.ts` |
+| RP-09 | F    | Un segment déborde de la durée du son                                           | 422 `position-hors-duree`                                                              | `api/partages.test.ts`                                                                     |
+| RP-10 | F    | L'artiste désactive le lien ; le proche recharge (écran 13)                     | 201 puis 409 `partage-deja-revoque` ; le proche voit « Nayan a désactivé ce lien »     | `api/partages.test.ts`, `web/ecoute.test.ts`, `e2e/partage.spec.ts`                        |
+| RP-11 | F    | Le proche demande un nouveau lien                                               | 202 pour un lien coupé, 409 pour un lien encore valide ; erreurs affichées par champ   | `api/partages.test.ts`, `web/ecoute.test.ts`, `e2e/partage.spec.ts`                        |
+| RP-12 | S    | Un jeton inconnu ; l'écoute d'un autre auditeur ; un partage d'un autre artiste | 404 sans rien révéler de la cible (OWASP API1)                                         | `api/partages.test.ts`, `web/ecoute.test.ts`                                               |
+| RP-13 | S    | Demandes de nouveau lien en rafale                                              | 429 au-delà de 5 par minute                                                            | `api/http.test.ts`                                                                         |
+| RP-14 | A    | Écrans Partager, Écouter (en lecture) et lien désactivé                         | 0 violation axe ; curseur de position annoncé en minutes et secondes                   | `e2e/partage.spec.ts`, `web/ecoute.test.ts`                                                |
+
 ## Rejouer la recette
 
 ```sh

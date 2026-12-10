@@ -68,7 +68,20 @@ test de conformité.
 | M2i | Une version ajoutée dont le fichier est refusé (durée, R5).                              | Le front la supprime aussitôt (`DELETE /versions/{id}`) : pas de version vide laissée dans la liste.                                                          |
 | M2j | Brief : MinIO en local.                                                                  | RustFS (MinIO communautaire archivé, ADR 0005) ; il n'accepte que la région `us-east-1` à la création du bucket (ADR 0012).                                   |
 
-## 5. Cohérences vérifiées (pas d'écart)
+## 5. Choix faits en M3 (partages et écoutes)
+
+| #   | Écart                                                                            | Choix retenu                                                                                                                                                                                |
+| --- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M3a | Q2 en attente : écoutes « par personne » (écran 12) ou `ecoutesMax` par partage. | Le contrat l'emporte : le compte est tenu par partage, décrémenté par une requête conditionnelle (ADR 0015).                                                                                |
+| M3b | Q4 en attente : 61 et 62 sans `410 partage-revoque`.                             | `PATCH /ecoutes/{id}` (changer de version) répond aussi 410 quand le lien a été coupé pendant l'écoute : sinon un lien désactivé resterait écoutable. À ajouter au contrat en v1.2 avec Q4. |
+| M3c | Ligne 55 : cible `son`, `projet` ou `sondage`.                                   | Seul le son se partage en M3 ; projet (M5) et sondage (M4) répondent 404 `ressource-introuvable` en attendant leur jalon.                                                                   |
+| M3d | Écran 4 : réglages par défaut repris des préférences de l'artiste (écran 12).    | Valeurs fixes de l'écran 4 (7 jours, 50 écoutes, commentaires, anonymat et avis à l'aveugle activés) jusqu'aux réglages de M6.                                                              |
+| M3e | Ligne 59 : l'artiste est prévenu d'une demande de nouveau lien.                  | La demande est enregistrée et listée par l'API (ligne 60) ; la notification et son écran arrivent avec le tableau de bord (M5).                                                             |
+| M3f | Ligne 61 : qui peut écouter.                                                     | Tout compte connecté (artiste ou auditeur) et tout invité du partage ; un visiteur sans identité devient invité au premier « Écouter » (ADR 0007).                                          |
+| M3g | Le brief ne dit rien du stockage du jeton de partage.                            | Empreinte SHA-256 et copie chiffrée AES-256-GCM ; clé `CLE_CHIFFREMENT_JETONS` obligatoire en production, clé de développement publique sinon (ADR 0014).                                   |
+| M3h | Écran 1 : forme d'onde cliquable et carte de chaleur des réécoutes.              | Curseur de position accessible au clavier en M3 ; la forme d'onde (déjà calculée en M2) et la carte de chaleur (Q5) viennent avec les statistiques (M5).                                    |
+
+## 6. Cohérences vérifiées (pas d'écart)
 
 - Les ressources privées sans 401 dans la table répondent 404 à un anonyme :
   c'est la règle « 404 jamais 403 », pas un oubli.
