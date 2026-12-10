@@ -2,6 +2,7 @@
 import { useMonCompte } from "@/features/compte";
 import {
   ReglagesCompte,
+  ReglagesDonnees,
   ReglagesNotifications,
   ReglagesPreferences,
   ReglagesStockage,
@@ -20,5 +21,9 @@ const compte = useMonCompte();
     <ReglagesPreferences />
     <ReglagesNotifications />
     <ReglagesStockage />
+    <ReglagesDonnees
+      v-if="compte.data.value"
+      :suppression-prevue-le="compte.data.value.suppressionPrevueLe"
+    />
   </div>
 </template>

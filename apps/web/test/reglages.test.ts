@@ -219,3 +219,74 @@ describe("ligne 10 : confirmer la nouvelle adresse", () => {
     );
   });
 });
+
+describe("écran 12 : données et compte (lignes 17 à 20)", () => {
+  const EXPORT = "x_01jfq8m4w6x2t9r3k5n7p00004";
+
+  it("prépare l'export, puis propose l'archive quand elle est prête", async () => {
+    const { routes } = api();
+    let lectures = 0;
+    routes["POST /comptes/moi/exports"] = () => ({
+      statut: 202,
+      corps: { id: EXPORT, statut: "en_preparation" },
+    });
+    routes[`GET /exports/${EXPORT}`] = () => {
+      lectures += 1;
+      return lectures === 1
+        ? { statut: 200, corps: { id: EXPORT, statut: "en_preparation" } }
+        : {
+            statut: 200,
+            corps: {
+              id: EXPORT,
+              statut: "pret",
+              url: "https://stockage.test/archive.zip",
+              expireLe: "2026-12-17T09:00:00Z",
+            },
+          };
+    };
+    await monterApplication("/reglages", routes);
+
+    await fireEvent.click(await screen.findByRole("button", { name: "Préparer l’export" }));
+    expect(await screen.findByRole("button", { name: "Export en préparation…" })).toBeTruthy();
+    const lien = await screen.findByRole(
+      "link",
+      { name: "Télécharger l’archive" },
+      { timeout: 4000 },
+    );
+    expect(lien.getAttribute("href")).toBe("https://stockage.test/archive.zip");
+    expect(screen.getByText(/prête jusqu’au 17 décembre 2026/u)).toBeTruthy();
+  });
+
+  it("ne supprime qu'après SUPPRIMER, puis propose d'annuler", async () => {
+    const { routes } = api();
+    let suppression: string | null = null;
+    routes["GET /comptes/moi"] = () => ({
+      statut: 200,
+      corps: { ...COMPTE, suppressionPrevueLe: suppression },
+    });
+    routes["POST /comptes/moi/suppression"] = () => {
+      suppression = "2027-01-09T10:00:00Z";
+      return {
+        statut: 202,
+        corps: { demandeeLe: "2026-12-10T10:00:00Z", effectiveLe: suppression },
+      };
+    };
+    routes["DELETE /comptes/moi/suppression"] = () => {
+      suppression = null;
+      return { statut: 204 };
+    };
+    await monterApplication("/reglages", routes);
+
+    await fireEvent.click(await screen.findByRole("button", { name: "Supprimer mon compte" }));
+    const champ = screen.getByLabelText("Pour confirmer, écris SUPPRIMER");
+    const valider = screen.getByRole("button", { name: "Supprimer définitivement" });
+    await fireEvent.update(champ, "supprimer");
+    expect(valider.getAttribute("aria-disabled")).toBe("true");
+    await fireEvent.update(champ, "SUPPRIMER");
+    await fireEvent.click(valider);
+
+    expect(await screen.findByText(/Suppression programmée le 9 janvier 2027/u)).toBeTruthy();
+    await fireEvent.click(screen.getByRole("button", { name: "Annuler la suppression" }));
+    expect(await screen.findByRole("button", { name: "Supprimer mon compte" })).toBeTruthy();
+  });
+});

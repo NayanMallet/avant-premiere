@@ -27,6 +27,9 @@
   --success-text: #7ee2b8;
   --success-soft: rgb(126 226 184 / 0.14);
   --success-line: rgb(126 226 184 / 0.38);
+  --danger-text: #ff9c94;
+  --danger-soft: rgb(255 110 100 / 0.13);
+  --danger-line: rgb(255 110 100 / 0.42);
   --ring: #ffffff;
   --disabled: #52525b;
   --glow-1: rgb(255 170 90 / 0.16);
@@ -52,6 +55,9 @@
   --success-text: #0e7a4d;
   --success-soft: rgb(16 150 100 / 0.12);
   --success-line: rgb(16 150 100 / 0.36);
+  --danger-text: #b3261e;
+  --danger-soft: rgb(200 40 30 / 0.08);
+  --danger-line: rgb(200 40 30 / 0.35);
   --ring: #141418;
   --disabled: #b4b4bc;
   --glow-1: rgb(255 170 90 / 0.22);
