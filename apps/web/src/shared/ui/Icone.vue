@@ -4,7 +4,7 @@ defineProps<{ nom: NomIcone; taille?: number }>();
 </script>
 
 <script lang="ts">
-export const TRACES = {
+const TRACES = {
   accueil: ["M3 10.5 12 3l9 7.5", "M5 9.5V20h14V9.5", "M10 20v-6h4v6"],
   sons: [
     "M9 18V5l12-2v13",
@@ -21,7 +21,7 @@ export const TRACES = {
   statistiques: ["M3 3v18h18", "m7 14 4-4 3 3 5-6"],
 } as const;
 
-export type NomIcone = keyof typeof TRACES;
+type NomIcone = keyof typeof TRACES;
 </script>
 
 <template>
