@@ -240,3 +240,48 @@ export function formaterDuree(dureeMs: number): string {
   const reste = secondes % SECONDES_PAR_MINUTE;
   return `${String(minutes)}:${String(reste).padStart(2, "0")}`;
 }
+
+/** Contrat, ligne 58 : une révocation ne se rejoue pas. */
+export class PartageDejaRevoque extends ErreurMetier {
+  readonly slug = "partage-deja-revoque";
+
+  constructor() {
+    super("Ce lien est déjà désactivé.");
+  }
+}
+
+/** R16 : on ne demande un nouveau lien que pour un lien qui ne donne plus accès. */
+export class PartageEncoreValide extends ErreurMetier {
+  readonly slug = "partage-encore-valide";
+
+  constructor() {
+    super("Ce lien fonctionne encore : ouvre-le pour écouter.");
+  }
+}
+
+/** R13 : un segment déjà reçu, renvoyé avec un autre contenu. */
+export class SegmentDifferent extends ErreurMetier {
+  readonly slug = "segment-different";
+
+  constructor(readonly numero: number) {
+    super(`Le segment ${String(numero)} a déjà été reçu avec un autre contenu.`);
+  }
+}
+
+/** R14 : une position ou un passage hors de la durée du son. */
+export class PositionHorsDuree extends ErreurMetier {
+  readonly slug = "position-hors-duree";
+
+  constructor(readonly dureeMs: number) {
+    super(`Cette position tombe hors du son, qui dure ${formaterDuree(dureeMs)}.`);
+  }
+}
+
+/** Une version qui n'appartient pas au son écouté, ou pas encore prête. */
+export class VersionInconnue extends ErreurMetier {
+  readonly slug = "version-inconnue";
+
+  constructor() {
+    super("Cette version n'existe pas pour ce son.");
+  }
+}
