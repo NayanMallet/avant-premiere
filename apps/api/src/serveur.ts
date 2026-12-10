@@ -1,3 +1,5 @@
+import { verifierOutilsAudio } from "@avant-premiere/infra";
+
 import { CHAMPS_MASQUES, construireApplication } from "./application.js";
 import { composer } from "./composition.js";
 import { lireConfig } from "./config.js";
@@ -5,6 +7,8 @@ import { chargerContrat } from "./contrat/contrat.js";
 
 /** Point d'entrée de l'API : configuration, composition, écoute, arrêt propre. */
 const config = lireConfig(process.env);
+// Sans ffprobe, chaque import échouerait : mieux vaut refuser de démarrer avec un message clair.
+await verifierOutilsAudio(["ffprobe"]);
 const { casDUsage, sondes, connexion, file } = composer(config);
 const application = await construireApplication({
   casDUsage,
