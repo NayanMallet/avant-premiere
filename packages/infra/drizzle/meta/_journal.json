@@ -64,6 +64,13 @@
       "when": 1796920399317,
       "tag": "0008_exporter-donnees",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796921293437,
+      "tag": "0009_completer-profils",
+      "breakpoints": true
     }
   ]
 }

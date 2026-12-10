@@ -14,7 +14,13 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-import type { Passage, Preferences, PreferencesNotifications, Section } from "@avant-premiere/core";
+import type {
+  LienExterne,
+  Passage,
+  Preferences,
+  PreferencesNotifications,
+  Section,
+} from "@avant-premiere/core";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 /** Toutes les dates sont stockées avec fuseau (timestamptz). */
@@ -180,6 +186,13 @@ export const artistes = pgTable("artistes", {
   slug: text().notNull().unique("artistes_slug_unique"),
   nomScene: text().notNull(),
   creeLe: date().notNull(),
+  // Écran 11 (lignes 26 à 28) : complété après l'inscription.
+  ville: text(),
+  genres: text().array().notNull().default([]),
+  bio: text(),
+  liens: jsonb().$type<readonly LienExterne[]>().notNull().default([]),
+  photoCle: text(),
+  banniereCle: text(),
 });
 
 /**

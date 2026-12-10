@@ -1,5 +1,18 @@
 import { AdresseDejaPrise, decalage } from "@avant-premiere/core";
-import { and, asc, count, desc, eq, exists, ilike, inArray, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  exists,
+  ilike,
+  inArray,
+  isNotNull,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 
 import { violeUnicite } from "../base/erreurs-pg.js";
 import { sons, sonsDuProjet, versions } from "../base/schema.js";
@@ -17,7 +30,9 @@ import type {
   ResumeSon,
   Slug,
   Son,
+  SonPublie,
   TriSons,
+  TriSonsPublics,
 } from "@avant-premiere/core";
 import type { SQL } from "drizzle-orm";
 
@@ -95,6 +110,49 @@ export class DepotSonsDrizzle implements DepotSons {
       .from(sons)
       .where(eq(sons.artisteId, artisteId));
     return lignes.map((ligne) => ligne.id as IdSon);
+  }
+
+  /** Ligne 24 : la date de publication d'un son public sans date est sa création. */
+  async listerPublies(
+    artisteId: IdCompte,
+    maintenant: Date,
+    tri: TriSonsPublics,
+    page: Page,
+  ): Promise<PageDe<SonPublie>> {
+    const publieLe = sql<Date>`coalesce(${sons.publieLe}, ${sons.creeLe})`;
+    const conditions = and(
+      eq(sons.artisteId, artisteId),
+      or(
+        eq(sons.visibilite, "publique"),
+        and(eq(sons.visibilite, "programmee"), lte(sons.publieLe, maintenant)),
+      ),
+      eq(versions.statut, "pret"),
+      isNotNull(versions.dureeMs),
+    );
+    const sens = tri === "publieLe" ? asc : desc;
+    const [lignes, [total]] = await Promise.all([
+      this.executeur
+        .select({ son: sons, dureeMs: versions.dureeMs })
+        .from(sons)
+        .innerJoin(versions, eq(versions.id, sons.versionPrincipaleId))
+        .where(conditions)
+        .orderBy(sens(publieLe), sens(sons.id))
+        .limit(page.limit)
+        .offset(decalage(page)),
+      this.executeur
+        .select({ total: count() })
+        .from(sons)
+        .innerJoin(versions, eq(versions.id, sons.versionPrincipaleId))
+        .where(conditions),
+    ]);
+    return {
+      elements: lignes.map(({ son, dureeMs }) => ({
+        son: versSon(son),
+        dureeMs: dureeMs ?? 0,
+        publieLe: son.publieLe ?? son.creeLe,
+      })),
+      total: total?.total ?? 0,
+    };
   }
 
   async lister(artisteId: IdCompte, filtres: FiltresSons, page: Page): Promise<PageDe<ResumeSon>> {
