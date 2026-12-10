@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { OptionsStockage } from "@avant-premiere/infra";
+
 const listeOrigines = z
   .string()
   .min(1)
@@ -21,6 +23,12 @@ const schemaConfig = z.object({
   SMTP_PORT: z.coerce.number().int().min(1).max(65_535),
   EMAIL_EXPEDITEUR: z.string().min(3),
   S3_ENDPOINT: z.url(),
+  /** Adresse du stockage vue du navigateur (URL signées) ; par défaut S3_ENDPOINT. */
+  S3_URL_PUBLIQUE: z.url().optional(),
+  S3_REGION: z.string().min(1).default("us-east-1"),
+  S3_BUCKET: z.string().min(3),
+  S3_ACCESS_KEY: z.string().min(3),
+  S3_SECRET_KEY: z.string().min(8),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 });
 
@@ -32,7 +40,7 @@ export interface Config {
   readonly originesAutorisees: readonly string[];
   readonly urlWeb: string;
   readonly smtp: { readonly hote: string; readonly port: number; readonly expediteur: string };
-  readonly urlStockage: string;
+  readonly stockage: OptionsStockage;
   readonly niveauJournal: string;
 }
 
@@ -54,7 +62,14 @@ export function lireConfig(environnement: Record<string, string | undefined>): C
       port: valeurs.SMTP_PORT,
       expediteur: valeurs.EMAIL_EXPEDITEUR,
     },
-    urlStockage: valeurs.S3_ENDPOINT,
+    stockage: {
+      urlInterne: valeurs.S3_ENDPOINT,
+      urlPublique: valeurs.S3_URL_PUBLIQUE ?? valeurs.S3_ENDPOINT,
+      region: valeurs.S3_REGION,
+      bucket: valeurs.S3_BUCKET,
+      cleAcces: valeurs.S3_ACCESS_KEY,
+      cleSecrete: valeurs.S3_SECRET_KEY,
+    },
     niveauJournal: valeurs.LOG_LEVEL,
   };
 }
