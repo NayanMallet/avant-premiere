@@ -1,4 +1,4 @@
-import type { Genre, StatutTraitement, Visibilite } from "./types";
+import type { StatutTraitement } from "./types";
 
 /** Bornes reprises du contrat et du core (ADR 0012, 0013) pour prévenir avant l'envoi. */
 const TAILLE_AUDIO_MAX_OCTETS = 200 * 1024 * 1024;
@@ -67,22 +67,4 @@ export const LIBELLES_STATUT: Readonly<Record<StatutTraitement, string>> = {
   echec: "Échec du traitement",
 };
 
-export const LIBELLES_VISIBILITE: Readonly<
-  Record<Visibilite, { readonly libelle: string; readonly description: string }>
-> = {
-  privee: { libelle: "Privé", description: "Seuls tes proches, par un lien de partage." },
-  publique: { libelle: "Public", description: "Sur ta page d'artiste, pour tout le monde." },
-  programmee: { libelle: "Programmé", description: "Public à la date et l'heure choisies." },
-};
-
-export const LIBELLES_GENRE: Readonly<Record<Genre, string>> = {
-  rap: "Rap",
-  rnb: "R&B",
-  pop_urbaine: "Pop urbaine",
-  electro: "Électro",
-  lofi: "Lo-fi",
-  afro: "Afro",
-  chanson: "Chanson",
-  rock: "Rock",
-  autre: "Autre",
-};
+export { LIBELLES_GENRE, LIBELLES_VISIBILITE } from "@/shared/lib/libelles";
