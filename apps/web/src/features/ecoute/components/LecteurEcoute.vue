@@ -96,17 +96,33 @@ const portee = computed<PorteeLecteur>(() => ({
           >
             Version
           </label>
-          <select
-            id="version-ecoute"
-            :value="versionId"
-            aria-describedby="version-ecoute-aide"
-            class="h-11 min-w-0 flex-auto appearance-none rounded-[22px] border border-primary/40 bg-primary-soft pr-10 pl-3.5 text-[15px] font-bold text-foreground"
-            @change="choisirVersion"
-          >
-            <option v-for="version in son.versions" :key="version.id" :value="version.id">
-              {{ version.libelle }}
-            </option>
-          </select>
+          <div class="relative min-w-0 flex-auto">
+            <select
+              id="version-ecoute"
+              :value="versionId"
+              aria-describedby="version-ecoute-aide"
+              class="h-11 w-full appearance-none rounded-[22px] border border-primary/40 bg-primary-soft pr-10 pl-3.5 text-[15px] font-bold text-foreground"
+              @change="choisirVersion"
+            >
+              <option v-for="version in son.versions" :key="version.id" :value="version.id">
+                {{ version.libelle }}
+              </option>
+            </select>
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-primary-text"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </div>
         </div>
         <p id="version-ecoute-aide" class="mt-1.5 mb-0 text-xs text-muted-foreground">
           Change de version en pleine écoute : tu restes au même moment du son.
