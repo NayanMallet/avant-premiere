@@ -31,7 +31,7 @@ defineSlots<{ avis?: (portee: PorteeLecteur) => unknown }>();
 
 const audio = ref<HTMLAudioElement | null>(null);
 const lecteur = useLecteur({ jeton: props.jeton, son: props.son, audio });
-const { versionId, positionMs, enLecture, chargement, erreur, indisponible } = lecteur.etat;
+const { versionId, positionMs, enLecture, chargement, erreur, indisponible, ecoute } = lecteur.etat;
 
 onMounted(() => {
   if (props.demarrer) void lecteur.basculer();
@@ -151,6 +151,7 @@ const portee = computed<PorteeLecteur>(() => ({
     <section aria-label="Lecteur" class="flex flex-col">
       <FrisePlayer
         :version-id="versionId"
+        :identifie="ecoute !== undefined"
         :position-ms="positionMs"
         :duree-ms="son.dureeMs"
         @chercher="lecteur.chercher($event)"

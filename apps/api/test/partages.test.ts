@@ -347,3 +347,27 @@ describe("un projet partagé (lignes 55, 57 et 61, cible projet)", () => {
     expect(etranger.statusCode).toBe(404);
   });
 });
+
+describe("GET /v1/versions/{id} pour un proche (ligne 39, écart M5k)", () => {
+  it("200 avec la forme d'onde d'une version prête ; 404 hors du lien", async () => {
+    const { principale: avecOnde } = await api.monde.son(
+      artiste,
+      { titre: "Brume" },
+      { cleFormeOnde: "formes/brume.json" },
+    );
+    const partage = await requete("POST", "/v1/partages", {
+      cible: { type: "son", id: avecOnde.sonId },
+    });
+    const { jeton } = partage.json<{ jeton: string }>();
+    const reponse = await requete("POST", "/v1/invites", { jetonPartage: jeton }, {});
+    const invite = cookie(reponse, "invite") ?? "";
+
+    const lue = await requete("GET", `/v1/versions/${avecOnde.id}`, undefined, { invite });
+    expect(lue.statusCode).toBe(200);
+    expect(lue.json<{ formeOndeUrl: string }>().formeOndeUrl).toContain("formes/brume.json");
+    verifierContrat("lireVersion", lue);
+
+    const horsLien = await requete("GET", `/v1/versions/${principale.id}`, undefined, { invite });
+    expect(horsLien.statusCode).toBe(404);
+  });
+});

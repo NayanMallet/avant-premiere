@@ -226,3 +226,44 @@ describe("gérer les versions (lignes 36, 37, 39 à 42)", () => {
     expect(versions.map((version) => version.libelle)).toEqual(["Mix 1", "Mix 3", "Mix 2"]);
   });
 });
+
+describe("lire une version en proche (ligne 39, écart M5k)", () => {
+  async function procheDe(son: Son): Promise<Identite> {
+    const { jeton } = await monde.casDUsage.creerPartage.executer(nayan, {
+      cible: { type: "son", id: son.id },
+    });
+    const { invite } = await monde.casDUsage.creerInvite.executer(
+      { jetonPartage: jeton },
+      { compte: null, invite: null },
+    );
+    return { compte: null, invite: { id: invite.id } };
+  }
+
+  it("donne au proche la forme d'onde d'une version prête du son partagé", async () => {
+    const { son, principale } = await monde.son(artiste, {}, { cleFormeOnde: "formes/v.json" });
+    const proche = await procheDe(son);
+
+    const vue = await monde.casDUsage.lireVersion.executer(proche, principale.id);
+
+    expect(vue.principale).toBe(true);
+    expect(vue.formeOnde?.url).toContain("formes/v.json");
+  });
+
+  it("404 pour une version en traitement, ou pour le son d'un autre lien", async () => {
+    const { son } = await monde.son(artiste);
+    const enCours = await monde.version(son, {
+      libelle: "Mix 2",
+      position: 1,
+      statut: "en_traitement",
+    });
+    const proche = await procheDe(son);
+    const { principale: autre } = await monde.son(artiste, { titre: "Brume" });
+
+    await expect(monde.casDUsage.lireVersion.executer(proche, enCours.id)).rejects.toThrow(
+      RessourceIntrouvable,
+    );
+    await expect(monde.casDUsage.lireVersion.executer(proche, autre.id)).rejects.toThrow(
+      RessourceIntrouvable,
+    );
+  });
+});
