@@ -1,0 +1,12 @@
+{
+  "extends": "@avant-premiere/tooling/tsconfig/node.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist/tsc",
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "allowJs": true
+  },
+  "include": ["src", "test", "vitest.config.ts"],
+  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/infra" }]
+}
