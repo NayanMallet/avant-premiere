@@ -94,7 +94,7 @@ describe("Écran 6 : la liste des sons", () => {
     expect(within(premier).getByText("Privé")).toBeDefined();
     expect(within(premier).getByText("3:12")).toBeDefined();
     expect(within(second).getByText("Préparation de l'écoute")).toBeDefined();
-    expect(within(second).getByText("· 2 versions")).toBeDefined();
+    expect(within(second).getByText("2 versions")).toBeDefined();
     expect(
       screen.getByRole("link", { name: "Modifier « Nuit blanche »" }).getAttribute("href"),
     ).toBe(`/sons/${ID_SON}`);
