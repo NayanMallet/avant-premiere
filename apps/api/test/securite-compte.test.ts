@@ -105,3 +105,45 @@ describe("POST /v1/comptes/moi/email puis /v1/confirmations-email/{jeton} (ligne
     verifierContrat("confirmerEmail", reponse);
   });
 });
+
+describe("GET /v1/comptes/moi/bibliotheque (ligne 16)", () => {
+  it("200 : les sons écoutés, avec la reprise", async () => {
+    const { compte } = await connecterArtiste(api, "autre@example.com");
+    const { son, principale } = await api.monde.son(compte);
+    const moi = [...api.monde.depots.comptes.lignes.values()].find(
+      (ligne) => ligne.email === "nayan@example.com",
+    );
+    api.monde.depots.ecoutes.lignes.set("e_00000000000000000000000001", {
+      id: "e_00000000000000000000000001",
+      sonId: son.id,
+      versionId: principale.id,
+      partageId: "pa_00000000000000000000000000",
+      compteId: moi?.id ?? null,
+      inviteId: null,
+      positionMs: 72_000,
+      segmentSuivant: 1,
+      ouverteLe: api.monde.horloge.maintenant(),
+    });
+
+    const reponse = await api.application.inject({
+      method: "GET",
+      url: "/v1/comptes/moi/bibliotheque?tri=ajouteLe&limit=5",
+      cookies: { session },
+    });
+    expect(reponse.statusCode).toBe(200);
+    expect(reponse.json()).toMatchObject({
+      elements: [{ sonId: son.id, reprise: { positionMs: 72_000 } }],
+      pagination: { page: 1, limit: 5, total: 1 },
+    });
+    verifierContrat("lireBibliotheque", reponse);
+  });
+
+  it("401 : sans session", async () => {
+    const reponse = await api.application.inject({
+      method: "GET",
+      url: "/v1/comptes/moi/bibliotheque",
+    });
+    expect(reponse.statusCode).toBe(401);
+    verifierContrat("lireBibliotheque", reponse);
+  });
+});
