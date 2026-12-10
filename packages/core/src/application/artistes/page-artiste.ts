@@ -9,7 +9,7 @@ import type { DependancesVueArtiste, VueArtiste } from "./vues.js";
 /**
  * Contrat, ligne 23 (écran 11) : la page publique d'un artiste, ouverte à
  * tous. Le paramètre `jeton` (« voir comme un invité ») ne change rien en V1 :
- * la page ne montre que ce qui est public (écart M6d).
+ * la page ne montre que ce qui est public (écart M6i).
  */
 export class LireArtiste {
   constructor(private readonly dependances: DependancesVueArtiste) {}

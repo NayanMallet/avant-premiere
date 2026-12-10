@@ -51,7 +51,7 @@ export class DemanderExport {
 /**
  * Contrat, ligne 18 : suivre un export. Celui d'un autre compte est
  * introuvable (404), pas interdit : on ne révèle pas qu'il existe. Le contrat
- * ne prévoit pas de 401 ici : sans session, la réponse est aussi 404 (écart M6c).
+ * ne prévoit pas de 401 ici : sans session, la réponse est aussi 404 (écart M6e).
  */
 export class LireExport {
   constructor(

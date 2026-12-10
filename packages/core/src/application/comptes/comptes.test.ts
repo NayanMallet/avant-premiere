@@ -151,7 +151,7 @@ describe("lire et modifier mon compte (lignes 6 et 7)", () => {
     });
   });
 
-  it("donne à l'artiste l'adresse de sa page (écart M6d)", async () => {
+  it("donne à l'artiste l'adresse de sa page (écart M6h)", async () => {
     const monde = new Monde();
     const artiste = await monde.artiste();
     const lu = await monde.casDUsage.lireMonCompte.executer(monde.connecte(artiste));

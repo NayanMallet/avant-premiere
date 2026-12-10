@@ -19,6 +19,7 @@ test de conformité.
 | Q8  | Ligne 1 : `jetonInvite` dans le corps, alors que le jeton d'appareil vit dans un cookie httpOnly que le front ne peut pas lire.                              | Le contrat le décrit comme l'identifiant de l'invité (`i_…`), pris en compte seulement s'il correspond au cookie présenté. |
 | Q9  | Licence du projet : à choisir (le contrat et `package.json` disent « tous droits réservés » en attendant).                                                   | Ajouter un fichier `LICENSE`.                                                                                              |
 | Q10 | Lignes 69 à 71 : un proche ne peut pas savoir pour quelle option il a voté (le `Vote` n'est rendu qu'à la création).                                         | Ajouter `monVote` (`optionId`) à `GET /sondages/{id}` pour un votant.                                                      |
+| Q11 | Ligne 16 et écran 16 (bibliothèque) : un élément ne porte ni jeton ni lien de partage, alors que l'écoute passe par le lien (R10, R11).                      | Ajouter `liens.ecouter` (le lien encore valide) à `ElementBibliotheque` ; d'ici là l'écran 16 n'est pas branché.           |
 
 ## 2. Précisions apportées par le contrat OpenAPI (à reporter en v1.2)
 
@@ -112,7 +113,24 @@ test de conformité.
 | M5k | Ligne 39 : la sécurité `invite` est déclarée sur `GET /versions/{id}`, mais la lecture restait réservée à l'artiste. | Un proche lit les versions prêtes des sons que son lien lui ouvre, avec `formeOndeUrl` ; le lecteur la charge après le premier « Écouter » (le proche n'a pas d'identité avant). CORS du stockage : `deploy/stockage/creer-bucket.sh`. |
 | M5h | Écrans 2 et 3 : graphiques.                                                                                          | Barres et courbe décoratives (`aria-hidden`) doublées d'un tableau de données dépliable, lu par les lecteurs d'écran.                                                                                                                  |
 
-## 8. Cohérences vérifiées (pas d'écart)
+## 8. Choix faits en M6 (compte, réglages, RGPD, profil public)
+
+| #   | Écart                                                                                                                   | Choix retenu                                                                                                                                                                        |
+| --- | ----------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M6a | Lignes 11 à 14 : pas de 403 pour un auditeur.                                                                           | Tout compte connecté a des préférences ; un auditeur garde les valeurs par défaut sans effet visible.                                                                               |
+| M6b | M3d : les réglages par défaut d'un son et d'un lien.                                                                    | Résolu : `CreerSon` et `CreerPartage` partent des préférences (écran 12), le formulaire de l'écran 4 aussi ; « Écoutes par lien » plutôt que « par personne » (Q2).                 |
+| M6c | Ligne 8 : la maquette propose un lien de réinitialisation, le contrat un changement par ancien et nouveau mot de passe. | Le contrat l'emporte ; les autres sessions sont fermées après le changement.                                                                                                        |
+| M6d | Écran 12 : notification « Demande de nouveau lien » absente de la maquette, présente au contrat (`demandeDeLien`).      | Ajoutée à la liste des notifications de l'écran.                                                                                                                                    |
+| M6e | Lignes 17 et 18 : contenu de l'archive non décrit ; pas de 401 sur la ligne 18.                                         | JSON sans secrets, sans fichiers audio ni avis laissés sur les sons des autres (ADR 0023) ; suivre un export sans session répond 404, comme l'export d'un autre compte.             |
+| M6f | Ligne 19 : « compte désactivé tout de suite ».                                                                          | Connexion conservée (pour annuler), liens coupés avec un motif dédié, page publique cachée ; l'annulation ne rouvre que ces liens (ADR 0022).                                       |
+| M6g | Ligne 15 : d'où viennent les tailles.                                                                                   | Mesurées dans le stockage objet à chaque lecture (ADR 0021) ; limite fixe de 5 Go.                                                                                                  |
+| M6h | Écran 11 : l'artiste ne peut pas retrouver l'adresse de sa propre page (aucune opération ne la donne).                  | `Compte.artiste` (`ArtisteResume` ou null) ajouté au contrat, facultatif et rétrocompatible (à reporter en v1.2).                                                                   |
+| M6i | Ligne 23 : `?jeton=` « voir comme un invité ».                                                                          | Accepté mais sans effet en V1 : la page ne montre que ce qui est public ; l'aperçu de l'écran 11 propose « Moi » et « Visiteur ». L'écoute d'un inédit passe toujours par son lien. |
+| M6j | Lignes 27 et 28 : pas de 403 pour un auditeur.                                                                          | `403 acces-refuse` (comme la ligne 26), seule réponse honnête pour un compte sans page ; à ajouter au contrat en v1.2.                                                              |
+| M6k | Ligne 24 : `publieLe` obligatoire, alors qu'un son public peut ne pas avoir de date.                                    | Date de création à défaut ; seuls les sons publics, ou programmés et arrivés à date, dont la version principale est prête, sont listés.                                             |
+| M6l | Ligne 16 : bibliothèque d'un auditeur (écran 16).                                                                       | Livrée côté API (sons écoutés, dernière position, tri) ; l'écran attend Q11.                                                                                                        |
+
+## 9. Cohérences vérifiées (pas d'écart)
 
 - Les ressources privées sans 401 dans la table répondent 404 à un anonyme :
   c'est la règle « 404 jamais 403 », pas un oubli.

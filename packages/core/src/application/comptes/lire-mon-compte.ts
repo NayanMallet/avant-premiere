@@ -7,7 +7,7 @@ import type { Identite } from "../identite.js";
 import type { DepotArtistes, DepotComptes } from "../ports/depots.js";
 
 export interface MonCompte extends Compte {
-  /** L'adresse de la page de l'artiste (écran 11) ; null pour un auditeur (écart M6d). */
+  /** L'adresse de la page de l'artiste (écran 11) ; null pour un auditeur (écart M6h). */
   readonly artiste: { readonly slug: Slug; readonly nomScene: string } | null;
 }
 
