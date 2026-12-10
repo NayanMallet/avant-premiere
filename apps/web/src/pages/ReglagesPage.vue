@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { ReglagesNotifications, ReglagesPreferences } from "@/features/reglages";
+import { useMonCompte } from "@/features/compte";
+import { ReglagesCompte, ReglagesNotifications, ReglagesPreferences } from "@/features/reglages";
+
+const compte = useMonCompte();
 </script>
 
 <template>
@@ -8,6 +11,7 @@ import { ReglagesNotifications, ReglagesPreferences } from "@/features/reglages"
       <h1 class="m-0 text-[28px] font-extrabold tracking-tight">Réglages</h1>
       <p class="m-0 mt-1 text-muted-foreground">Chaque changement est enregistré tout de suite.</p>
     </header>
+    <ReglagesCompte v-if="compte.data.value" :compte="compte.data.value" />
     <ReglagesPreferences />
     <ReglagesNotifications />
   </div>

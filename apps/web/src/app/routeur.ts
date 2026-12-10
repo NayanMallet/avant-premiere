@@ -115,6 +115,12 @@ export function creerRouteur(
         props: true,
         meta: { titre: "Connexion par lien" },
       },
+      {
+        path: "/confirmer-email/:jeton",
+        component: () => import("@/pages/ConfirmationEmailPage.vue"),
+        props: true,
+        meta: { titre: "Confirmation de l’adresse" },
+      },
       ROUTE_ECOUTE,
       {
         path: "/",

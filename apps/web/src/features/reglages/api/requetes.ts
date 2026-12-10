@@ -46,3 +46,43 @@ export function useRemplacerPreferencesNotifications() {
     },
   });
 }
+
+/** PATCH /comptes/moi (ligne 7) : la langue de l'interface. */
+export function useChangerLangue() {
+  const client = utiliserClientApi();
+  const cache = useQueryClient();
+  return useMutation({
+    mutationFn: (langue: "fr" | "en" | "es") =>
+      appeler(client.PATCH("/comptes/moi", { body: { langue } })),
+    onSuccess: () => cache.invalidateQueries({ queryKey: ["compte"] }),
+  });
+}
+
+/** PUT /comptes/moi/mot-de-passe (ligne 8) : les autres sessions sont fermées. */
+export function useChangerMotDePasse() {
+  const client = utiliserClientApi();
+  return useMutation({
+    mutationFn: (corps: { ancien: string; nouveau: string }) =>
+      appeler(client.PUT("/comptes/moi/mot-de-passe", { body: corps })),
+  });
+}
+
+/** POST /comptes/moi/email (ligne 9) : un lien part vers la nouvelle adresse. */
+export function useChangerEmail() {
+  const client = utiliserClientApi();
+  return useMutation({
+    mutationFn: (nouvelEmail: string) =>
+      appeler(client.POST("/comptes/moi/email", { body: { nouvelEmail } })),
+  });
+}
+
+/** POST /confirmations-email/{jeton} (ligne 10), sans session. */
+export function useConfirmerEmail() {
+  const client = utiliserClientApi();
+  const cache = useQueryClient();
+  return useMutation({
+    mutationFn: (jeton: string) =>
+      appeler(client.POST("/confirmations-email/{jeton}", { params: { path: { jeton } } })),
+    onSuccess: () => cache.invalidateQueries({ queryKey: ["compte"] }),
+  });
+}

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { expirationDepuisJours } from "@/features/partages/format";
 import { depuisOption, versOption } from "@/features/reglages/options";
 
-import { COMPTE, monterApplication } from "./outils";
+import { COMPTE, monterApplication, probleme } from "./outils";
 
 import type { ApiSimulee } from "./outils";
 import type { components } from "@avant-premiere/contract";
@@ -128,5 +128,75 @@ describe("écran 12 : réglages", () => {
     expect(expirationDepuisJours(null)).toBe("jamais");
     expect(expirationDepuisJours(90)).toBe("90j");
     expect(expirationDepuisJours(12)).toBe("7j");
+  });
+});
+
+describe("écran 12 : compte", () => {
+  it("envoie le lien de confirmation à la nouvelle adresse, sans changer l'actuelle", async () => {
+    const { routes } = api();
+    const envois: unknown[] = [];
+    routes["POST /comptes/moi/email"] = async (requete) => {
+      envois.push(await requete.json());
+      return { statut: 202 };
+    };
+    await monterApplication("/reglages", routes);
+
+    await fireEvent.click(await screen.findByRole("button", { name: "Modifier" }));
+    await fireEvent.update(screen.getByLabelText("Nouvelle adresse e-mail"), "Neuve@Exemple.fr");
+    await fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    expect(
+      await screen.findByText(/en attente de confirmation pour neuve@exemple\.fr/u),
+    ).toBeTruthy();
+    expect(envois).toEqual([{ nouvelEmail: "Neuve@Exemple.fr" }]);
+  });
+
+  it("signale un mot de passe actuel incorrect sur son champ", async () => {
+    const { routes } = api();
+    routes["PUT /comptes/moi/mot-de-passe"] = () => probleme("mot-de-passe-incorrect", 422);
+    await monterApplication("/reglages", routes);
+
+    await fireEvent.click(await screen.findByRole("button", { name: "Changer le mot de passe" }));
+    await fireEvent.update(screen.getByLabelText("Mot de passe actuel"), "pas le bon du tout");
+    await fireEvent.update(screen.getByLabelText("Nouveau mot de passe"), "une autre phrase");
+    await fireEvent.submit(screen.getByRole("form", { name: "Changer le mot de passe" }));
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("Mot de passe actuel").getAttribute("aria-invalid")).toBe(
+        "true",
+      );
+    });
+  });
+
+  it("change de mot de passe et le dit", async () => {
+    const { routes } = api();
+    routes["PUT /comptes/moi/mot-de-passe"] = () => ({ statut: 204 });
+    await monterApplication("/reglages", routes);
+
+    await fireEvent.click(await screen.findByRole("button", { name: "Changer le mot de passe" }));
+    await fireEvent.update(screen.getByLabelText("Mot de passe actuel"), "une phrase de passe");
+    await fireEvent.update(screen.getByLabelText("Nouveau mot de passe"), "une autre phrase");
+    await fireEvent.submit(screen.getByRole("form", { name: "Changer le mot de passe" }));
+
+    expect(await screen.findByText(/Tes autres appareils sont déconnectés/u)).toBeTruthy();
+  });
+});
+
+describe("ligne 10 : confirmer la nouvelle adresse", () => {
+  it("confirme l'adresse à l'ouverture du lien", async () => {
+    await monterApplication("/confirmer-email/abc", {
+      "POST /confirmations-email/abc": () => ({ statut: 204 }),
+    });
+    expect(await screen.findByRole("heading", { name: "Adresse confirmée" })).toBeTruthy();
+  });
+
+  it("explique un lien périmé", async () => {
+    await monterApplication("/confirmer-email/abc", {
+      "POST /confirmations-email/abc": () => probleme("lien-expire", 410),
+    });
+    expect(await screen.findByRole("alert")).toHaveProperty(
+      "textContent",
+      expect.stringContaining("Ce lien a expiré") as string,
+    );
   });
 });
