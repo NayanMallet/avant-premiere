@@ -38,7 +38,9 @@ function estMp3(entete: Uint8Array): boolean {
 }
 
 export function detecterFormatAudio(entete: Uint8Array): FormatAudio | null {
-  if (ascii(entete, 0, "RIFF") && ascii(entete, 8, "WAVE")) return "wav";
+  // RF64 et BW64 : les WAV au-delà de 4 Go, que certains logiciels écrivent par défaut.
+  const conteneurWav = ["RIFF", "RF64", "BW64"].some((marque) => ascii(entete, 0, marque));
+  if (conteneurWav && ascii(entete, 8, "WAVE")) return "wav";
   if (ascii(entete, 0, "fLaC")) return "flac";
   if (ascii(entete, 0, "FORM") && (ascii(entete, 8, "AIFF") || ascii(entete, 8, "AIFC"))) {
     return "aiff";
