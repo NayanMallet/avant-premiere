@@ -93,7 +93,20 @@ const ROUTES_STUDIO: RouteRecordRaw[] = [
     component: () => import("@/pages/ReglagesPage.vue"),
     meta: { titre: "Réglages", connexionRequise: true },
   },
+  {
+    path: "profil",
+    component: () => import("@/pages/ProfilPage.vue"),
+    meta: { titre: "Profil", connexionRequise: true },
+  },
 ];
+
+/** La page publique d'un artiste (écran 11), ouverte à tous. */
+const ROUTE_ARTISTE: RouteRecordRaw = {
+  path: "/a/:slug",
+  component: () => import("@/pages/ArtistePage.vue"),
+  props: true,
+  meta: { titre: "Artiste" },
+};
 
 /** Routes de l'application ; chaque page est chargée à la demande (découpage par route). */
 export function creerRouteur(
@@ -122,6 +135,7 @@ export function creerRouteur(
         meta: { titre: "Confirmation de l’adresse" },
       },
       ROUTE_ECOUTE,
+      ROUTE_ARTISTE,
       {
         path: "/",
         redirect: "/studio",

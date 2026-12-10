@@ -62,6 +62,14 @@ async function seDeconnecter(): Promise<void> {
           <span class="ml-auto"><BoutonTheme /></span>
         </div>
         <RouterLink
+          to="/profil"
+          class="flex min-h-11 items-center gap-3 rounded-[10px] px-2.5 text-sm font-semibold text-foreground-2 no-underline hover:bg-muted-2"
+          active-class="bg-muted-2 text-foreground"
+        >
+          <Icone nom="profil" />
+          Mon profil
+        </RouterLink>
+        <RouterLink
           to="/reglages"
           class="flex min-h-11 items-center gap-3 rounded-[10px] px-2.5 text-sm font-semibold text-foreground-2 no-underline hover:bg-muted-2"
           active-class="bg-muted-2 text-foreground"

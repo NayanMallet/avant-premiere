@@ -6,6 +6,7 @@ defineProps<{ nom: NomIcone; taille?: number }>();
 <script lang="ts">
 const TRACES = {
   accueil: ["M3 10.5 12 3l9 7.5", "M5 9.5V20h14V9.5", "M10 20v-6h4v6"],
+  profil: ["M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4 21a8 8 0 0 1 16 0"],
   sons: [
     "M9 18V5l12-2v13",
     "M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
