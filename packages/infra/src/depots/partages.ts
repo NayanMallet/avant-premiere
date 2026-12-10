@@ -1,6 +1,6 @@
-import { and, count, desc, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 
-import { artistes, demandesLien, partages } from "../base/schema.js";
+import { artistes, demandesLien, ecoutes, partages } from "../base/schema.js";
 
 import type { Executeur } from "../base/client.js";
 import type {
@@ -133,6 +133,24 @@ export class DepotPartagesDrizzle implements DepotPartages {
       )
       .returning({ id: partages.id });
     return modifies.length > 0;
+  }
+
+  async ecoutesParCompte(compteId: IdCompte): Promise<readonly Partage[]> {
+    const lignes = await this.executeur
+      .select(COLONNES)
+      .from(partages)
+      .innerJoin(artistes, eq(artistes.compteId, partages.artisteId))
+      .where(
+        inArray(
+          partages.id,
+          this.executeur
+            .selectDistinct({ id: ecoutes.partageId })
+            .from(ecoutes)
+            .where(eq(ecoutes.compteId, compteId)),
+        ),
+      )
+      .orderBy(desc(partages.creeLe), desc(partages.id));
+    return lignes.map(versPartage);
   }
 
   private async trouver(condition: SQL): Promise<Partage | null> {
