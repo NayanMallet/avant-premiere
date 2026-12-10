@@ -256,7 +256,93 @@ describe("dépôt des commentaires", () => {
   });
 });
 
+describe("dépôt des commentaires : portée publique et votants", () => {
+  it("un son public ne montre que les commentaires hors partage ; un compte a commenté", async () => {
+    const nayan = await artiste();
+    const minuit = await son(nayan.id);
+    const lea = await invite((await partage(nayan.id, minuit)).id);
+    const tom = await artiste("tom@example.com", "Tom");
+    await depots.commentaires.ajouter(commentaire(minuit, lea, 1000));
+    await depots.commentaires.ajouter(
+      commentaire(minuit, lea, 2000, { partageId: null, inviteId: null, compteId: tom.id }),
+    );
+
+    const publics = await depots.commentaires.lister(minuit.id, { type: "public" }, {}, 10);
+    expect(publics.map((c) => c.positionMs)).toEqual([2000]);
+    const parVersion = await depots.commentaires.lister(
+      minuit.id,
+      { type: "tout" },
+      { versionId: minuit.versionPrincipaleId },
+      10,
+    );
+    expect(parVersion).toHaveLength(2);
+    expect(
+      await depots.commentaires.aCommente(minuit.id, { compteId: tom.id, inviteId: null }),
+    ).toBe(true);
+    expect(await depots.commentaires.aCommente(minuit.id, { compteId: null, inviteId: null })).toBe(
+      false,
+    );
+  });
+});
+
 describe("dépôt des sondages et des votes", () => {
+  it("R1 — un compte ne vote qu'une fois ; sans identité, aucun vote n'est trouvé", async () => {
+    const nayan = await artiste();
+    const minuit = await son(nayan.id);
+    const cree = sondage(nayan.id, minuit);
+    await depots.sondages.ajouter(cree);
+    const tom = await artiste("tom@example.com", "Tom");
+    const vote = {
+      sondageId: cree.id,
+      optionId: cree.options[0]?.id ?? "o_0",
+      compteId: tom.id,
+      inviteId: null,
+      voteLe: MAINTENANT,
+    };
+
+    await depots.votes.ajouter(vote);
+    await expect(depots.votes.ajouter(vote)).rejects.toBeInstanceOf(DejaVote);
+    expect(
+      (await depots.votes.trouver(cree.id, { compteId: tom.id, inviteId: null }))?.compteId,
+    ).toBe(tom.id);
+    expect(await depots.votes.trouver(cree.id, { compteId: null, inviteId: null })).toBeNull();
+  });
+
+  it("une autre erreur de la base n'est pas prise pour un double vote", async () => {
+    const nayan = await artiste();
+    const minuit = await son(nayan.id);
+    const fantome = sondage(nayan.id, minuit);
+
+    const erreur = await depots.votes
+      .ajouter({
+        sondageId: fantome.id,
+        optionId: fantome.options[0]?.id ?? "o_0",
+        compteId: nayan.id,
+        inviteId: null,
+        voteLe: MAINTENANT,
+      })
+      .catch((probleme: unknown) => probleme);
+    expect(erreur).toBeInstanceOf(Error);
+    expect(erreur).not.toBeInstanceOf(DejaVote);
+  });
+
+  it("liste tous les sondages sans filtre, et rien pour un artiste qui n'en a pas", async () => {
+    const nayan = await artiste();
+    const minuit = await son(nayan.id);
+    await depots.sondages.ajouter(sondage(nayan.id, minuit));
+    await depots.sondages.ajouter(
+      sondage(nayan.id, minuit, { closLe: MAINTENANT, creeLe: new Date(0) }),
+    );
+    const tom = await artiste("tom@example.com", "Tom");
+
+    const tous = await depots.sondages.lister(nayan.id, undefined, MAINTENANT, PAGE);
+    expect(tous.total).toBe(2);
+    expect(await depots.sondages.lister(tom.id, undefined, MAINTENANT, PAGE)).toEqual({
+      elements: [],
+      total: 0,
+    });
+  });
+
   it("relit un sondage et ses options dans l'ordre, version comme extrait", async () => {
     const nayan = await artiste();
     const minuit = await son(nayan.id);
