@@ -22,6 +22,13 @@
       "when": 1796895749907,
       "tag": "0002_ajouter-partages-ecoutes",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796897932802,
+      "tag": "0003_ajouter-commentaires-sondages",
+      "breakpoints": true
     }
   ]
 }
