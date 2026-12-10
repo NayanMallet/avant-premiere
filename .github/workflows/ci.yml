@@ -75,7 +75,7 @@ jobs:
           retention-days: 14
 
   integration:
-    name: intégration (PostgreSQL réel)
+    name: intégration (PostgreSQL, RustFS, ffmpeg réels)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -90,8 +90,12 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Testcontainers démarre un PostgreSQL 18 jetable par fichier de test.
-      - name: Dépôts Drizzle et migrations sur PostgreSQL
+      # Les adaptateurs audio appellent ffprobe et ffmpeg, absents de l'image du runner.
+      - name: Installer ffmpeg
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+
+      # Testcontainers démarre un PostgreSQL 18 et un RustFS jetables par fichier de test.
+      - name: Dépôts, migrations, stockage S3, file pg-boss et chaîne audio
         run: pnpm --filter @avant-premiere/infra test:integration
 
   images:
@@ -103,6 +107,9 @@ jobs:
 
       - name: Image de l'API
         run: docker build --file apps/api/Dockerfile --tag avant-premiere/api:ci .
+
+      - name: Image du worker
+        run: docker build --file apps/worker/Dockerfile --tag avant-premiere/worker:ci .
 
       - name: Image du web
         run: docker build --file apps/web/Dockerfile --tag avant-premiere/web:ci .
