@@ -5,6 +5,7 @@ import {
   REGLAGES_PARTAGE_PAR_DEFAUT,
   verifierExpiration,
 } from "../../domain/partages/partage.js";
+import { sondageDuProprietaire } from "../sondages/vues.js";
 import { exigerArtiste, sonDuProprietaire } from "../sons/acces.js";
 import { principaleDe } from "../sons/vues.js";
 
@@ -13,7 +14,13 @@ import { cibleInexistante, vuePartage } from "./vues.js";
 import type { Partage, TypeCible } from "../../domain/partages/partage.js";
 import type { IdSon, IdSondage } from "../../domain/valeurs/identifiants.js";
 import type { Identite } from "../identite.js";
-import type { DepotArtistes, DepotPartages, DepotSons, DepotVersions } from "../ports/depots.js";
+import type {
+  DepotArtistes,
+  DepotPartages,
+  DepotSondages,
+  DepotSons,
+  DepotVersions,
+} from "../ports/depots.js";
 import type {
   AdressesWeb,
   ChiffreurJetons,
@@ -35,7 +42,8 @@ export interface DemandeCreationPartage {
 }
 
 /**
- * Contrat, ligne 55 (écran 4) : un lien privé vers un son prêt (R12). Le jeton
+ * Contrat, ligne 55 (écran 4) : un lien privé vers un son prêt (R12), avec,
+ * au besoin, un sondage de l'artiste à proposer aux proches. Le jeton
  * tire 128 bits d'aléa, jamais dérivés du titre ; seuls son empreinte et sa
  * copie chiffrée sont gardés.
  */
@@ -45,6 +53,7 @@ export class CreerPartage {
       readonly partages: DepotPartages;
       readonly sons: DepotSons;
       readonly versions: DepotVersions;
+      readonly sondages: DepotSondages;
       readonly artistes: DepotArtistes;
       readonly horloge: Horloge;
       readonly ids: GenerateurIds;
@@ -58,9 +67,12 @@ export class CreerPartage {
     const compte = exigerArtiste(identite);
     const { partages, sons, versions, artistes, horloge, ids, jetons, chiffreur } =
       this.dependances;
-    // Jalon M3 : seuls les sons se partagent ; aucun sondage ne peut encore être associé.
-    if (demande.cible.type !== "son" || (demande.sondageId ?? null) !== null) cibleInexistante();
+    // Seuls les sons se partagent : projets (M5) et sondages seuls viendront ensuite.
+    if (demande.cible.type !== "son") cibleInexistante();
     const son = await sonDuProprietaire(sons, identite, demande.cible.id as IdSon);
+    const sondageId = demande.sondageId ?? null;
+    if (sondageId !== null)
+      await sondageDuProprietaire(this.dependances.sondages, identite, sondageId);
     if (principaleDe(son, await versions.listerDuSon(son.id)).statut !== "pret") {
       throw new SonPasPret();
     }
@@ -75,7 +87,7 @@ export class CreerPartage {
       cible: { type: "son", id: son.id },
       empreinteJeton: jetons.empreinte(jeton),
       jetonChiffre: chiffreur.chiffrer(jeton),
-      sondageId: null,
+      sondageId,
       revoqueLe: null,
       motifRevocation: null,
       ecoutesUtilisees: 0,

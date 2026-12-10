@@ -1,7 +1,14 @@
 import {
+  ChangerVote,
+  CloreSondage,
   CommenterSon,
+  CreerSondage,
+  LireResultats,
+  LireSondage,
   ListerCommentaires,
+  ListerSondages,
   SupprimerCommentaire,
+  Voter,
   ChangerVersionEcoute,
   CreerPartage,
   DemanderNouveauLien,
@@ -157,6 +164,13 @@ export class Monde {
     commenterSon: new CommenterSon(this.dependances),
     listerCommentaires: new ListerCommentaires(this.dependances),
     supprimerCommentaire: new SupprimerCommentaire(this.dependances),
+    creerSondage: new CreerSondage(this.dependances),
+    listerSondages: new ListerSondages(this.dependances),
+    lireSondage: new LireSondage(this.dependances),
+    voter: new Voter(this.dependances),
+    changerVote: new ChangerVote(this.dependances),
+    lireResultats: new LireResultats(this.dependances),
+    cloreSondage: new CloreSondage(this.dependances),
   };
 
   /** Les tâches du worker, câblées comme dans sa racine de composition. */

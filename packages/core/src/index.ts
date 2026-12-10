@@ -73,3 +73,8 @@ export type * from "./application/ecoutes/acces.js";
 export * from "./application/commentaires/commenter-son.js";
 export * from "./application/commentaires/lister-commentaires.js";
 export * from "./application/commentaires/supprimer-commentaire.js";
+export * from "./application/sondages/creer-sondage.js";
+export * from "./application/sondages/lire-sondage.js";
+export * from "./application/sondages/resultats.js";
+export * from "./application/sondages/voter.js";
+export type * from "./application/sondages/vues.js";
