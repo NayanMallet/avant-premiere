@@ -1,4 +1,4 @@
-import { REGLAGES_FILES } from "@avant-premiere/infra";
+import { REGLAGES_FILES, verifierOutilsAudio } from "@avant-premiere/infra";
 import { pino } from "pino";
 
 import { composer } from "./composition.js";
@@ -7,6 +7,8 @@ import { consommateur, NOMS_TACHES } from "./consommateurs.js";
 
 /** Point d'entrée du worker : configuration, composition, consommation, arrêt propre. */
 const config = lireConfig(process.env);
+// Sans ffmpeg ni ffprobe, toutes les conversions échoueraient : refus de démarrer, message clair.
+await verifierOutilsAudio();
 const journal = pino({ level: config.niveauJournal });
 const { connexion, file, executants } = composer(config);
 
