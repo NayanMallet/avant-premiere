@@ -14,6 +14,7 @@ import { cheminConnu } from "./http/routes-contrat.js";
 import { enregistrerGardes } from "./http/securite.js";
 import { routesCommentaires } from "./routes/commentaires.js";
 import { routesComptes } from "./routes/comptes.js";
+import { routesDonneesCompte } from "./routes/donnees-compte.js";
 import { routesEcoutes } from "./routes/ecoutes.js";
 import { routesInvites } from "./routes/invites.js";
 import { routesMonCompte } from "./routes/mon-compte.js";
@@ -60,6 +61,8 @@ export const LIMITES_PAR_DEFAUT: LimitesDebit = {
     // Lignes 9 et 10 envoient un e-mail ou consomment un jeton.
     changerEmail: { max: 5, fenetreMs: 60_000 },
     confirmerEmail: { max: 10, fenetreMs: 60_000 },
+    // Ligne 17 lance un travail lourd (lecture de tout le compte, archive, e-mail).
+    demanderExport: { max: 3, fenetreMs: 60 * 60_000 },
   },
 };
 
@@ -160,6 +163,7 @@ export async function construireApplication(options: OptionsApplication): Promis
       };
       routesComptes(version, options.casDUsage, contexte);
       routesMonCompte(version, options.casDUsage, contexte);
+      routesDonneesCompte(version, options.casDUsage, contexte);
       routesSessions(version, options.casDUsage, contexte);
       routesInvites(version, options.casDUsage, contexte);
       routesSons(version, options.casDUsage, contexte);

@@ -138,6 +138,7 @@ describe("limites de débit", () => {
       "confirmerEmail",
       "creerCompte",
       "creerInvite",
+      "demanderExport",
       "demanderLienConnexion",
       "demanderNouveauLien",
       "ouvrirSession",

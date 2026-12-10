@@ -11,8 +11,8 @@ import type { ContexteRoutes } from "../http/contexte.js";
 import type { FastifyInstance } from "fastify";
 
 /**
- * Lignes 8 à 16, 19 et 20 : sécurité, préférences, stockage, bibliothèque
- * et suppression du compte connecté (écrans 12 et 16).
+ * Lignes 8 à 16 : sécurité, préférences, stockage et bibliothèque du compte
+ * connecté (écrans 12 et 16).
  */
 export function routesMonCompte(
   application: FastifyInstance,
@@ -75,23 +75,5 @@ export function routesMonCompte(
       pagination: { ...pagination, total: resultat.total },
     };
     return representation;
-  });
-
-  routeDuContrat(application, contexte, "demanderSuppressionCompte", async (requete, reponse) => {
-    const corps = requete.body as CorpsRequete<"demanderSuppressionCompte">;
-    const { demandeeLe, effectiveLe } = await casDUsage.demanderSuppressionCompte.executer(
-      requete.identite,
-      corps,
-    );
-    const representation: CorpsReponse<"demanderSuppressionCompte", 202> = {
-      demandeeLe: demandeeLe.toISOString(),
-      effectiveLe: effectiveLe.toISOString(),
-    };
-    return reponse.code(202).send(representation);
-  });
-
-  routeDuContrat(application, contexte, "annulerSuppressionCompte", async (requete, reponse) => {
-    await casDUsage.annulerSuppressionCompte.executer(requete.identite);
-    return reponse.code(204).send();
   });
 }
