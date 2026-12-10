@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { lireConfig } from "../src/config.js";
-import { consommateur, lireTache } from "../src/consommateurs.js";
+import { consommateur, consommateurPlanifie, lireTache } from "../src/consommateurs.js";
 
 import type { Executant, Journal } from "../src/consommateurs.js";
 
@@ -82,5 +82,20 @@ describe("configuration du worker", () => {
 
   it("refuse une configuration incomplète", () => {
     expect(() => lireConfig({ ...ENVIRONNEMENT, S3_BUCKET: undefined })).toThrow(/S3_BUCKET/u);
+  });
+});
+
+describe("tâche planifiée", () => {
+  it("lance le cas d'usage et journalise le nombre d'éléments traités", async () => {
+    const info = vi.fn();
+    await consommateurPlanifie(
+      "effacer-comptes-echus",
+      { executer: () => Promise.resolve(2) },
+      { info, error: vi.fn() },
+    )();
+    expect(info).toHaveBeenCalledWith(
+      expect.objectContaining({ nom: "effacer-comptes-echus", traites: 2 }),
+      "tâche planifiée terminée",
+    );
   });
 });

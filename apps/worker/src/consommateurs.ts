@@ -58,3 +58,21 @@ export function consommateur(
 }
 
 export const NOMS_TACHES: readonly NomTache[] = Object.values(TACHES);
+
+export interface ExecutantPlanifie {
+  /** Rend le nombre d'éléments traités, pour le journal. */
+  executer(): Promise<number>;
+}
+
+/** Une tâche planifiée : pas de données, seulement un compte rendu dans le journal. */
+export function consommateurPlanifie(
+  nom: string,
+  executant: ExecutantPlanifie,
+  journal: Journal,
+): () => Promise<void> {
+  return async () => {
+    const debut = Date.now();
+    const traites = await executant.executer();
+    journal.info({ nom, traites, dureeMs: Date.now() - debut }, "tâche planifiée terminée");
+  };
+}
