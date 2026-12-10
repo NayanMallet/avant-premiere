@@ -10,13 +10,20 @@ import {
   RessourceIntrouvable,
   SuppressionDejaDemandee,
 } from "../../domain/erreurs.js";
+import { clesStockageExport } from "../../domain/exports/export.js";
 import { clesStockageProjet } from "../../domain/projets/projet.js";
 import { clesStockage } from "../../domain/versions/version.js";
 import { exigerCompte } from "../identite.js";
 
 import type { Compte } from "../../domain/comptes/compte.js";
 import type { Identite } from "../identite.js";
-import type { DepotComptes, DepotProjets, DepotSons, UniteDeTravail } from "../ports/depots.js";
+import type {
+  DepotComptes,
+  DepotExports,
+  DepotProjets,
+  DepotSons,
+  UniteDeTravail,
+} from "../ports/depots.js";
 import type { Horloge, StockageFichiers } from "../ports/services.js";
 
 export interface SuppressionProgrammee {
@@ -85,6 +92,7 @@ export class EffacerComptesEchus {
       readonly comptes: DepotComptes;
       readonly sons: DepotSons;
       readonly projets: DepotProjets;
+      readonly exports: DepotExports;
       readonly stockage: StockageFichiers;
       readonly horloge: Horloge;
     },
@@ -98,12 +106,15 @@ export class EffacerComptesEchus {
   }
 
   private async effacer(compte: Compte): Promise<void> {
-    const { comptes, sons, projets, stockage } = this.dependances;
+    const { comptes, sons, projets, exports, stockage } = this.dependances;
     for (const id of await sons.listerIds(compte.id)) {
       await stockage.supprimerDossier(clesStockage.dossierSon(id));
     }
     for (const id of await projets.listerIds(compte.id)) {
       await stockage.supprimerDossier(clesStockageProjet.pochette(id));
+    }
+    for (const id of await exports.listerIdsDuCompte(compte.id)) {
+      await stockage.supprimerDossier(clesStockageExport.dossier(id));
     }
     await comptes.supprimer(compte.id);
   }

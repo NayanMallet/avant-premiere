@@ -2,6 +2,7 @@ import { AdresseDejaPrise, EmailDejaUtilise } from "../../src/domain/erreurs.js"
 import { decalage, etatPartage } from "../../src/index.js";
 
 import { CommentairesEnMemoire, SondagesEnMemoire, VotesEnMemoire } from "./avis-en-memoire.js";
+import { ExportsEnMemoire } from "./exports-en-memoire.js";
 import { ProjetsEnMemoire, StatistiquesEnMemoire } from "./projets-en-memoire.js";
 
 import type {
@@ -595,6 +596,7 @@ export class DepotsEnMemoire implements Depots, UniteDeTravail {
   readonly commentaires = new CommentairesEnMemoire();
   readonly votes = new VotesEnMemoire();
   readonly preferences = new PreferencesEnMemoire();
+  readonly exports = new ExportsEnMemoire();
   readonly sondages = new SondagesEnMemoire(this.votes);
   readonly statistiques = new StatistiquesEnMemoire({
     ecoutes: this.ecoutes,

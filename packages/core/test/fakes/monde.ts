@@ -61,6 +61,10 @@ import {
   DemanderSuppressionCompte,
   EffacerComptesEchus,
   LireBibliotheque,
+  DemanderExport,
+  LireExport,
+  PreparerExport,
+  EffacerExportsExpires,
   LireStockage,
   ConfirmerEmail,
   LireMonCompte,
@@ -77,6 +81,7 @@ import {
 import { DepotsEnMemoire } from "./depots-en-memoire.js";
 import {
   ADRESSES_WEB_TEST,
+  ArchiveurEnMemoire,
   ChiffreurFactice,
   AnalyseurFactice,
   FileEnMemoire,
@@ -123,6 +128,7 @@ export class Monde {
   readonly analyseur = new AnalyseurFactice();
   readonly traitement = new TraitementFactice();
   readonly taches = new FileEnMemoire();
+  readonly archiveur = new ArchiveurEnMemoire();
 
   private readonly dependances = {
     comptes: this.depots.comptes,
@@ -144,6 +150,8 @@ export class Monde {
     projets: this.depots.projets,
     statistiques: this.depots.statistiques,
     preferences: this.depots.preferences,
+    exports: this.depots.exports,
+    archiveur: this.archiveur,
     stockage: this.stockage,
     reception: this.reception,
     analyseur: this.analyseur,
@@ -170,6 +178,10 @@ export class Monde {
     annulerSuppressionCompte: new AnnulerSuppressionCompte(this.dependances),
     effacerComptesEchus: new EffacerComptesEchus(this.dependances),
     lireBibliotheque: new LireBibliotheque(this.dependances),
+    demanderExport: new DemanderExport(this.dependances),
+    lireExport: new LireExport(this.dependances),
+    preparerExport: new PreparerExport(this.dependances),
+    effacerExportsExpires: new EffacerExportsExpires(this.dependances),
     lirePreferences: new LirePreferences(this.dependances),
     remplacerPreferences: new RemplacerPreferences(this.dependances),
     lirePreferencesNotifications: new LirePreferencesNotifications(this.dependances),

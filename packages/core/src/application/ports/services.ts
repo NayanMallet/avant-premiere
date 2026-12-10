@@ -1,6 +1,8 @@
+import type { FichierArchive } from "../../domain/exports/contenu.js";
 import type { ObjetMesure } from "../../domain/stockage/stockage.js";
 import type {
   Identifiants,
+  IdExport,
   IdVersion,
   TypeIdentifiant,
 } from "../../domain/valeurs/identifiants.js";
@@ -53,6 +55,8 @@ export interface Messagerie {
   envoyerLienConnexion(message: MessageLienConnexion): Promise<void>;
   /** Ligne 9 : le lien part vers la nouvelle adresse, pour prouver qu'elle est à la personne. */
   envoyerConfirmationEmail(message: MessageLienConnexion): Promise<void>;
+  /** Ligne 17 : l'archive est prête ; le lien mène aux réglages, qui signent l'URL. */
+  envoyerExportPret(message: MessageLienConnexion): Promise<void>;
 }
 
 /** Fabrique les adresses de l'application web citées dans les e-mails. */
@@ -61,6 +65,8 @@ export interface AdressesWeb {
   confirmationEmail(jeton: string): string;
   /** Le lien à envoyer aux proches (écran 1). */
   lienPartage(jeton: string): string;
+  /** La section « Données et compte » des réglages (écran 12), qui suit l'export. */
+  exportDonnees(id: IdExport): string;
 }
 
 /**
@@ -122,7 +128,17 @@ export interface TacheVersion {
   readonly versionId: IdVersion;
 }
 
+export interface TacheExport {
+  readonly exportId: IdExport;
+}
+
 /** File de tâches (pg-boss) : le travail lourd sort du cycle de la requête. */
 export interface FileDeTaches {
   publier(nom: NomTache, donnees: TacheVersion): Promise<void>;
+  publierExport(donnees: TacheExport): Promise<void>;
+}
+
+/** Fabrique l'archive ZIP de l'export à partir de fichiers en mémoire. */
+export interface Archiveur {
+  zipper(fichiers: readonly FichierArchive[]): Promise<Uint8Array>;
 }

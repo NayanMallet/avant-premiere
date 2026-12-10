@@ -3,6 +3,7 @@ import type { Commentaire } from "../../domain/commentaires/commentaire.js";
 import type { Compte } from "../../domain/comptes/compte.js";
 import type { ConfirmationEmail } from "../../domain/comptes/confirmation-email.js";
 import type { Ecoute, Segment } from "../../domain/ecoutes/ecoute.js";
+import type { Export } from "../../domain/exports/export.js";
 import type { Invite } from "../../domain/invites/invite.js";
 import type { DemandeLien } from "../../domain/partages/demande-lien.js";
 import type { Partage, TypeCible } from "../../domain/partages/partage.js";
@@ -27,6 +28,7 @@ import type {
   IdCommentaire,
   IdCompte,
   IdEcoute,
+  IdExport,
   IdInvite,
   IdOption,
   IdPartage,
@@ -354,6 +356,19 @@ export interface DepotStatistiques {
   votesParVersion(sonId: IdSon): Promise<ReadonlyMap<IdVersion, number>>;
 }
 
+export interface DepotExports {
+  ajouter(exportation: Export): Promise<void>;
+  trouverParId(id: IdExport): Promise<Export | null>;
+  enregistrer(exportation: Export): Promise<void>;
+  /** L'export de ce compte encore en préparation, s'il y en a un (409, ligne 17). */
+  enPreparation(compteId: IdCompte): Promise<Export | null>;
+  /** Les exports prêts dont l'archive a dépassé ses 7 jours. */
+  listerExpires(maintenant: Date): Promise<readonly Export[]>;
+  supprimer(id: IdExport): Promise<void>;
+  /** Les exports d'un compte, pour vider leurs archives quand il est effacé. */
+  listerIdsDuCompte(compteId: IdCompte): Promise<readonly IdExport[]>;
+}
+
 export interface Depots {
   readonly comptes: DepotComptes;
   readonly sessions: DepotSessions;
@@ -373,6 +388,7 @@ export interface Depots {
   readonly projets: DepotProjets;
   readonly statistiques: DepotStatistiques;
   readonly preferences: DepotPreferences;
+  readonly exports: DepotExports;
 }
 
 /**
