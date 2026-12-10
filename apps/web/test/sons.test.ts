@@ -353,7 +353,7 @@ describe("Écran 9 : modifier un son et ses versions", () => {
     await ouvrirVersions();
 
     await fireEvent.click(
-      screen.getByRole("button", { name: "Définir « Mix 2 » comme principale" }),
+      screen.getByRole("button", { name: "Définir comme principale « Mix 2 »" }),
     );
 
     await waitFor(() => {

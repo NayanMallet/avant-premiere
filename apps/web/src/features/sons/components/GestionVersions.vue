@@ -262,7 +262,7 @@ async function ajouterVersion(): Promise<void> {
               variante="secondaire"
               type="button"
               :disabled="version.statut !== 'pret' && son.visibilite !== 'privee'"
-              :aria-label="`Définir « ${version.libelle} » comme principale`"
+              :aria-label="`Définir comme principale « ${version.libelle} »`"
               @click="definirPrincipale(version)"
             >
               Définir comme principale
