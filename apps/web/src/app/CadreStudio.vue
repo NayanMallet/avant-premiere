@@ -34,7 +34,7 @@ async function seDeconnecter(): Promise<void> {
     >
     <nav
       aria-label="Navigation principale"
-      class="sticky top-0 flex max-h-dvh max-w-[244px] flex-[1_1_216px] flex-col gap-5 border-r border-border bg-card px-3.5 pt-[22px] pb-6"
+      class="sticky top-0 flex h-dvh max-w-[244px] flex-[1_1_216px] flex-col gap-5 border-r border-border bg-card px-3.5 pt-[22px] pb-6"
     >
       <div class="px-2"><Logo :taille="30" /></div>
       <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
