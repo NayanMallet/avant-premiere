@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - tests/*
 
 # Versions figées : pas de plage implicite à l'ajout d'une dépendance.
 saveExact: true

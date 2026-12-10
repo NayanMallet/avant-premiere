@@ -3,6 +3,9 @@
   "workspaces": {
     "packages/contract": {
       "ignoreDependencies": ["@stoplight/spectral-owasp-ruleset"]
+    },
+    "tests/e2e": {
+      "ignoreBinaries": ["tsx"]
     }
   }
 }

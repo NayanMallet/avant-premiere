@@ -1,0 +1,7 @@
+{
+  "extends": "@avant-premiere/tooling/tsconfig/node.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["specs", "playwright.config.ts", "preparation.ts"]
+}

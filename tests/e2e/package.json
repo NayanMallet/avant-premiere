@@ -1,0 +1,19 @@
+{
+  "name": "@avant-premiere/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Parcours de bout en bout d'Avant-première dans Chromium, avec une passe d'accessibilité axe sur chaque écran.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@avant-premiere/tooling": "workspace:*",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3"
+  }
+}
