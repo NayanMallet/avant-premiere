@@ -19,11 +19,15 @@
   },
   "dependencies": {
     "@avant-premiere/core": "workspace:*",
+    "@aws-sdk/client-s3": "3.1187.0",
+    "@aws-sdk/s3-request-presigner": "3.1187.0",
     "@node-rs/argon2": "2.2.2",
     "drizzle-orm": "0.45.4",
     "nodemailer": "10.6.4",
     "pg": "8.23.1",
-    "typeid-js": "1.2.0"
+    "pg-boss": "12.41.0",
+    "typeid-js": "1.2.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@avant-premiere/tooling": "workspace:*",
@@ -32,6 +36,7 @@
     "@types/pg": "8.23.1",
     "@vitest/coverage-v8": "5.1.2",
     "drizzle-kit": "0.31.11",
+    "testcontainers": "12.2.2",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }
