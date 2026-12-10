@@ -1,5 +1,18 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  check,
+  date as jour,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+} from "drizzle-orm/pg-core";
+
+import type { Section } from "@avant-premiere/core";
 
 /** Toutes les dates sont stockées avec fuseau (timestamptz). */
 const date = () => timestamp({ withTimezone: true, mode: "date" });
@@ -100,4 +113,104 @@ export const invites = pgTable(
   (table) => [index("invites_compte_id_index").on(table.compteId)],
 );
 
-export const schema = { comptes, sessions, liensConnexion, partages, invites };
+/** Profil public d'un artiste (écran 11) : créé avec le compte, complété en M6. */
+export const artistes = pgTable("artistes", {
+  compteId: text()
+    .primaryKey()
+    .references(() => comptes.id, { onDelete: "cascade" }),
+  slug: text().notNull().unique("artistes_slug_unique"),
+  nomScene: text().notNull(),
+  creeLe: date().notNull(),
+});
+
+const VISIBILITES = ["privee", "publique", "programmee"] as const;
+const STATUTS = ["attente_audio", "en_traitement", "pret", "echec"] as const;
+
+export const sons = pgTable(
+  "sons",
+  {
+    id: text().primaryKey(),
+    artisteId: text()
+      .notNull()
+      .references(() => comptes.id, { onDelete: "cascade" }),
+    titre: text().notNull(),
+    visibilite: text({ enum: VISIBILITES }).notNull(),
+    publieLe: date(),
+    slug: text(),
+    genre: text(),
+    tags: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    description: text(),
+    artistes: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    sections: jsonb().$type<readonly Section[]>().notNull().default([]),
+    commentairesAutorises: boolean().notNull(),
+    votesAutorises: boolean().notNull(),
+    telechargementAutorise: boolean().notNull(),
+    tempo: integer(),
+    tonalite: text(),
+    enregistreLe: jour({ mode: "string" }),
+    credits: text(),
+    paroles: text(),
+    pochetteCle: text(),
+    /** Pas de clé étrangère : la version et son son se créent dans la même transaction. */
+    versionPrincipaleId: text().notNull(),
+    creeLe: date().notNull(),
+  },
+  (table) => [
+    index("sons_artiste_id_cree_le_index").on(table.artisteId, table.creeLe),
+    unique("sons_artiste_slug_unique").on(table.artisteId, table.slug),
+    check(
+      "sons_visibilite_valide",
+      sql`${table.visibilite} in ('privee', 'publique', 'programmee')`,
+    ),
+    check("sons_slug_si_public", sql`${table.slug} is null or ${table.visibilite} <> 'privee'`),
+    check(
+      "sons_date_si_programme",
+      sql`${table.visibilite} <> 'programmee' or ${table.publieLe} is not null`,
+    ),
+  ],
+);
+
+export const versions = pgTable(
+  "versions",
+  {
+    id: text().primaryKey(),
+    sonId: text()
+      .notNull()
+      .references(() => sons.id, { onDelete: "cascade" }),
+    libelle: text().notNull(),
+    position: integer().notNull(),
+    statut: text({ enum: STATUTS }).notNull(),
+    dureeMs: integer(),
+    cleOriginal: text(),
+    cleEcoute: text(),
+    cleFormeOnde: text(),
+    messageEchec: text(),
+    ecouteeLe: date(),
+    ajouteeLe: date().notNull(),
+  },
+  (table) => [
+    index("versions_son_id_index").on(table.sonId),
+    check(
+      "versions_statut_valide",
+      sql`${table.statut} in ('attente_audio', 'en_traitement', 'pret', 'echec')`,
+    ),
+    check("versions_duree_positive", sql`${table.dureeMs} is null or ${table.dureeMs} >= 0`),
+  ],
+);
+
+export const schema = {
+  comptes,
+  sessions,
+  liensConnexion,
+  partages,
+  invites,
+  artistes,
+  sons,
+  versions,
+};

@@ -8,6 +8,13 @@
       "when": 1796828679158,
       "tag": "0000_initialiser-comptes-sessions-invites",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796891141027,
+      "tag": "0001_ajouter-artistes-sons-versions",
+      "breakpoints": true
     }
   ]
 }
