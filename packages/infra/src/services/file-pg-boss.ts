@@ -1,4 +1,4 @@
-import { TACHES } from "@avant-premiere/core";
+import { TACHES, TACHES_PLANIFIEES } from "@avant-premiere/core";
 import { PgBoss } from "pg-boss";
 
 import type { FileDeTaches, NomTache, TacheVersion } from "@avant-premiere/core";
@@ -40,6 +40,11 @@ export function fileDeTachesPgBoss(urlBase: string): FilePgBoss {
     async demarrer() {
       await boss.start();
       for (const nom of Object.values(TACHES)) await boss.createQueue(nom, REGLAGES_FILES);
+      // « exclusive » : une seule en attente ou en cours ; le cron tourne en UTC.
+      for (const { nom, cron } of Object.values(TACHES_PLANIFIEES)) {
+        await boss.createQueue(nom, { ...REGLAGES_FILES, policy: "exclusive" });
+        await boss.schedule(nom, cron, {}, { tz: "UTC" });
+      }
       demarre = true;
     },
     async arreter() {

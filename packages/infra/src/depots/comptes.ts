@@ -1,5 +1,5 @@
 import { EmailDejaUtilise } from "@avant-premiere/core";
-import { eq } from "drizzle-orm";
+import { and, eq, isNotNull, lte } from "drizzle-orm";
 
 import { violeUnicite } from "../base/erreurs-pg.js";
 import { comptes } from "../base/schema.js";
@@ -43,5 +43,19 @@ export class DepotComptesDrizzle implements DepotComptes {
   async enregistrer(compte: Compte): Promise<void> {
     const { id, ...colonnes } = compte;
     await this.executeur.update(comptes).set(colonnes).where(eq(comptes.id, id));
+  }
+
+  async listerSuppressionsEchues(maintenant: Date): Promise<readonly Compte[]> {
+    const lignes = await this.executeur
+      .select()
+      .from(comptes)
+      .where(
+        and(isNotNull(comptes.suppressionPrevueLe), lte(comptes.suppressionPrevueLe, maintenant)),
+      );
+    return lignes.map(versCompte);
+  }
+
+  async supprimer(id: IdCompte): Promise<void> {
+    await this.executeur.delete(comptes).where(eq(comptes.id, id));
   }
 }

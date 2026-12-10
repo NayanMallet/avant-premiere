@@ -227,6 +227,40 @@ describe("dépôt des partages", () => {
     await expect(depots.partages.trouverParId(duProjet.id)).resolves.toBeNull();
   });
 
+  it("R17 — coupe puis rouvre les liens d'un compte en cours de suppression", async () => {
+    const nayan = await artiste();
+    const minuit = await son(nayan.id);
+    const avant = await partage(nayan.id, minuit, { revoqueLe: MAINTENANT, motifRevocation: null });
+    const ouvert = await partage(nayan.id, minuit);
+    const coupeLe = new Date(MAINTENANT.getTime() + 1_000);
+
+    await depots.partages.revoquerTousDe(nayan.id, coupeLe, "Suppression.");
+    await expect(depots.partages.trouverParId(ouvert.id)).resolves.toMatchObject({
+      revoqueLe: coupeLe,
+    });
+    await expect(depots.partages.trouverParId(avant.id)).resolves.toMatchObject({
+      revoqueLe: MAINTENANT,
+      motifRevocation: null,
+    });
+
+    await depots.partages.retablirRevoques(nayan.id, coupeLe, "Suppression.");
+    await expect(depots.partages.trouverParId(ouvert.id)).resolves.toMatchObject({
+      revoqueLe: null,
+    });
+    await expect(depots.partages.trouverParId(avant.id)).resolves.toMatchObject({
+      revoqueLe: MAINTENANT,
+    });
+
+    // L'effacement échu emporte le compte et, en cascade, ses sons et ses liens.
+    await depots.comptes.enregistrer({ ...nayan, suppressionPrevueLe: coupeLe });
+    await expect(depots.comptes.listerSuppressionsEchues(MAINTENANT)).resolves.toEqual([]);
+    const echus = await depots.comptes.listerSuppressionsEchues(coupeLe);
+    expect(echus.map((compte) => compte.id)).toEqual([nayan.id]);
+    await depots.comptes.supprimer(nayan.id);
+    await expect(depots.partages.trouverParId(ouvert.id)).resolves.toBeNull();
+    await expect(depots.sons.trouverParId(minuit.id)).resolves.toBeNull();
+  });
+
   it("supprime les partages d'un son supprimé (ligne 33)", async () => {
     const nayan = await artiste();
     const minuit = await son(nayan.id);

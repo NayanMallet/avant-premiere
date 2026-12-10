@@ -1,4 +1,4 @@
-import { TACHES } from "@avant-premiere/core";
+import { TACHES, TACHES_PLANIFIEES } from "@avant-premiere/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { fileDeTachesPgBoss } from "../../src/services/file-pg-boss.js";
@@ -38,5 +38,11 @@ describe("file de tâches pg-boss", () => {
     expect(taches.map((tache) => tache.data)).toEqual([
       { versionId: "v_00000000000000000000000001" },
     ]);
+  });
+
+  it("planifie l'effacement nocturne des comptes échus (R17)", async () => {
+    const { nom, cron } = TACHES_PLANIFIEES.effacerComptesEchus;
+    const planifications = await file.boss.getSchedules(nom);
+    expect(planifications).toMatchObject([{ name: nom, cron, timezone: "UTC" }]);
   });
 });
