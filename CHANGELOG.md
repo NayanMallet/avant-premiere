@@ -35,11 +35,29 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **deploy** : Servir le front par nginx, qui relaie /v1 vers l'API
 - **deploy** : Lancer migrations, API et web dans le compose (profil app)
 - **tooling** : Lancer l'API et le web d'une commande (pnpm dev, pnpm migrer)
+- **sons** : Modéliser le son, ses versions et leurs règles (R5, R7)
+- **core** : Reconnaître l'audio et les images par leur signature binaire
+- **core** : Calculer la forme d'onde au format audiowaveform
+- **sons** : Importer un son, ses versions et leur audio en flux
+- **infra** : Ranger les profils d'artistes, les sons et les versions en base
+- **infra** : Recevoir les fichiers en flux sur le disque
+- **infra** : Lire la durée et convertir l'audio avec ffprobe et ffmpeg
+- **infra** : Ranger les fichiers dans un stockage S3 privé, lus par URL signée
+- **infra** : Confier la conversion et la forme d'onde à une file pg-boss
+- **api** : Valider les paramètres de requête d'après le contrat
+- **sons** : Servir les sons, les versions et l'import audio en flux
+- **worker** : Consommer la file pg-boss pour convertir l'audio et calculer la forme d'onde
+- **deploy** : Lancer le worker dans le compose et ouvrir le bucket au front
+- **sons** : Appeler l'API des sons, des versions et des fichiers depuis le front
+- **sons** : Lister, importer et compléter les sons (écrans 6, 7 et 8)
+- **versions** : Modifier un son et gérer ses versions (écran 9)
+- **web** : Ouvrir les écrans des sons dans un cadre de studio commun
 
 ### Corrections
 
 - **ci** : Versionner le dossier apps pour dependency-cruiser
 - **tooling** : Laisser les tests du cœur importer ses doublures
+- **versions** : Garder le texte visible dans le nom du bouton « Définir comme principale »
 
 ### Remaniements
 
@@ -66,17 +84,25 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **adr** : Décider des formulaires validés par zod, sans vee-validate (0010)
 - Consigner les choix de M1 face à la maquette et au contrat
 - Expliquer le démarrage de l'API et du web
+- Mettre à jour le journal des modifications pour M1
+- **adr** : Choisir pg-boss plutôt que Redis pour les tâches
+- **adr** : Ranger les fichiers dans un S3 privé lu par URL signées
+- **adr** : Décrire la chaîne audio et la forme d'onde calculée en Node
+- Présenter le jalon M2 et consigner ses choix face à la maquette
 
 ### Tests
 
 - **contrat** : Vérifier la conformité du contrat à la table v1.1
 - **web** : Parcourir la connexion, l'inscription et le lien de connexion
+- **web** : Parcourir le compte et les sons dans Chromium avec une passe axe
 
 ### Intégration continue
 
 - Lancer pnpm verify sur chaque PR et sur main
 - Publier la documentation du contrat sur GitHub Pages
 - Lancer les tests d'intégration et construire les images
+- Tester la chaîne audio avec ffmpeg et construire l'image du worker
+- Lancer les parcours Playwright et la passe d'accessibilité
 
 ### Maintenance
 
