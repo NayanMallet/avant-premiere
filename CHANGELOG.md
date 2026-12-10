@@ -76,6 +76,22 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **partages** : Joindre un sondage ouvert à un lien
 - **web** : Rapprocher le lecteur de l'écran 1 de la maquette
 - **web** : Ajouter le chevron du menu des versions
+- **web** : Icônes, pochette et interrupteur de la maquette
+- **web** : Navigation du studio au plus près de la maquette
+- **sons** : Cartes de l'écran 6 avec pochette et pastilles
+- **sons** : En-tête, onglets et infos de l'écran 9 comme la maquette
+- **partages** : Écran 4 en carte avec pastilles, compteur et interrupteurs
+- **projets** : Modéliser le projet, sa tracklist et son verrou (R8)
+- **statistiques** : Calculer écoute complète, réécoutes, rétention et pic (R21)
+- **projets** : Cas d'usage des projets, de la tracklist et des statistiques
+- **infra** : Tables des projets et de leurs sons (migration 0004)
+- **infra** : Dépôts Drizzle des projets et des statistiques
+- **projets** : Rendre la décision du son dans chacun de ses projets
+- **api** : Découper les paramètres de requête en liste « a,b »
+- **api** : Routes des projets, de la tracklist et des statistiques
+- **statistiques** : Écran 3, statistiques d'un son et comparaison des versions
+- **projets** : Écrans 10 et 2, créer un projet et piloter sa tracklist
+- **projets** : Supprimer un projet depuis son écran de modification
 
 ### Corrections
 
@@ -90,6 +106,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : Ne pas signaler une lecture interrompue par un changement de version
 - **web** : Corriger les écarts d'accessibilité relevés par axe sur les avis
 - **web** : Relire votes et commentaires à chaque ouverture
+- **web** : La navigation du studio occupe toute la hauteur de l'écran
 
 ### Remaniements
 
@@ -97,6 +114,8 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Retirer les exports et la dépendance que knip signale inutilisés
 - **web** : Partager le format des positions entre fonctionnalités
 - **core** : Garder interne la recherche des partages d'un proche
+- **web** : Garder les tracés d'icônes privés au composant
+- **web** : Partager les libellés de visibilité et de genre
 
 ### Documentation
 
@@ -137,6 +156,10 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Écarts M4, question Q10 et recette des avis
 - Matrice des compétences et fiches d'anomalie à la fin de M4
 - État du dépôt au jalon M4
+- Journal des versions du jalon M4
+- **adr** : 0018 statistiques et 0019 projets et verrou de tracklist
+- Écarts M5a à M5h et recette des projets et statistiques
+- Matrice des compétences à la fin de M5
 
 ### Tests
 
@@ -145,6 +168,9 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : Parcourir le compte et les sons dans Chromium avec une passe axe
 - **ecoutes** : Parcours e2e du partage par lien, avec axe
 - **sondages** : Parcours e2e des commentaires et des sondages, avec axe
+- **infra** : Couvrir la portée publique des commentaires et les votes d'un compte
+- **projets** : Parcours e2e projet, tracklist et statistiques avec axe
+- **statistiques** : Écran 3, chiffres, filtre par version et R21
 
 ### Intégration continue
 
