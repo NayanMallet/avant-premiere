@@ -17,3 +17,13 @@ aws --endpoint-url "$ENDPOINT" s3api put-public-access-block --bucket "$S3_BUCKE
   --public-access-block-configuration \
   "BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true" \
   || echo "Blocage d'accès public non pris en charge : le bucket reste privé par défaut."
+
+# Le navigateur lit la forme d'onde (JSON) par fetch : le stockage doit l'y autoriser
+# depuis l'adresse du front. L'audio, lu par <audio>, n'en a pas besoin.
+cat > /tmp/cors.json <<JSON
+{"CORSRules": [{"AllowedOrigins": ["${WEB_URL}", "http://localhost:5173"], "AllowedMethods": ["GET", "HEAD"],
+  "AllowedHeaders": ["*"], "MaxAgeSeconds": 3600}]}
+JSON
+aws --endpoint-url "$ENDPOINT" s3api put-bucket-cors --bucket "$S3_BUCKET" \
+  --cors-configuration file:///tmp/cors.json \
+  || echo "CORS non pris en charge par ce stockage : la forme d'onde ne s'affichera pas."
