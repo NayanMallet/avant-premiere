@@ -1,0 +1,86 @@
+# Anomalies : collecte, consignation et correction
+
+## Processus
+
+1. **Détection.** Sources, de la plus précoce à la plus tardive :
+   - un test qui échoue en local ou en CI (unitaires, intégration, parcours e2e, axe) ;
+   - une recette manuelle ([cahier de recettes](../recette/cahier-de-recettes.md)) ;
+   - les journaux structurés (pino, niveau `error`) et les sondes `/v1/sante/pret` ;
+   - le retour d'un utilisateur.
+2. **Consignation.** Une fiche par anomalie, dans ce fichier jusqu'à la mise en
+   production, puis en issue GitHub (étiquette `anomalie`) : elle doit permettre
+   de reproduire le défaut sans son auteur.
+3. **Qualification.** Gravité et priorité :
+
+   | Gravité    | Définition                                                          | Délai de correction visé   |
+   | ---------- | ------------------------------------------------------------------- | -------------------------- |
+   | Bloquante  | Perte ou fuite de données, faille de sécurité, service indisponible | Immédiat (correctif isolé) |
+   | Majeure    | Une fonctionnalité du contrat ne marche pas, sans contournement     | Avant la fin du jalon      |
+   | Mineure    | Défaut gênant avec contournement, écart d'accessibilité             | Jalon suivant au plus tard |
+   | Cosmétique | Texte, alignement                                                   | Lot de finitions           |
+
+4. **Correction.** Toujours dans le circuit d'intégration continue :
+   - d'abord un test qui reproduit le défaut et échoue ;
+   - puis le correctif, dans un commit `fix(<portée>): …` à part, qui cite la fiche ;
+   - la PR ne fusionne que si toute la CI est verte (lint, typage, tests, e2e, axe).
+5. **Clôture.** La fiche reçoit le commit, le test de non-régression et la
+   version ; le correctif apparaît dans la section « Corrections » du
+   [journal des modifications](../../CHANGELOG.md).
+
+## Modèle de fiche
+
+```
+### A-<numéro> : <titre court>
+- Détectée le / par / où :
+- Gravité :
+- Environnement : (version, navigateur, système)
+- Étapes pour reproduire :
+- Résultat attendu / obtenu :
+- Analyse (cause) :
+- Correctif : (commit, fichier)
+- Test de non-régression :
+- Statut :
+```
+
+## Fiches
+
+### A-001 : nom accessible du bouton « Définir comme principale »
+
+- **Détectée** le 10 décembre 2026 par la passe axe des parcours e2e
+  (`tests/e2e/specs/sons.spec.ts`), pendant le jalon M2, avant fusion.
+- **Gravité** : mineure (accessibilité, WCAG 2.5.3 « Étiquette dans le nom »).
+- **Environnement** : Chromium 1243, écran 9 « Modifier un son », onglet Versions.
+- **Étapes** : importer un son ; ajouter une seconde version ; ouvrir l'onglet
+  Versions ; lancer axe.
+- **Attendu** : 0 violation. **Obtenu** : `label-content-name-mismatch` (grave)
+  sur le bouton dont le texte visible est « Définir comme principale ».
+- **Analyse** : pour distinguer les boutons de chaque version, le nom accessible
+  était « Définir « Mix 2 » comme principale ». Le texte visible n'y figure pas
+  d'un seul tenant : une personne qui pilote à la voix en disant « Définir comme
+  principale » ne retrouve pas le bouton.
+- **Correctif** : le nom accessible commence par le texte visible, suivi du nom
+  de la version : « Définir comme principale « Mix 2 » » (commit `158293f`,
+  `apps/web/src/features/sons/components/GestionVersions.vue`).
+- **Non-régression** : la passe axe du parcours `sons.spec.ts` (job CI `e2e`) et
+  le test « définit une autre version comme principale » (`apps/web/test/sons.test.ts`).
+- **Statut** : corrigée.
+
+### A-002 : une version pouvait être convertie deux fois en parallèle
+
+- **Détectée** le 10 décembre 2026 par le test d'intégration de la file
+  (`packages/infra/test/integration/file.test.ts`), pendant le jalon M2, avant fusion.
+- **Gravité** : majeure (travail en double, écritures concurrentes de la même
+  copie d'écoute dans le stockage).
+- **Environnement** : pg-boss 12.41, PostgreSQL 18 (Testcontainers).
+- **Étapes** : publier deux fois la tâche `traiter-audio` pour la même version,
+  par exemple quand l'artiste remplace le fichier avant la fin de la conversion.
+- **Attendu** : une seule tâche en attente. **Obtenu** : deux tâches.
+- **Analyse** : la clé `singletonKey` (identifiant de la version) n'empêche les
+  doublons que si la file applique une politique d'unicité ; les files étaient
+  créées avec la politique par défaut.
+- **Correctif** : files créées avec la politique `stately` (une tâche par clé en
+  attente et une en cours), réglage commun `REGLAGES_FILES`
+  (`packages/infra/src/services/file-pg-boss.ts`, ADR 0011).
+- **Non-régression** : « crée ses files, publie une tâche et n'en garde qu'une
+  par version en attente » (`file.test.ts`, job CI `integration`).
+- **Statut** : corrigée.
