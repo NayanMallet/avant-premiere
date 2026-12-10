@@ -6,6 +6,10 @@ import type { Invite } from "../../domain/invites/invite.js";
 import type { DemandeLien } from "../../domain/partages/demande-lien.js";
 import type { Partage, TypeCible } from "../../domain/partages/partage.js";
 import type {
+  Preferences,
+  PreferencesNotifications,
+} from "../../domain/preferences/preferences.js";
+import type {
   Decision,
   Projet,
   SonDuProjet,
@@ -206,6 +210,20 @@ export interface DepotArtistes {
   trouverParCompte(compteId: IdCompte): Promise<ProfilArtiste | null>;
 }
 
+/**
+ * Préférences d'un compte (lignes 11 à 14). Un compte qui n'a rien réglé n'a
+ * pas de ligne : le cas d'usage rend alors les valeurs par défaut.
+ */
+export interface DepotPreferences {
+  lire(compteId: IdCompte): Promise<Preferences | null>;
+  enregistrer(compteId: IdCompte, preferences: Preferences): Promise<void>;
+  lireNotifications(compteId: IdCompte): Promise<PreferencesNotifications | null>;
+  enregistrerNotifications(
+    compteId: IdCompte,
+    preferences: PreferencesNotifications,
+  ): Promise<void>;
+}
+
 export interface FiltresSons {
   readonly projetId?: IdProjet;
   readonly visibilite?: Visibilite;
@@ -309,6 +327,7 @@ export interface Depots {
   readonly votes: DepotVotes;
   readonly projets: DepotProjets;
   readonly statistiques: DepotStatistiques;
+  readonly preferences: DepotPreferences;
 }
 
 /**

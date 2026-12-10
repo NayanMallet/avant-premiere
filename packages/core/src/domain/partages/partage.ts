@@ -13,7 +13,7 @@ export const MOTIF_REVOCATION_LONGUEUR_MAX = 200;
 
 /**
  * Réglages d'un nouveau partage quand l'artiste n'en précise aucun : ceux de
- * l'écran 4. Les préférences de l'artiste (ligne 12, jalon M6) les remplaceront.
+ * l'écran 4, tant que l'artiste n'a pas réglé ses préférences (ligne 12).
  */
 export const REGLAGES_PARTAGE_PAR_DEFAUT = {
   expirationJours: 7,
@@ -140,8 +140,9 @@ export function verifierExpiration(expireLe: Date | null, maintenant: Date): voi
 const MS_PAR_JOUR = 86_400_000;
 
 /** L'expiration par défaut : sept jours après la création (écran 4). */
-export function expirationParDefaut(maintenant: Date): Date {
-  return new Date(maintenant.getTime() + REGLAGES_PARTAGE_PAR_DEFAUT.expirationJours * MS_PAR_JOUR);
+/** La fin d'un lien qui vit `jours` jours ; null : il n'expire jamais. */
+export function expirationDans(maintenant: Date, jours: number | null): Date | null {
+  return jours === null ? null : new Date(maintenant.getTime() + jours * MS_PAR_JOUR);
 }
 
 /** Motif facultatif : espaces retirés, vide = pas de motif. */

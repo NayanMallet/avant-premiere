@@ -13,6 +13,8 @@ import type {
   FiltresPartages,
   IdEcoute,
   Partage,
+  Preferences,
+  PreferencesNotifications,
   ResultatSegment,
   Segment,
   DepotArtistes,
@@ -33,6 +35,7 @@ import type {
   DepotInvites,
   DepotLiensConnexion,
   DepotPartages,
+  DepotPreferences,
   Depots,
   DepotSessions,
   Email,
@@ -421,6 +424,32 @@ export class SonsEnMemoire implements DepotSons {
   }
 }
 
+export class PreferencesEnMemoire implements DepotPreferences {
+  readonly lignes = new Map<IdCompte, Preferences>();
+  readonly notifications = new Map<IdCompte, PreferencesNotifications>();
+
+  lire(compteId: IdCompte): Promise<Preferences | null> {
+    return Promise.resolve(this.lignes.get(compteId) ?? null);
+  }
+
+  enregistrer(compteId: IdCompte, preferences: Preferences): Promise<void> {
+    this.lignes.set(compteId, preferences);
+    return Promise.resolve();
+  }
+
+  lireNotifications(compteId: IdCompte): Promise<PreferencesNotifications | null> {
+    return Promise.resolve(this.notifications.get(compteId) ?? null);
+  }
+
+  enregistrerNotifications(
+    compteId: IdCompte,
+    preferences: PreferencesNotifications,
+  ): Promise<void> {
+    this.notifications.set(compteId, preferences);
+    return Promise.resolve();
+  }
+}
+
 export class DepotsEnMemoire implements Depots, UniteDeTravail {
   readonly comptes = new ComptesEnMemoire();
   readonly sessions = new SessionsEnMemoire();
@@ -436,6 +465,7 @@ export class DepotsEnMemoire implements Depots, UniteDeTravail {
   readonly sons = new SonsEnMemoire(this.versions, this.projets);
   readonly commentaires = new CommentairesEnMemoire();
   readonly votes = new VotesEnMemoire();
+  readonly preferences = new PreferencesEnMemoire();
   readonly sondages = new SondagesEnMemoire(this.votes);
   readonly statistiques = new StatistiquesEnMemoire({
     ecoutes: this.ecoutes,
