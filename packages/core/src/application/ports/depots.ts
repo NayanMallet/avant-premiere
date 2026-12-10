@@ -124,10 +124,32 @@ export interface DepotDemandesLien {
   listerDuPartage(partageId: IdPartage, page: Page): Promise<PageDe<DemandeLien>>;
 }
 
+/** Une ligne de la bibliothèque (ligne 16) : un son écouté, et où le reprendre. */
+export interface ElementBibliotheque {
+  readonly sonId: IdSon;
+  readonly titre: string;
+  readonly artiste: { readonly slug: Slug; readonly nomScene: string };
+  /** La dernière écoute : sa version et sa position. */
+  readonly reprise: { readonly versionId: IdVersion; readonly positionMs: number };
+  /** La première écoute de ce son. */
+  readonly ajouteLe: Date;
+}
+
+export type TriBibliotheque = "-ajouteLe" | "ajouteLe";
+
 export interface DepotEcoutes {
   ajouter(ecoute: Ecoute): Promise<void>;
   trouverParId(id: IdEcoute): Promise<Ecoute | null>;
   enregistrer(ecoute: Ecoute): Promise<void>;
+  /**
+   * Les sons écoutés par ce compte, en personne ou par un invité qu'il s'est
+   * rattaché ; un son par ligne.
+   */
+  bibliotheque(
+    compteId: IdCompte,
+    tri: TriBibliotheque,
+    page: Page,
+  ): Promise<PageDe<ElementBibliotheque>>;
 }
 
 /** Résultat d'un envoi de segment : nouveau, ou déjà reçu (avec ce qui l'avait été). */

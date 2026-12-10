@@ -40,6 +40,7 @@ export * from "./application/comptes/changer-mot-de-passe.js";
 export * from "./application/comptes/creer-compte.js";
 export * from "./application/comptes/lire-mon-compte.js";
 export * from "./application/comptes/modifier-mon-compte.js";
+export * from "./application/bibliotheque/lire-bibliotheque.js";
 export * from "./application/preferences/notifications.js";
 export * from "./application/preferences/preferences.js";
 export * from "./application/stockage/lire-stockage.js";
