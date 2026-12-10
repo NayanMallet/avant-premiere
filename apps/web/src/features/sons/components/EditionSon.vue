@@ -17,6 +17,10 @@ import GestionVersions from "./GestionVersions.vue";
 /** Écran 9 : modifier un son, ses infos et ses versions. */
 const props = defineProps<{ id: string }>();
 const emit = defineEmits<{ supprime: [] }>();
+/** L'onglet « Partages » vient d'une autre fonctionnalité : la page le passe en slot. */
+defineSlots<{
+  partages?: (portee: { sonId: string; titre: string; pret: boolean }) => unknown;
+}>();
 
 const son = useSon(() => props.id);
 const supprimer = useSupprimerSon();
@@ -74,6 +78,9 @@ const classeOnglet =
         <TabsTrigger value="versions" :class="classeOnglet">
           Versions ({{ son.data.value.versions.length }})
         </TabsTrigger>
+        <TabsTrigger v-if="$slots.partages" value="partages" :class="classeOnglet">
+          Partages
+        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="infos" class="flex flex-col gap-6">
@@ -113,6 +120,15 @@ const classeOnglet =
 
       <TabsContent value="versions">
         <GestionVersions :son="son.data.value" />
+      </TabsContent>
+
+      <TabsContent v-if="$slots.partages" value="partages">
+        <slot
+          name="partages"
+          :son-id="son.data.value.id"
+          :titre="son.data.value.titre"
+          :pret="son.data.value.statut === 'pret'"
+        />
       </TabsContent>
     </TabsRoot>
   </article>
