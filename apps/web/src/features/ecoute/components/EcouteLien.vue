@@ -6,10 +6,11 @@ import { useLien } from "../api/requetes";
 
 import LecteurEcoute from "./LecteurEcoute.vue";
 import LienIndisponible from "./LienIndisponible.vue";
+import ProjetPartage from "./ProjetPartage.vue";
 
 import type { PorteeAvis, SlugIndisponible } from "../types";
 
-/** Ce qu'ouvre un lien de partage : le lecteur (écran 1) ou l'écran 13. */
+/** Ce qu'ouvre un lien de partage : le lecteur (écran 1), un projet (écran 5) ou l'écran 13. */
 const props = defineProps<{ jeton: string }>();
 defineSlots<{ avis?: (portee: PorteeAvis) => unknown }>();
 const lien = useLien(() => props.jeton);
@@ -22,6 +23,13 @@ const son = computed(() => {
   const cible = etat.partage.cible;
   // Le type généré ne sait pas discriminer sur « type » : la présence des versions suffit.
   return "versions" in cible ? cible : undefined;
+});
+
+const projet = computed(() => {
+  const etat = lien.data.value;
+  if (etat?.etat !== "ouvert") return;
+  const cible = etat.partage.cible;
+  return "sons" in cible ? cible : undefined;
 });
 
 function surIndisponible(slug: string): void {
@@ -62,6 +70,18 @@ function surIndisponible(slug: string): void {
       <slot name="avis" v-bind="{ ...portee, jeton, partage: lien.data.value.partage, son }" />
     </template>
   </LecteurEcoute>
+
+  <ProjetPartage
+    v-else-if="lien.data.value?.etat === 'ouvert' && projet !== undefined"
+    :jeton="jeton"
+    :partage="lien.data.value.partage"
+    :projet="projet"
+    @indisponible="surIndisponible"
+  >
+    <template #avis="portee">
+      <slot name="avis" v-bind="portee" />
+    </template>
+  </ProjetPartage>
 
   <section v-else class="flex flex-col gap-4" aria-labelledby="titre-inconnu">
     <h1 id="titre-inconnu" class="m-0 text-[30px] leading-9 font-extrabold tracking-[-0.035em]">
