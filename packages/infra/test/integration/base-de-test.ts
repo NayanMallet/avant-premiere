@@ -28,7 +28,7 @@ export async function demarrerBase(): Promise<BaseDeTest> {
     url: conteneur.getConnectionUri(),
     async vider() {
       await connexion.base.execute(
-        sql`truncate table votes, options_sondage, sondages, commentaires, segments_ecoute, ecoutes, demandes_lien, versions, sons, artistes, invites, partages, liens_connexion, sessions, comptes cascade`,
+        sql`truncate table sons_du_projet, projets, votes, options_sondage, sondages, commentaires, segments_ecoute, ecoutes, demandes_lien, versions, sons, artistes, invites, partages, liens_connexion, sessions, comptes cascade`,
       );
     },
     async arreter() {

@@ -1,8 +1,8 @@
 import { AdresseDejaPrise, decalage } from "@avant-premiere/core";
-import { and, asc, count, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, exists, ilike, inArray, or, sql } from "drizzle-orm";
 
 import { violeUnicite } from "../base/erreurs-pg.js";
-import { sons, versions } from "../base/schema.js";
+import { sons, sonsDuProjet, versions } from "../base/schema.js";
 
 import type { Executeur } from "../base/client.js";
 import type {
@@ -80,9 +80,16 @@ export class DepotSonsDrizzle implements DepotSons {
     await this.executeur.delete(sons).where(eq(sons.id, id));
   }
 
+  async listerParIds(artisteId: IdCompte, ids: readonly IdSon[]): Promise<readonly Son[]> {
+    if (ids.length === 0) return [];
+    const lignes = await this.executeur
+      .select()
+      .from(sons)
+      .where(and(eq(sons.artisteId, artisteId), inArray(sons.id, [...ids])));
+    return lignes.map(versSon);
+  }
+
   async lister(artisteId: IdCompte, filtres: FiltresSons, page: Page): Promise<PageDe<ResumeSon>> {
-    // Aucun projet avant le jalon M5 : un filtre par projet ne garde rien.
-    if (filtres.projetId !== undefined) return { elements: [], total: 0 };
     const principale = this.executeur
       .select({
         sonId: versions.sonId,
@@ -100,6 +107,16 @@ export class DepotSonsDrizzle implements DepotSons {
 
     const conditions = and(
       eq(sons.artisteId, artisteId),
+      filtres.projetId === undefined
+        ? undefined
+        : exists(
+            this.executeur
+              .select({ un: sonsDuProjet.sonId })
+              .from(sonsDuProjet)
+              .where(
+                and(eq(sonsDuProjet.sonId, sons.id), eq(sonsDuProjet.projetId, filtres.projetId)),
+              ),
+          ),
       filtres.visibilite === undefined ? undefined : eq(sons.visibilite, filtres.visibilite),
       filtres.statut === undefined ? undefined : eq(principale.statut, filtres.statut),
       filtres.recherche === undefined
