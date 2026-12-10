@@ -13,7 +13,8 @@ function creerAjv(requete: boolean): Ajv2020 {
     // Un champ inconnu est refusé (422), pas retiré en silence : pas d'affectation de masse (API3).
     removeAdditional: false,
     // Pas de conversion implicite dans un corps JSON : "true" n'est pas un booléen.
-    // Une URL ne porte que du texte : `?page=2` devient l'entier 2, et `?limit` absent vaut 20.
+    // Une URL ne porte que du texte : `?page=2` ou `/segments/2` deviennent l'entier 2, et
+    // `?limit` absent vaut 20.
     coerceTypes: requete,
     useDefaults: requete,
     // Les schémas du contrat portent des annotations OpenAPI que JSON Schema ignore.
@@ -40,5 +41,6 @@ function creerAjv(requete: boolean): Ajv2020 {
 export function compilateurValidation(): FastifySchemaCompiler<SchemaJson> {
   const corps = creerAjv(false);
   const requete = creerAjv(true);
-  return ({ schema, httpPart }) => (httpPart === "querystring" ? requete : corps).compile(schema);
+  return ({ schema, httpPart }) =>
+    (httpPart === "querystring" || httpPart === "params" ? requete : corps).compile(schema);
 }

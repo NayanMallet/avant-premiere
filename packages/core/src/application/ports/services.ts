@@ -22,6 +22,15 @@ export interface GenerateurJetons {
   empreinte(jeton: string): string;
 }
 
+/**
+ * Copie chiffrée d'un jeton qu'il faut pouvoir remontrer (le lien d'un partage,
+ * ADR 0014) : chiffrement authentifié, clé hors de la base.
+ */
+export interface ChiffreurJetons {
+  chiffrer(jeton: string): string;
+  dechiffrer(chiffre: string): string;
+}
+
 export interface HacheurMotDePasse {
   hacher(motDePasse: MotDePasse): Promise<string>;
   verifier(motDePasse: string, empreinte: string): Promise<boolean>;
@@ -46,6 +55,8 @@ export interface Messagerie {
 /** Fabrique les adresses de l'application web citées dans les e-mails. */
 export interface AdressesWeb {
   lienConnexion(jeton: string): string;
+  /** Le lien à envoyer aux proches (écran 1). */
+  lienPartage(jeton: string): string;
 }
 
 /**

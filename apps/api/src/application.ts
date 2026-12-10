@@ -13,7 +13,9 @@ import { envoyerProbleme, ErreurHttp, gererErreur } from "./http/problemes.js";
 import { cheminConnu } from "./http/routes-contrat.js";
 import { enregistrerGardes } from "./http/securite.js";
 import { routesComptes } from "./routes/comptes.js";
+import { routesEcoutes } from "./routes/ecoutes.js";
 import { routesInvites } from "./routes/invites.js";
+import { routesPartages } from "./routes/partages.js";
 import { routesSessions } from "./routes/sessions.js";
 import { routesPochettes, routesSons } from "./routes/sons.js";
 import { routesSupervision } from "./routes/supervision.js";
@@ -44,6 +46,8 @@ export const LIMITES_PAR_DEFAUT: LimitesDebit = {
     demanderLienConnexion: { max: 5, fenetreMs: 60_000 },
     utiliserLienConnexion: { max: 10, fenetreMs: 60_000 },
     creerInvite: { max: 20, fenetreMs: 60_000 },
+    // Un formulaire public qui écrit en base : borné comme l'inscription (OWASP API4).
+    demanderNouveauLien: { max: 5, fenetreMs: 60_000 },
   },
 };
 
@@ -147,6 +151,8 @@ export async function construireApplication(options: OptionsApplication): Promis
       routesInvites(version, options.casDUsage, contexte);
       routesSons(version, options.casDUsage, contexte);
       routesVersions(version, options.casDUsage, contexte);
+      routesPartages(version, options.casDUsage, contexte);
+      routesEcoutes(version, options.casDUsage, contexte);
       routesSupervision(version, options.sondes, contexte);
       // Fichiers audio et images : corps bruts, lus en flux par le cas d'usage.
       void version.register((binaire, _optionsBinaire, fin) => {

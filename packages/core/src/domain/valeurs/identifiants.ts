@@ -7,6 +7,7 @@ export const PREFIXES_ID = {
   invite: "i",
   session: "se",
   partage: "pa",
+  demande: "d",
   son: "so",
   version: "v",
   projet: "p",
@@ -23,6 +24,7 @@ export type IdCompte = `u_${string}`;
 export type IdInvite = `i_${string}`;
 export type IdSession = `se_${string}`;
 export type IdPartage = `pa_${string}`;
+export type IdDemande = `d_${string}`;
 export type IdSon = `so_${string}`;
 export type IdVersion = `v_${string}`;
 export type IdProjet = `p_${string}`;
@@ -37,6 +39,7 @@ export interface Identifiants {
   readonly invite: IdInvite;
   readonly session: IdSession;
   readonly partage: IdPartage;
+  readonly demande: IdDemande;
   readonly son: IdSon;
   readonly version: IdVersion;
   readonly projet: IdProjet;

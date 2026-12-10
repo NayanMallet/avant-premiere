@@ -1,39 +1,178 @@
-import { eq } from "drizzle-orm";
+import { and, count, desc, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
 
-import { comptes, partages } from "../base/schema.js";
+import { artistes, demandesLien, partages } from "../base/schema.js";
 
 import type { Executeur } from "../base/client.js";
-import type { AccesPartage, DepotPartages, IdCompte, IdPartage } from "@avant-premiere/core";
+import type {
+  DemandeLien,
+  DepotDemandesLien,
+  DepotPartages,
+  Email,
+  FiltresPartages,
+  IdCompte,
+  IdDemande,
+  IdPartage,
+  IdSon,
+  IdSondage,
+  Page,
+  PageDe,
+  Partage,
+  Prenom,
+} from "@avant-premiere/core";
 import type { SQL } from "drizzle-orm";
+
+const COLONNES = {
+  ligne: partages,
+  nomSceneArtiste: artistes.nomScene,
+};
+
+type LignePartage = typeof partages.$inferSelect;
+
+function versPartage({
+  ligne,
+  nomSceneArtiste,
+}: {
+  ligne: LignePartage;
+  nomSceneArtiste: string;
+}): Partage {
+  const { sonId, cibleType, ...colonnes } = ligne;
+  // Jalon M3 : la contrainte partages_son_si_cible_son garantit le son d'une cible « son ».
+  if (cibleType !== "son" || sonId === null) {
+    throw new Error(`Cible de partage non prise en charge : ${cibleType}`);
+  }
+  return {
+    ...colonnes,
+    id: colonnes.id as IdPartage,
+    artisteId: colonnes.artisteId as IdCompte,
+    sondageId: colonnes.sondageId as IdSondage | null,
+    nomSceneArtiste,
+    cible: { type: "son", id: sonId as IdSon },
+  };
+}
+
+/**
+ * Un lien donne encore accès (R10) : ni révoqué, ni expiré, ni épuisé. Même
+ * définition que etatPartage dans le cœur, écrite en SQL pour filtrer et paginer.
+ */
+function estActif(maintenant: Date): SQL | undefined {
+  return and(
+    or(isNull(partages.revoqueLe), gt(partages.revoqueLe, maintenant)),
+    or(isNull(partages.expireLe), gt(partages.expireLe, maintenant)),
+    or(isNull(partages.ecoutesMax), lt(partages.ecoutesUtilisees, partages.ecoutesMax)),
+  );
+}
 
 export class DepotPartagesDrizzle implements DepotPartages {
   constructor(private readonly executeur: Executeur) {}
 
-  trouverParEmpreinte(empreinteJeton: string): Promise<AccesPartage | null> {
+  async ajouter(partage: Partage): Promise<void> {
+    // Le nom de scène vient du profil de l'artiste (jointure) : il n'est pas recopié.
+    const { cible, ...colonnes } = partage;
+    await this.executeur.insert(partages).values({
+      ...colonnes,
+      cibleType: cible.type,
+      sonId: cible.id,
+    });
+  }
+
+  trouverParEmpreinte(empreinteJeton: string): Promise<Partage | null> {
     return this.trouver(eq(partages.empreinteJeton, empreinteJeton));
   }
 
-  trouverParId(id: IdPartage): Promise<AccesPartage | null> {
+  trouverParId(id: IdPartage): Promise<Partage | null> {
     return this.trouver(eq(partages.id, id));
   }
 
-  private async trouver(condition: SQL): Promise<AccesPartage | null> {
+  async lister(
+    artisteId: IdCompte,
+    filtres: FiltresPartages,
+    maintenant: Date,
+    page: Page,
+  ): Promise<PageDe<Partage>> {
+    const actif = estActif(maintenant) ?? sql`true`;
+    const conditions = and(
+      eq(partages.artisteId, artisteId),
+      filtres.cibleType === undefined ? undefined : eq(partages.cibleType, filtres.cibleType),
+      // Seuls les sons se partagent en M3 : l'identifiant de cible est celui du son.
+      filtres.cibleId === undefined ? undefined : eq(partages.sonId, filtres.cibleId),
+      filtres.actif === undefined ? undefined : filtres.actif ? actif : sql`not (${actif})`,
+    );
+    const [lignes, [total]] = await Promise.all([
+      this.executeur
+        .select(COLONNES)
+        .from(partages)
+        .innerJoin(artistes, eq(artistes.compteId, partages.artisteId))
+        .where(conditions)
+        .orderBy(desc(partages.creeLe), desc(partages.id))
+        .limit(page.limit)
+        .offset((page.page - 1) * page.limit),
+      this.executeur.select({ total: count() }).from(partages).where(conditions),
+    ]);
+    return { elements: lignes.map(versPartage), total: total?.total ?? 0 };
+  }
+
+  async revoquer(id: IdPartage, revoqueLe: Date, motif: string | null): Promise<boolean> {
+    const modifies = await this.executeur
+      .update(partages)
+      .set({ revoqueLe, motifRevocation: motif })
+      .where(and(eq(partages.id, id), isNull(partages.revoqueLe)))
+      .returning({ id: partages.id });
+    return modifies.length > 0;
+  }
+
+  async consommerEcoute(id: IdPartage): Promise<boolean> {
+    // Une seule écriture conditionnelle : deux écoutes simultanées ne dépassent pas le plafond.
+    const modifies = await this.executeur
+      .update(partages)
+      .set({ ecoutesUtilisees: sql`${partages.ecoutesUtilisees} + 1` })
+      .where(
+        and(
+          eq(partages.id, id),
+          or(isNull(partages.ecoutesMax), lt(partages.ecoutesUtilisees, partages.ecoutesMax)),
+        ),
+      )
+      .returning({ id: partages.id });
+    return modifies.length > 0;
+  }
+
+  private async trouver(condition: SQL): Promise<Partage | null> {
     const [ligne] = await this.executeur
-      .select({
-        id: partages.id,
-        artisteId: partages.artisteId,
-        // Le nom de scène arrive avec le profil d'artiste (M6) : d'ici là, le prénom du compte.
-        nomSceneArtiste: comptes.prenom,
-        expireLe: partages.expireLe,
-        revoqueLe: partages.revoqueLe,
-        ecoutesMax: partages.ecoutesMax,
-        ecoutesUtilisees: partages.ecoutesUtilisees,
-        anonymatAutorise: partages.anonymatAutorise,
-      })
+      .select(COLONNES)
       .from(partages)
-      .innerJoin(comptes, eq(comptes.id, partages.artisteId))
+      .innerJoin(artistes, eq(artistes.compteId, partages.artisteId))
       .where(condition);
-    if (ligne === undefined) return null;
-    return { ...ligne, id: ligne.id as IdPartage, artisteId: ligne.artisteId as IdCompte };
+    return ligne === undefined ? null : versPartage(ligne);
+  }
+}
+
+export class DepotDemandesLienDrizzle implements DepotDemandesLien {
+  constructor(private readonly executeur: Executeur) {}
+
+  async ajouter(demande: DemandeLien): Promise<void> {
+    await this.executeur.insert(demandesLien).values(demande);
+  }
+
+  async listerDuPartage(partageId: IdPartage, page: Page): Promise<PageDe<DemandeLien>> {
+    const condition = eq(demandesLien.partageId, partageId);
+    const [lignes, [total]] = await Promise.all([
+      this.executeur
+        .select()
+        .from(demandesLien)
+        .where(condition)
+        .orderBy(desc(demandesLien.demandeeLe), desc(demandesLien.id))
+        .limit(page.limit)
+        .offset((page.page - 1) * page.limit),
+      this.executeur.select({ total: count() }).from(demandesLien).where(condition),
+    ]);
+    return {
+      elements: lignes.map((ligne) => ({
+        ...ligne,
+        id: ligne.id as IdDemande,
+        partageId: ligne.partageId as IdPartage,
+        prenom: ligne.prenom as Prenom,
+        email: ligne.email as Email,
+      })),
+      total: total?.total ?? 0,
+    };
   }
 }

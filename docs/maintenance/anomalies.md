@@ -113,4 +113,24 @@
   `packages/core/src/domain/fichiers/signatures.test.ts`.
 - **Leçon** : une erreur d'environnement ne doit jamais se déguiser en erreur
   client ; les prérequis système sont vérifiés au démarrage.
-- **Statut** : corrigée, à confirmer par l'utilisateur sur son poste.
+- **Statut** : corrigée et confirmée par l'utilisateur sur son poste (10 décembre).
+
+### A-004 : un paramètre de chemin numérique est refusé par la validation
+
+- **Détectée** le 10 décembre 2026 en développement (jalon M3), par le test
+  d'API du parcours d'écoute, avant toute fusion.
+- **Gravité** : majeure (aucun segment d'écoute ne pouvait être enregistré :
+  les statistiques du jalon M5 auraient été vides).
+- **Étapes** : `PUT /v1/ecoutes/{id}/segments/1` avec un corps valide.
+- **Attendu** : 201. **Obtenu** : 404, le numéro `"1"` (texte) n'étant pas un
+  entier pour le schéma du contrat.
+- **Analyse** : le validateur tiré du contrat (ADR 0009) convertissait les
+  paramètres de requête (`?page=2`) mais pas ceux du chemin. Aucune route
+  avant M3 n'avait de paramètre de chemin numérique : le défaut était latent.
+- **Correctif** : coercition appliquée aussi aux paramètres de chemin
+  (commit `23638b1`, `apps/api/src/contrat/validateur.ts`).
+- **Non-régression** : « ouvre une écoute en invité, la relit, change de
+  version et envoie un segment » (`apps/api/test/partages.test.ts`).
+- **Leçon** : une règle générique (validation) se teste sur chaque forme
+  d'entrée qu'elle couvre, pas seulement sur celles déjà utilisées.
+- **Statut** : corrigée.

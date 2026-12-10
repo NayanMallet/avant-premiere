@@ -52,12 +52,28 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **sons** : Lister, importer et compléter les sons (écrans 6, 7 et 8)
 - **versions** : Modifier un son et gérer ses versions (écran 9)
 - **web** : Ouvrir les écrans des sons dans un cadre de studio commun
+- **core** : Ajouter les erreurs et l'identifiant du jalon M3
+- **partages** : Créer, lister, ouvrir et révoquer un lien de partage
+- **ecoutes** : Ouvrir une écoute, changer de version et envoyer les segments
+- **infra** : Chiffrer les jetons de partage en AES-256-GCM
+- **infra** : Migrer les tables des partages, demandes, écoutes et segments
+- **infra** : Dépôts des partages, des demandes, des écoutes et des segments
+- **api** : Lire la clé de chiffrement des jetons de partage
+- **api** : Routes des partages et des écoutes
+- **deploy** : Transmettre la clé de chiffrement des jetons à l'API
+- **partages** : Onglet Partages de l'écran 4 dans la fiche d'un son
+- **ecoutes** : Lecteur d'un lien partagé et écran 13
 
 ### Corrections
 
 - **ci** : Versionner le dossier apps pour dependency-cruiser
 - **tooling** : Laisser les tests du cœur importer ses doublures
 - **versions** : Garder le texte visible dans le nom du bouton « Définir comme principale »
+- **core** : Accepte les WAV à en-tête RF64 et BW64
+- **infra** : Distingue un ffprobe absent d'un fichier illisible
+- **api** : Refuse de démarrer sans ffprobe
+- **worker** : Refuse de démarrer sans ffmpeg ni ffprobe
+- **api** : Convertir les paramètres de chemin numériques
 
 ### Remaniements
 
@@ -89,12 +105,22 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **adr** : Ranger les fichiers dans un S3 privé lu par URL signées
 - **adr** : Décrire la chaîne audio et la forme d'onde calculée en Node
 - Présenter le jalon M2 et consigner ses choix face à la maquette
+- Mettre à jour le journal des modifications pour M2
+- Ouvrir le cahier de recettes des comptes et des sons
+- Décrire le traitement des anomalies et consigner les deux premières
+- Relier les compétences RNCP39583 aux preuves du dépôt
+- Consigner l'anomalie A-003 (WAV refusés en 415)
+- **adr** : Jetons de partage chiffrés, écoutes et segments idempotents
+- Écarts tranchés et scénarios de recette du jalon M3
+- Fiche d'anomalie A-004 et confirmation de A-003
+- Matrice des compétences et README à jour pour M3
 
 ### Tests
 
 - **contrat** : Vérifier la conformité du contrat à la table v1.1
 - **web** : Parcourir la connexion, l'inscription et le lien de connexion
 - **web** : Parcourir le compte et les sons dans Chromium avec une passe axe
+- **ecoutes** : Parcours e2e du partage par lien, avec axe
 
 ### Intégration continue
 

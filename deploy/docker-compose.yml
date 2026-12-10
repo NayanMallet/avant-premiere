@@ -124,6 +124,8 @@ services:
       S3_BUCKET: ${S3_BUCKET}
       S3_ACCESS_KEY: ${S3_ACCESS_KEY}
       S3_SECRET_KEY: ${S3_SECRET_KEY}
+      # Obligatoire en production : l'API refuse de démarrer sans elle (ADR 0014).
+      CLE_CHIFFREMENT_JETONS: ${CLE_CHIFFREMENT_JETONS:-}
     depends_on:
       migrations:
         condition: service_completed_successfully

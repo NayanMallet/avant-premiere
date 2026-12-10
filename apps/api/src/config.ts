@@ -29,8 +29,29 @@ const schemaConfig = z.object({
   S3_BUCKET: z.string().min(3),
   S3_ACCESS_KEY: z.string().min(3),
   S3_SECRET_KEY: z.string().min(8),
+  /** 32 octets en base64 (AES-256-GCM) : obligatoire en production, ADR 0014. */
+  CLE_CHIFFREMENT_JETONS: z
+    .string()
+    .optional()
+    .transform((valeur) => (valeur === undefined || valeur.trim() === "" ? undefined : valeur))
+    .pipe(
+      z
+        .base64()
+        .refine((cle) => Buffer.from(cle, "base64").length === OCTETS_CLE, {
+          error: "32 octets en base64 attendus.",
+        })
+        .optional(),
+    ),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 });
+
+const OCTETS_CLE = 32;
+
+/**
+ * Clé de développement, publique : elle évite de configurer une clé pour
+ * essayer le projet, et n'est jamais acceptée en production.
+ */
+const CLE_DE_DEVELOPPEMENT = Buffer.alloc(OCTETS_CLE, "avant-premiere").toString("base64");
 
 export interface Config {
   readonly environnement: "development" | "test" | "production";
@@ -42,6 +63,7 @@ export interface Config {
   readonly smtp: { readonly hote: string; readonly port: number; readonly expediteur: string };
   readonly stockage: OptionsStockage;
   readonly niveauJournal: string;
+  readonly cleChiffrementJetons: string;
 }
 
 export function lireConfig(environnement: Record<string, string | undefined>): Config {
@@ -50,6 +72,12 @@ export function lireConfig(environnement: Record<string, string | undefined>): C
     throw new Error(`Configuration invalide :\n${z.prettifyError(resultat.error)}`);
   }
   const valeurs = resultat.data;
+  const cle = valeurs.CLE_CHIFFREMENT_JETONS;
+  if (cle === undefined && valeurs.NODE_ENV === "production") {
+    throw new Error(
+      "Configuration invalide :\n✖ CLE_CHIFFREMENT_JETONS est obligatoire en production.",
+    );
+  }
   return {
     environnement: valeurs.NODE_ENV,
     port: valeurs.API_PORT,
@@ -71,5 +99,6 @@ export function lireConfig(environnement: Record<string, string | undefined>): C
       cleSecrete: valeurs.S3_SECRET_KEY,
     },
     niveauJournal: valeurs.LOG_LEVEL,
+    cleChiffrementJetons: cle ?? CLE_DE_DEVELOPPEMENT,
   };
 }

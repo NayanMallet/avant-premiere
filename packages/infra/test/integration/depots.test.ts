@@ -1,7 +1,7 @@
 import { EmailDejaUtilise } from "@avant-premiere/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { partages } from "../../src/base/schema.js";
+import { artistes, partages, sons } from "../../src/base/schema.js";
 import { depotsDrizzle, UniteDeTravailDrizzle } from "../../src/depots/unite-de-travail.js";
 import { IdentifiantsTypeId } from "../../src/services/identifiants.js";
 
@@ -49,13 +49,36 @@ function compte(surcharges: Partial<Compte> = {}): Compte {
   };
 }
 
+/** Un partage minimal d'un son de l'artiste, inséré directement en base. */
 async function partage(artisteId: IdCompte, anonymatAutorise = true): Promise<IdPartage> {
   const id = ids.generer("partage");
-  await base.connexion.base.insert(partages).values({
+  const sonId = ids.generer("son");
+  const base_ = base.connexion.base;
+  await base_
+    .insert(artistes)
+    .values({ compteId: artisteId, slug: `nayan-${id}`, nomScene: "Nayan", creeLe: MAINTENANT })
+    .onConflictDoNothing();
+  await base_.insert(sons).values({
+    id: sonId,
+    artisteId,
+    titre: "Minuit sur la Garonne",
+    visibilite: "privee",
+    commentairesAutorises: true,
+    votesAutorises: true,
+    telechargementAutorise: false,
+    versionPrincipaleId: ids.generer("version"),
+    creeLe: MAINTENANT,
+  });
+  await base_.insert(partages).values({
     id,
     artisteId,
     empreinteJeton: `empreinte-${id}`,
+    jetonChiffre: "chiffre",
+    cibleType: "son",
+    sonId,
+    commentairesAutorises: true,
     anonymatAutorise,
+    aveugle: true,
     creeLe: MAINTENANT,
   });
   return id;
@@ -152,10 +175,11 @@ describe("dépôts des partages et des invités", () => {
 
     const acces = await depots.partages.trouverParEmpreinte(`empreinte-${id}`);
 
-    expect(acces).toEqual({
+    expect(acces).toMatchObject({
       id,
       artisteId: nayan.id,
       nomSceneArtiste: "Nayan",
+      cible: { type: "son" },
       expireLe: null,
       revoqueLe: null,
       ecoutesMax: null,

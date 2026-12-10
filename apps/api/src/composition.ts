@@ -1,4 +1,14 @@
 import {
+  ChangerVersionEcoute,
+  CreerPartage,
+  DemanderNouveauLien,
+  EnregistrerSegment,
+  LireEcoute,
+  ListerDemandesLien,
+  ListerPartages,
+  OuvrirEcoute,
+  OuvrirPartage,
+  RevoquerPartage,
   CreerCompte,
   CreerInvite,
   CreerSon,
@@ -25,6 +35,7 @@ import {
 } from "@avant-premiere/core";
 import {
   AnalyseurFfprobe,
+  ChiffreurAesGcm,
   adressesWeb,
   connecterBase,
   depotsDrizzle,
@@ -66,6 +77,7 @@ export function composer(config: Config): Composition {
     horloge,
     ids: new IdentifiantsTypeId(),
     jetons: new JetonsCrypto(),
+    chiffreur: new ChiffreurAesGcm(config.cleChiffrementJetons),
     hacheur: new HacheurArgon2(),
     messagerie: new MessagerieSmtp(config.smtp),
     adresses: adressesWeb(config.urlWeb),
@@ -99,6 +111,16 @@ export function composer(config: Config): Composition {
     modifierVersion: new ModifierVersion(dependances),
     supprimerVersion: new SupprimerVersion(dependances),
     ordonnerVersions: new OrdonnerVersions(dependances),
+    creerPartage: new CreerPartage(dependances),
+    listerPartages: new ListerPartages(dependances),
+    ouvrirPartage: new OuvrirPartage(dependances),
+    revoquerPartage: new RevoquerPartage(dependances),
+    demanderNouveauLien: new DemanderNouveauLien(dependances),
+    listerDemandesLien: new ListerDemandesLien(dependances),
+    ouvrirEcoute: new OuvrirEcoute(dependances),
+    lireEcoute: new LireEcoute(dependances),
+    changerVersionEcoute: new ChangerVersionEcoute(dependances),
+    enregistrerSegment: new EnregistrerSegment(dependances),
   };
 
   const sondes: Sondes = {

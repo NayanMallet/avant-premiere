@@ -1,0 +1,79 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { RouterLink } from "vue-router";
+
+import { useLien } from "../api/requetes";
+
+import LecteurEcoute from "./LecteurEcoute.vue";
+import LienIndisponible from "./LienIndisponible.vue";
+
+import type { SlugIndisponible } from "../types";
+
+/** Ce qu'ouvre un lien de partage : le lecteur (écran 1) ou l'écran 13. */
+const props = defineProps<{ jeton: string }>();
+const lien = useLien(() => props.jeton);
+/** Un 410 reçu en pleine écoute (lien révoqué entre-temps) remplace le lecteur. */
+const coupe = ref<SlugIndisponible>();
+
+const son = computed(() => {
+  const etat = lien.data.value;
+  if (etat?.etat !== "ouvert") return;
+  const cible = etat.partage.cible;
+  // Le type généré ne sait pas discriminer sur « type » : la présence des versions suffit.
+  return "versions" in cible ? cible : undefined;
+});
+
+function surIndisponible(slug: string): void {
+  coupe.value = slug as SlugIndisponible;
+}
+</script>
+
+<template>
+  <div v-if="lien.isPending.value" role="status" class="text-foreground-2">Ouverture du lien…</div>
+
+  <section v-else-if="lien.isError.value" class="flex flex-col gap-3">
+    <h1 class="m-0 text-[30px] font-extrabold">Lien indisponible</h1>
+    <p role="alert" class="m-0 text-foreground-2">{{ lien.error.value?.message }}</p>
+  </section>
+
+  <LienIndisponible
+    v-else-if="coupe !== undefined && lien.data.value?.etat === 'ouvert'"
+    :jeton="jeton"
+    :slug="coupe"
+    :nom-scene="lien.data.value.partage.artiste.nomScene"
+  />
+
+  <LienIndisponible
+    v-else-if="lien.data.value?.etat === 'indisponible'"
+    :jeton="jeton"
+    :slug="lien.data.value.slug"
+    :nom-scene="lien.data.value.nomScene"
+  />
+
+  <LecteurEcoute
+    v-else-if="lien.data.value?.etat === 'ouvert' && son !== undefined"
+    :jeton="jeton"
+    :partage="lien.data.value.partage"
+    :son="son"
+    @indisponible="surIndisponible"
+  />
+
+  <section v-else class="flex flex-col gap-4" aria-labelledby="titre-inconnu">
+    <h1 id="titre-inconnu" class="m-0 text-[30px] leading-9 font-extrabold tracking-[-0.035em]">
+      Ce lien n’existe pas
+    </h1>
+    <p class="m-0 text-[15px] leading-[22px] text-foreground-2">
+      Il est peut-être incomplet ou mal copié. Nous ne pouvons pas te dire à quoi il menait.
+    </p>
+    <ul class="m-0 flex flex-col gap-1 pl-5 text-sm text-foreground-2">
+      <li>Vérifie que le lien est complet, sans espace ni caractère en trop.</li>
+      <li>Demande-le à nouveau à la personne qui te l’a envoyé.</li>
+    </ul>
+    <p class="m-0 text-sm">
+      Tu es artiste ?
+      <RouterLink to="/connexion" class="font-bold text-primary-text underline">
+        Te connecter
+      </RouterLink>
+    </p>
+  </section>
+</template>

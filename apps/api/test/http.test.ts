@@ -135,6 +135,7 @@ describe("limites de débit", () => {
       "creerCompte",
       "creerInvite",
       "demanderLienConnexion",
+      "demanderNouveauLien",
       "ouvrirSession",
       "utiliserLienConnexion",
     ]);

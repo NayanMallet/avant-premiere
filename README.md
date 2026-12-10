@@ -11,14 +11,15 @@ Projet fil rouge du module « Web Services · Concevoir une API REST »
 
 ## État
 
-**Jalon M2** : sons et versions. L'artiste importe ses fichiers (WAV, AIFF,
-FLAC, MP3, reçus en flux), les range dans un stockage S3 privé lu par URL
-signées, complète leurs infos et leur pochette, et gère les mixes d'un même
-son (règles R5 et R7). Un worker convertit chaque fichier en copie d'écoute AAC
-et calcule sa forme d'onde, à partir d'une file pg-boss. Écrans 6 à 9 ;
-parcours Playwright avec une passe d'accessibilité axe sur chaque écran.
+**Jalon M3** : partage par lien privé et écoute. L'artiste crée un lien pour un
+son (expiration, nombre d'écoutes, commentaires, anonymat, avis à l'aveugle),
+le copie et le désactive. Un proche l'ouvre sans compte, écoute, change de
+version au même instant ; chaque écoute est comptée une fois et les passages
+joués sont envoyés par segments idempotents. Un lien expiré, désactivé ou
+épuisé mène à l'écran 13 et à la demande d'un nouveau lien. Écrans 1, 4 et 13.
 
-M1 a livré les comptes, les sessions et les invités ; M0, le dépôt,
+M2 a livré l'import des sons et de leurs versions, le stockage S3 et le
+worker de conversion ; M1, les comptes, les sessions et les invités ; M0, le dépôt,
 l'outillage et le contrat OpenAPI 3.1 complet ([plan](docs/pilotage/plan.md)).
 
 ## Démarrer
@@ -45,7 +46,9 @@ pnpm migrer                       # applique les migrations SQL
 pnpm dev                          # API sur :3000, worker, web sur http://localhost:5173
 ```
 
-**Tout en conteneurs** (images de production) :
+**Tout en conteneurs** (images de production) : l'API refuse alors de démarrer
+sans `CLE_CHIFFREMENT_JETONS` dans `.env` (la commande pour la générer est dans
+`.env.example`). En développement, une clé publique est prise par défaut.
 
 ```sh
 docker compose -f deploy/docker-compose.yml --env-file .env --profile app up -d --build

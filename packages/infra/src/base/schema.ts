@@ -7,12 +7,13 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
 
-import type { Section } from "@avant-premiere/core";
+import type { Passage, Section } from "@avant-premiere/core";
 
 /** Toutes les dates sont stockées avec fuseau (timestamptz). */
 const date = () => timestamp({ withTimezone: true, mode: "date" });
@@ -69,9 +70,12 @@ export const liensConnexion = pgTable(
   (table) => [index("liens_connexion_compte_id_index").on(table.compteId)],
 );
 
+const TYPES_CIBLE = ["son", "projet", "sondage"] as const;
+
 /**
- * Partages, réduits en M1 à ce qui décide de l'accès (R10, R15). Le jalon M3
- * y ajoute le son ou le projet visé, les réglages et la copie chiffrée du jeton.
+ * Partages (lignes 55 à 60). Le jeton n'est jamais stocké en clair : son
+ * empreinte SHA-256 sert à le retrouver, sa copie chiffrée (AES-256-GCM) à le
+ * remontrer à l'artiste (ADR 0014).
  */
 export const partages = pgTable(
   "partages",
@@ -81,20 +85,50 @@ export const partages = pgTable(
       .notNull()
       .references(() => comptes.id, { onDelete: "cascade" }),
     empreinteJeton: text().notNull().unique("partages_empreinte_jeton_unique"),
+    jetonChiffre: text().notNull(),
+    cibleType: text({ enum: TYPES_CIBLE }).notNull(),
+    /** Supprimer un son supprime ses partages (ligne 33). */
+    sonId: text().references(() => sons.id, { onDelete: "cascade" }),
+    /** Les sondages arrivent avec le jalon M4 : pas encore de clé étrangère. */
+    sondageId: text(),
     expireLe: date(),
     revoqueLe: date(),
+    motifRevocation: text(),
     ecoutesMax: integer(),
     ecoutesUtilisees: integer().notNull().default(0),
+    commentairesAutorises: boolean().notNull(),
     anonymatAutorise: boolean().notNull().default(false),
+    aveugle: boolean().notNull(),
     creeLe: date().notNull(),
   },
   (table) => [
-    index("partages_artiste_id_index").on(table.artisteId),
+    index("partages_artiste_id_cree_le_index").on(table.artisteId, table.creeLe),
+    index("partages_son_id_index").on(table.sonId),
+    check("partages_cible_type_valide", sql`${table.cibleType} in ('son', 'projet', 'sondage')`),
+    check(
+      "partages_son_si_cible_son",
+      sql`${table.cibleType} <> 'son' or ${table.sonId} is not null`,
+    ),
     check(
       "partages_ecoutes_bornees",
       sql`${table.ecoutesMax} is null or ${table.ecoutesUtilisees} <= ${table.ecoutesMax}`,
     ),
   ],
+);
+
+/** « Demander un nouveau lien » (ligne 59) : supprimées avec leur partage. */
+export const demandesLien = pgTable(
+  "demandes_lien",
+  {
+    id: text().primaryKey(),
+    partageId: text()
+      .notNull()
+      .references(() => partages.id, { onDelete: "cascade" }),
+    prenom: text().notNull(),
+    email: text().notNull(),
+    demandeeLe: date().notNull(),
+  },
+  (table) => [index("demandes_lien_partage_id_index").on(table.partageId, table.demandeeLe)],
 );
 
 export const invites = pgTable(
@@ -204,6 +238,55 @@ export const versions = pgTable(
   ],
 );
 
+/**
+ * Écoutes (ligne 61) : ouvertes par un compte ou par un invité, jamais les
+ * deux. La version jouée n'a pas de clé étrangère : supprimer une version ne
+ * doit pas effacer les écoutes qui l'ont entendue (statistiques, M5).
+ */
+export const ecoutes = pgTable(
+  "ecoutes",
+  {
+    id: text().primaryKey(),
+    sonId: text()
+      .notNull()
+      .references(() => sons.id, { onDelete: "cascade" }),
+    versionId: text().notNull(),
+    partageId: text()
+      .notNull()
+      .references(() => partages.id, { onDelete: "cascade" }),
+    compteId: text().references(() => comptes.id, { onDelete: "cascade" }),
+    inviteId: text().references(() => invites.id, { onDelete: "cascade" }),
+    positionMs: integer().notNull().default(0),
+    segmentSuivant: integer().notNull().default(1),
+    ouverteLe: date().notNull(),
+  },
+  (table) => [
+    index("ecoutes_son_id_index").on(table.sonId),
+    index("ecoutes_partage_id_index").on(table.partageId),
+    check("ecoutes_une_identite", sql`num_nonnulls(${table.compteId}, ${table.inviteId}) = 1`),
+    check("ecoutes_position_positive", sql`${table.positionMs} >= 0`),
+  ],
+);
+
+/** Segments d'écoute (ligne 64) : la clé (écoute, numéro) rend le PUT idempotent (R13). */
+export const segmentsEcoute = pgTable(
+  "segments_ecoute",
+  {
+    ecouteId: text()
+      .notNull()
+      .references(() => ecoutes.id, { onDelete: "cascade" }),
+    numero: integer().notNull(),
+    versionId: text().notNull(),
+    passages: jsonb().$type<readonly Passage[]>().notNull(),
+    positionMs: integer().notNull(),
+    recuLe: date().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.ecouteId, table.numero] }),
+    check("segments_ecoute_numero_positif", sql`${table.numero} >= 1`),
+  ],
+);
+
 export const schema = {
   comptes,
   sessions,
@@ -213,4 +296,7 @@ export const schema = {
   artistes,
   sons,
   versions,
+  demandesLien,
+  ecoutes,
+  segmentsEcoute,
 };

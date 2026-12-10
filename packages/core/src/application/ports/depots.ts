@@ -1,13 +1,16 @@
 import type { ProfilArtiste } from "../../domain/artistes/artiste.js";
 import type { Compte } from "../../domain/comptes/compte.js";
+import type { Ecoute, Segment } from "../../domain/ecoutes/ecoute.js";
 import type { Invite } from "../../domain/invites/invite.js";
-import type { AccesPartage } from "../../domain/partages/partage.js";
+import type { DemandeLien } from "../../domain/partages/demande-lien.js";
+import type { Partage, TypeCible } from "../../domain/partages/partage.js";
 import type { LienConnexion } from "../../domain/sessions/lien-connexion.js";
 import type { Session } from "../../domain/sessions/session.js";
 import type { Son, TriSons, Visibilite } from "../../domain/sons/son.js";
 import type { Email } from "../../domain/valeurs/email.js";
 import type {
   IdCompte,
+  IdEcoute,
   IdInvite,
   IdPartage,
   IdProjet,
@@ -56,10 +59,52 @@ export interface DepotInvites {
   enregistrer(invite: Invite): Promise<void>;
 }
 
-/** Lecture seule en M1 : les partages se créent à partir du jalon M3. */
+export interface FiltresPartages {
+  readonly cibleType?: TypeCible;
+  readonly cibleId?: string;
+  /** Vrai : seulement les liens qui donnent encore accès ; faux : seulement les autres. */
+  readonly actif?: boolean;
+}
+
 export interface DepotPartages {
-  trouverParEmpreinte(empreinteJeton: string): Promise<AccesPartage | null>;
-  trouverParId(id: IdPartage): Promise<AccesPartage | null>;
+  ajouter(partage: Partage): Promise<void>;
+  trouverParEmpreinte(empreinteJeton: string): Promise<Partage | null>;
+  trouverParId(id: IdPartage): Promise<Partage | null>;
+  /** Les partages d'un artiste, les plus récents d'abord ; `maintenant` décide de « actif ». */
+  lister(
+    artisteId: IdCompte,
+    filtres: FiltresPartages,
+    maintenant: Date,
+    page: Page,
+  ): Promise<PageDe<Partage>>;
+  /** Écriture conditionnelle : faux si le partage était déjà révoqué (ligne 58). */
+  revoquer(id: IdPartage, revoqueLe: Date, motif: string | null): Promise<boolean>;
+  /**
+   * Compte une écoute si le plafond le permet, en une seule écriture
+   * conditionnelle : deux proches ne dépassent jamais ensemble `ecoutesMax`.
+   */
+  consommerEcoute(id: IdPartage): Promise<boolean>;
+}
+
+export interface DepotDemandesLien {
+  ajouter(demande: DemandeLien): Promise<void>;
+  /** Les plus récentes d'abord. */
+  listerDuPartage(partageId: IdPartage, page: Page): Promise<PageDe<DemandeLien>>;
+}
+
+export interface DepotEcoutes {
+  ajouter(ecoute: Ecoute): Promise<void>;
+  trouverParId(id: IdEcoute): Promise<Ecoute | null>;
+  enregistrer(ecoute: Ecoute): Promise<void>;
+}
+
+/** Résultat d'un envoi de segment : nouveau, ou déjà reçu (avec ce qui l'avait été). */
+export type ResultatSegment =
+  { readonly cree: true } | { readonly cree: false; readonly existant: Segment };
+
+export interface DepotSegments {
+  /** Insère le segment s'il est nouveau, sans « vérifier puis insérer » (R13). */
+  ajouterSiNouveau(segment: Segment): Promise<ResultatSegment>;
 }
 
 export interface DepotArtistes {
@@ -116,6 +161,9 @@ export interface Depots {
   readonly liensConnexion: DepotLiensConnexion;
   readonly invites: DepotInvites;
   readonly partages: DepotPartages;
+  readonly demandesLien: DepotDemandesLien;
+  readonly ecoutes: DepotEcoutes;
+  readonly segments: DepotSegments;
   readonly artistes: DepotArtistes;
   readonly sons: DepotSons;
   readonly versions: DepotVersions;

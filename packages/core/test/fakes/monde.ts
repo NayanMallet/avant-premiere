@@ -1,4 +1,14 @@
 import {
+  ChangerVersionEcoute,
+  CreerPartage,
+  DemanderNouveauLien,
+  EnregistrerSegment,
+  LireEcoute,
+  ListerDemandesLien,
+  ListerPartages,
+  OuvrirEcoute,
+  OuvrirPartage,
+  RevoquerPartage,
   adressesCandidates,
   CreerCompte,
   CreerInvite,
@@ -30,6 +40,7 @@ import {
 import { DepotsEnMemoire } from "./depots-en-memoire.js";
 import {
   ADRESSES_WEB_TEST,
+  ChiffreurFactice,
   AnalyseurFactice,
   FileEnMemoire,
   HacheurFactice,
@@ -43,7 +54,7 @@ import {
 } from "./services.js";
 
 import type {
-  AccesPartage,
+  Partage,
   Compte,
   CompteConnecte,
   Email,
@@ -65,6 +76,7 @@ export class Monde {
   readonly horloge = new HorlogeFixe();
   readonly ids = new IdsSequentiels();
   readonly jetons = new JetonsPrevisibles();
+  readonly chiffreur = new ChiffreurFactice();
   readonly hacheur = new HacheurFactice();
   readonly messagerie = new MessagerieEnMemoire();
   readonly adresses = ADRESSES_WEB_TEST;
@@ -80,6 +92,10 @@ export class Monde {
     liensConnexion: this.depots.liensConnexion,
     invites: this.depots.invites,
     partages: this.depots.partages,
+    demandesLien: this.depots.demandesLien,
+    ecoutes: this.depots.ecoutes,
+    segments: this.depots.segments,
+    chiffreur: this.chiffreur,
     artistes: this.depots.artistes,
     sons: this.depots.sons,
     versions: this.depots.versions,
@@ -121,6 +137,16 @@ export class Monde {
     modifierVersion: new ModifierVersion(this.dependances),
     supprimerVersion: new SupprimerVersion(this.dependances),
     ordonnerVersions: new OrdonnerVersions(this.dependances),
+    creerPartage: new CreerPartage(this.dependances),
+    listerPartages: new ListerPartages(this.dependances),
+    ouvrirPartage: new OuvrirPartage(this.dependances),
+    revoquerPartage: new RevoquerPartage(this.dependances),
+    demanderNouveauLien: new DemanderNouveauLien(this.dependances),
+    listerDemandesLien: new ListerDemandesLien(this.dependances),
+    ouvrirEcoute: new OuvrirEcoute(this.dependances),
+    lireEcoute: new LireEcoute(this.dependances),
+    changerVersionEcoute: new ChangerVersionEcoute(this.dependances),
+    enregistrerSegment: new EnregistrerSegment(this.dependances),
   };
 
   /** Les tâches du worker, câblées comme dans sa racine de composition. */
@@ -211,19 +237,27 @@ export class Monde {
   }
 
   /** Un partage ; renvoie son jeton en clair, comme le présenterait le lien. */
-  partage(surcharges: Partial<AccesPartage> = {}, jeton = JETON_PARTAGE_TEST): string {
-    const partage: AccesPartage = {
+  partage(surcharges: Partial<Partage> = {}, jeton = JETON_PARTAGE_TEST): string {
+    const partage: Partage = {
       id: this.ids.generer("partage"),
       artisteId: "u_00000000000000000000000000",
       nomSceneArtiste: "Nayan",
+      cible: { type: "son", id: "so_00000000000000000000000000" },
+      empreinteJeton: this.jetons.empreinte(jeton),
+      jetonChiffre: this.chiffreur.chiffrer(jeton),
+      sondageId: null,
       expireLe: null,
       revoqueLe: null,
+      motifRevocation: null,
       ecoutesMax: null,
       ecoutesUtilisees: 0,
+      commentairesAutorises: true,
       anonymatAutorise: true,
+      aveugle: true,
+      creeLe: this.horloge.maintenant(),
       ...surcharges,
     };
-    this.depots.partages.lignes.set(this.jetons.empreinte(jeton), partage);
+    this.depots.partages.lignes.set(partage.empreinteJeton, partage);
     return jeton;
   }
 }

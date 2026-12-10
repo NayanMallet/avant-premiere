@@ -1,11 +1,6 @@
-import {
-  PartageExpire,
-  PartageInconnu,
-  PartageRevoque,
-  ValeursInvalides,
-} from "../../domain/erreurs.js";
+import { PartageInconnu, ValeursInvalides } from "../../domain/erreurs.js";
 import { choisirIdentite, OCTETS_JETON_INVITE } from "../../domain/invites/invite.js";
-import { etatPartage } from "../../domain/partages/partage.js";
+import { exigerPartageAccessible } from "../../domain/partages/partage.js";
 import { creerPrenom } from "../../domain/valeurs/prenom.js";
 
 import type { ChoixIdentiteInvite, Invite } from "../../domain/invites/invite.js";
@@ -71,19 +66,9 @@ export class CreerInvite {
     const { partages, jetons, horloge } = this.dependances;
     const partage = await partages.trouverParEmpreinte(jetons.empreinte(jetonPartage));
     if (partage === null) throw new PartageInconnu();
-    // Un lien épuisé reste ouvert à l'identification : c'est l'écoute qui sera refusée (ligne 57).
-    switch (etatPartage(partage, horloge.maintenant())) {
-      case "expire": {
-        throw new PartageExpire(partage.nomSceneArtiste);
-      }
-      case "revoque": {
-        throw new PartageRevoque(partage.nomSceneArtiste);
-      }
-      case "epuise":
-      case "valide": {
-        return partage;
-      }
-    }
+    // Un lien épuisé reste ouvert à l'identification : c'est l'écoute qui sera refusée (ligne 61).
+    exigerPartageAccessible(partage, horloge.maintenant(), { epuiseAccepte: true });
+    return partage;
   }
 
   private async nouvelInvite(
