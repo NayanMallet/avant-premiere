@@ -52,6 +52,9 @@ import type {
   DemanderLienConnexion,
   FermerSession,
   Identifier,
+  ChangerEmail,
+  ChangerMotDePasse,
+  ConfirmerEmail,
   LireMonCompte,
   LirePreferences,
   LirePreferencesNotifications,
@@ -68,6 +71,9 @@ export interface CasDUsage {
   readonly creerCompte: CreerCompte;
   readonly lireMonCompte: LireMonCompte;
   readonly modifierMonCompte: ModifierMonCompte;
+  readonly changerMotDePasse: ChangerMotDePasse;
+  readonly changerEmail: ChangerEmail;
+  readonly confirmerEmail: ConfirmerEmail;
   readonly lirePreferences: LirePreferences;
   readonly remplacerPreferences: RemplacerPreferences;
   readonly lirePreferencesNotifications: LirePreferencesNotifications;

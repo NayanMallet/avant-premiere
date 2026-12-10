@@ -1,7 +1,7 @@
 import { routeDuContrat } from "../http/routes-contrat.js";
 
 import type { CasDUsage } from "../cas-d-usage.js";
-import type { CorpsReponse, CorpsRequete } from "../contrat/types.js";
+import type { CorpsReponse, CorpsRequete, ParametresChemin } from "../contrat/types.js";
 import type { ContexteRoutes } from "../http/contexte.js";
 import type { Compte } from "@avant-premiere/core";
 import type { FastifyInstance } from "fastify";
@@ -19,7 +19,7 @@ function presenterCompte(compte: Compte): CorpsReponse<"lireMonCompte", 200> {
   };
 }
 
-/** Lignes 1, 6, 7 et 11 à 14 du contrat. */
+/** Lignes 1, 6 à 14 du contrat. */
 export function routesComptes(
   application: FastifyInstance,
   casDUsage: CasDUsage,
@@ -60,5 +60,23 @@ export function routesComptes(
   routeDuContrat(application, contexte, "remplacerPreferencesNotifications", async (requete) => {
     const corps = requete.body as CorpsRequete<"remplacerPreferencesNotifications">;
     return casDUsage.remplacerPreferencesNotifications.executer(requete.identite, corps);
+  });
+
+  routeDuContrat(application, contexte, "changerMotDePasse", async (requete, reponse) => {
+    const corps = requete.body as CorpsRequete<"changerMotDePasse">;
+    await casDUsage.changerMotDePasse.executer(requete.identite, corps);
+    return reponse.code(204).send();
+  });
+
+  routeDuContrat(application, contexte, "changerEmail", async (requete, reponse) => {
+    const corps = requete.body as CorpsRequete<"changerEmail">;
+    await casDUsage.changerEmail.executer(requete.identite, corps);
+    return reponse.code(202).send();
+  });
+
+  routeDuContrat(application, contexte, "confirmerEmail", async (requete, reponse) => {
+    const { jeton } = requete.params as ParametresChemin<"confirmerEmail">;
+    await casDUsage.confirmerEmail.executer(jeton);
+    return reponse.code(204).send();
   });
 }

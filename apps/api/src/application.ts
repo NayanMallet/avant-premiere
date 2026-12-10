@@ -54,6 +54,11 @@ export const LIMITES_PAR_DEFAUT: LimitesDebit = {
     demanderNouveauLien: { max: 5, fenetreMs: 60_000 },
     // Écrit en base au nom d'un invité sans compte : assez pour réagir, pas pour inonder.
     commenterSon: { max: 30, fenetreMs: 60_000 },
+    // Ligne 8 prouve un mot de passe : bornée comme la connexion (force brute).
+    changerMotDePasse: { max: 10, fenetreMs: 60_000 },
+    // Lignes 9 et 10 envoient un e-mail ou consomment un jeton.
+    changerEmail: { max: 5, fenetreMs: 60_000 },
+    confirmerEmail: { max: 10, fenetreMs: 60_000 },
   },
 };
 
