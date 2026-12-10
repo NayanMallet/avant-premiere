@@ -17,9 +17,11 @@ import { routesComptes } from "./routes/comptes.js";
 import { routesEcoutes } from "./routes/ecoutes.js";
 import { routesInvites } from "./routes/invites.js";
 import { routesPartages } from "./routes/partages.js";
+import { routesPochettesProjets, routesProjets } from "./routes/projets.js";
 import { routesSessions } from "./routes/sessions.js";
 import { routesSondages } from "./routes/sondages.js";
 import { routesPochettes, routesSons } from "./routes/sons.js";
+import { routesStatistiques } from "./routes/statistiques.js";
 import { routesSupervision } from "./routes/supervision.js";
 import { routesAudio, routesVersions } from "./routes/versions.js";
 
@@ -159,12 +161,15 @@ export async function construireApplication(options: OptionsApplication): Promis
       routesEcoutes(version, options.casDUsage, contexte);
       routesCommentaires(version, options.casDUsage, contexte);
       routesSondages(version, options.casDUsage, contexte);
+      routesProjets(version, options.casDUsage, contexte);
+      routesStatistiques(version, options.casDUsage, contexte);
       routesSupervision(version, options.sondes, contexte);
       // Fichiers audio et images : corps bruts, lus en flux par le cas d'usage.
       void version.register((binaire, _optionsBinaire, fin) => {
         accepterCorpsBruts(binaire);
         routesAudio(binaire, options.casDUsage, contexte);
         routesPochettes(binaire, options.casDUsage, contexte);
+        routesPochettesProjets(binaire, options.casDUsage, contexte);
         fin();
       });
       termine();

@@ -1,4 +1,19 @@
 import {
+  ComparerVersions,
+  CreerProjet,
+  DeposerPochetteProjet,
+  DeverrouillerTracklist,
+  LireClassement,
+  LireProjet,
+  LireStatistiquesProjet,
+  LireStatistiquesSon,
+  ListerProjets,
+  ListerProjetsDuSon,
+  ListerSonsDuProjet,
+  ModifierProjet,
+  RemplacerSonsDuProjet,
+  SupprimerProjet,
+  ValiderTracklist,
   ChangerVersionEcoute,
   CommenterSon,
   ListerCommentaires,
@@ -62,6 +77,7 @@ import {
 
 import type { CasDUsage, Sondes } from "./cas-d-usage.js";
 import type { Config } from "./config.js";
+import type { Depots } from "@avant-premiere/core";
 import type { ConnexionBase, FilePgBoss } from "@avant-premiere/infra";
 
 export interface Composition {
@@ -97,7 +113,35 @@ export function composer(config: Config): Composition {
     taches: file,
   };
 
-  const casDUsage: CasDUsage = {
+  const casDUsage = construireCasDUsage(dependances);
+
+  const sondes: Sondes = {
+    base: () => connexion.joignable(),
+    stockage: () => stockage.joignable(),
+    taches: () => file.joignable(),
+  };
+
+  return { casDUsage, sondes, connexion, file };
+}
+
+type Dependances = Depots & {
+  readonly uniteDeTravail: UniteDeTravailDrizzle;
+  readonly horloge: HorlogeSysteme;
+  readonly ids: IdentifiantsTypeId;
+  readonly jetons: JetonsCrypto;
+  readonly chiffreur: ChiffreurAesGcm;
+  readonly hacheur: HacheurArgon2;
+  readonly messagerie: MessagerieSmtp;
+  readonly adresses: ReturnType<typeof adressesWeb>;
+  readonly stockage: StockageS3;
+  readonly reception: ReceptionSurDisque;
+  readonly analyseur: AnalyseurFfprobe;
+  readonly taches: FilePgBoss;
+};
+
+/** Chaque cas d'usage, avec les adaptateurs dont il a besoin. */
+function construireCasDUsage(dependances: Dependances): CasDUsage {
+  return {
     creerCompte: new CreerCompte(dependances),
     lireMonCompte: new LireMonCompte(dependances),
     modifierMonCompte: new ModifierMonCompte(dependances),
@@ -141,13 +185,20 @@ export function composer(config: Config): Composition {
     changerVote: new ChangerVote(dependances),
     lireResultats: new LireResultats(dependances),
     cloreSondage: new CloreSondage(dependances),
+    creerProjet: new CreerProjet(dependances),
+    listerProjets: new ListerProjets(dependances),
+    lireProjet: new LireProjet(dependances),
+    modifierProjet: new ModifierProjet(dependances),
+    supprimerProjet: new SupprimerProjet(dependances),
+    deposerPochetteProjet: new DeposerPochetteProjet(dependances),
+    listerSonsDuProjet: new ListerSonsDuProjet(dependances),
+    remplacerSonsDuProjet: new RemplacerSonsDuProjet(dependances),
+    validerTracklist: new ValiderTracklist(dependances),
+    deverrouillerTracklist: new DeverrouillerTracklist(dependances),
+    listerProjetsDuSon: new ListerProjetsDuSon(dependances),
+    lireStatistiquesSon: new LireStatistiquesSon(dependances),
+    comparerVersions: new ComparerVersions(dependances),
+    lireClassement: new LireClassement(dependances),
+    lireStatistiquesProjet: new LireStatistiquesProjet(dependances),
   };
-
-  const sondes: Sondes = {
-    base: () => connexion.joignable(),
-    stockage: () => stockage.joignable(),
-    taches: () => file.joignable(),
-  };
-
-  return { casDUsage, sondes, connexion, file };
 }
