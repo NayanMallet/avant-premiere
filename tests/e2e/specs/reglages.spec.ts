@@ -73,3 +73,32 @@ test.describe("Écran 12 : réglages", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("Écran 12 : données et compte (R17)", () => {
+  test("l'artiste exporte ses données par le lien reçu, puis programme et annule la suppression", async ({
+    page,
+  }) => {
+    const adresse = adresseUnique("donnees");
+    await inscrireArtiste(page, "Nayan", adresse);
+    await page.getByRole("link", { name: "Réglages" }).click();
+
+    await page.getByRole("button", { name: "Préparer l’export" }).click();
+    await expect(page.getByRole("button", { name: "Export en préparation…" })).toBeVisible();
+    await page.goto(await lienRecu(adresse, "/reglages?export="));
+    const archive = page.getByRole("link", { name: "Télécharger l’archive" });
+    await expect(archive).toBeVisible();
+    await verifierAccessibilite(page, "Export prêt");
+    const reponse = await page.request.get((await archive.getAttribute("href")) ?? "");
+    expect(reponse.ok()).toBe(true);
+    // Un ZIP commence par la signature « PK\x03\x04 ».
+    expect((await reponse.body()).subarray(0, 4)).toEqual(Buffer.from([0x50, 0x4b, 3, 4]));
+
+    await page.getByRole("button", { name: "Supprimer mon compte" }).click();
+    await page.getByLabel("Pour confirmer, écris SUPPRIMER").fill("SUPPRIMER");
+    await verifierAccessibilite(page, "Confirmation de suppression");
+    await page.getByRole("button", { name: "Supprimer définitivement" }).click();
+    await expect(page.getByText(/Suppression programmée le/u)).toBeVisible();
+    await page.getByRole("button", { name: "Annuler la suppression" }).click();
+    await expect(page.getByRole("button", { name: "Supprimer mon compte" })).toBeVisible();
+  });
+});

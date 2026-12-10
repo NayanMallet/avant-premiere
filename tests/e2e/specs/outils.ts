@@ -107,7 +107,9 @@ const MAILPIT = process.env.URL_MAILPIT ?? "http://localhost:8025";
 
 /** Le dernier lien de l'application reçu à cette adresse, lu dans Mailpit. */
 export async function lienRecu(destinataire: string, chemin: string): Promise<string> {
-  for (let essai = 0; essai < 20; essai += 1) {
+  const motif = chemin.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  // Jusqu'à 10 s : certains e-mails partent du worker (export prêt).
+  for (let essai = 0; essai < 40; essai += 1) {
     const recherche = await fetch(
       `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${destinataire}"`)}`,
     );
@@ -116,7 +118,7 @@ export async function lienRecu(destinataire: string, chemin: string): Promise<st
     if (dernier !== undefined) {
       const message = await fetch(`${MAILPIT}/api/v1/message/${dernier.ID}`);
       const { Text } = (await message.json()) as { Text: string };
-      const lien = new RegExp(`https?://\\S+${chemin}\\S+`, "u").exec(Text)?.[0];
+      const lien = new RegExp(`https?://\\S+${motif}\\S+`, "u").exec(Text)?.[0];
       if (lien !== undefined) return lien;
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
