@@ -1,4 +1,7 @@
 import {
+  CommenterSon,
+  ListerCommentaires,
+  SupprimerCommentaire,
   ChangerVersionEcoute,
   CreerPartage,
   DemanderNouveauLien,
@@ -151,6 +154,9 @@ export class Monde {
     lireEcoute: new LireEcoute(this.dependances),
     changerVersionEcoute: new ChangerVersionEcoute(this.dependances),
     enregistrerSegment: new EnregistrerSegment(this.dependances),
+    commenterSon: new CommenterSon(this.dependances),
+    listerCommentaires: new ListerCommentaires(this.dependances),
+    supprimerCommentaire: new SupprimerCommentaire(this.dependances),
   };
 
   /** Les tâches du worker, câblées comme dans sa racine de composition. */
