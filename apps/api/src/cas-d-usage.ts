@@ -57,6 +57,7 @@ import type {
   ConfirmerEmail,
   LireMonCompte,
   LirePreferences,
+  LireStockage,
   LirePreferencesNotifications,
   ModifierMonCompte,
   ModifierMonInvite,
@@ -75,6 +76,7 @@ export interface CasDUsage {
   readonly changerEmail: ChangerEmail;
   readonly confirmerEmail: ConfirmerEmail;
   readonly lirePreferences: LirePreferences;
+  readonly lireStockage: LireStockage;
   readonly remplacerPreferences: RemplacerPreferences;
   readonly lirePreferencesNotifications: LirePreferencesNotifications;
   readonly remplacerPreferencesNotifications: RemplacerPreferencesNotifications;

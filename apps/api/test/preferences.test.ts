@@ -85,3 +85,15 @@ describe("/v1/comptes/moi/preferences-notifications (lignes 13 et 14)", () => {
     verifierContrat("remplacerPreferencesNotifications", reponse);
   });
 });
+
+describe("GET /v1/comptes/moi/stockage (ligne 15)", () => {
+  it("200 : la jauge, vide pour un artiste sans fichier", async () => {
+    const reponse = await appeler("GET", "/v1/comptes/moi/stockage");
+    expect(reponse.statusCode).toBe(200);
+    expect(reponse.json()).toMatchObject({
+      utiliseOctets: 0,
+      detail: { originaux: 0, versions: 0, pochettes: 0 },
+    });
+    verifierContrat("lireStockage", reponse);
+  });
+});

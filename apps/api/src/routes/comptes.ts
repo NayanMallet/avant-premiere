@@ -19,7 +19,7 @@ function presenterCompte(compte: Compte): CorpsReponse<"lireMonCompte", 200> {
   };
 }
 
-/** Lignes 1, 6 à 14 du contrat. */
+/** Lignes 1, 6 à 15 du contrat. */
 export function routesComptes(
   application: FastifyInstance,
   casDUsage: CasDUsage,
@@ -78,5 +78,9 @@ export function routesComptes(
     const { jeton } = requete.params as ParametresChemin<"confirmerEmail">;
     await casDUsage.confirmerEmail.executer(jeton);
     return reponse.code(204).send();
+  });
+
+  routeDuContrat(application, contexte, "lireStockage", async (requete) => {
+    return casDUsage.lireStockage.executer(requete.identite);
   });
 }
