@@ -25,5 +25,6 @@ Une décision acceptée ne se modifie pas : on en écrit une nouvelle qui la rem
 | [0017](0017-votes-uniques-et-sondages-a-l-aveugle.md)      | Un vote par personne garanti par la base, sondages à l'aveugle   | accepté |
 | [0018](0018-statistiques-calculees-depuis-les-passages.md) | Des statistiques calculées dans le domaine, depuis les passages  | accepté |
 | [0019](0019-projets-et-verrou-de-tracklist.md)             | Un son dans plusieurs projets, tracklist verrouillée (R8)        | accepté |
+| [0020](0020-ce-qu-ouvre-un-lien-de-projet.md)              | Ce qu'ouvre un lien de projet : sons non écartés et prêts        | accepté |
 
 À venir avec les jalons suivants : stratégie de tests.
