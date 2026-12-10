@@ -2,8 +2,9 @@ import { fireEvent, screen, waitFor } from "@testing-library/vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FileSegments } from "@/features/ecoute/segments";
-import { formaterPosition, positionParlee, SuiviPassages } from "@/features/ecoute/suivi";
+import { SuiviPassages } from "@/features/ecoute/suivi";
 import { ProblemeApi } from "@/shared/api/probleme";
+import { formaterPosition, lirePosition, positionParlee } from "@/shared/lib/temps";
 
 import { monterApplication, probleme } from "./outils";
 
@@ -277,5 +278,12 @@ describe("suivi des passages et file des segments", () => {
     expect(formaterPosition(72_000)).toBe("1:12");
     expect(positionParlee(72_000)).toBe("1 min 12 s");
     expect(positionParlee(5000)).toBe("5 s");
+  });
+
+  it("lit une position saisie au format m:ss", () => {
+    expect(lirePosition("1:12")).toBe(72_000);
+    expect(lirePosition(" 0:05 ")).toBe(5000);
+    expect(lirePosition("1:75")).toBeUndefined();
+    expect(lirePosition("72")).toBeUndefined();
   });
 });

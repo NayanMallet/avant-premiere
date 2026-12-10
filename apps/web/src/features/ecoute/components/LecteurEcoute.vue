@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 
+import { formaterPosition, positionParlee } from "@/shared/lib/temps";
 import { Button } from "@/shared/ui/button";
 
 import { useLecteur } from "../lecteur";
-import { formaterPosition, positionParlee } from "../suivi";
 
 import type { CibleSon, PartageOuvert } from "../types";
 
