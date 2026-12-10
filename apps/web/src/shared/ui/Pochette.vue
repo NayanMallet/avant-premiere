@@ -6,7 +6,7 @@ import { computed } from "vue";
  * maquette choisi de façon stable d'après l'identifiant du son. Décorative :
  * le titre du son est toujours écrit à côté.
  */
-const props = defineProps<{ graine: string; url?: string | null }>();
+const props = defineProps<{ graine: string; url?: string | null | undefined }>();
 
 const DEGRADES = [
   "radial-gradient(circle at 68% 30%, #FFD493 0 12%, rgba(255,212,147,0) 12.6%), linear-gradient(172deg, #11143A 0%, #2B2364 46%, #66387A 70%, #D9824F 100%)",

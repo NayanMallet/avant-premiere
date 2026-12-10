@@ -5,6 +5,8 @@ import { ref } from "vue";
 import { ProblemeApi } from "@/shared/api/probleme";
 import { annoncer } from "@/shared/ui/annonce";
 import { Button } from "@/shared/ui/button";
+import Icone from "@/shared/ui/Icone.vue";
+import Pochette from "@/shared/ui/Pochette.vue";
 
 import { useSon, useSupprimerSon } from "../api/requetes";
 import { formaterDuree, LIBELLES_VISIBILITE } from "../format";
@@ -40,7 +42,7 @@ async function supprimerSon(titre: string): Promise<void> {
 }
 
 const classeOnglet =
-  "min-h-11 rounded-[22px] px-4 text-sm font-bold text-foreground-2 data-[state=active]:bg-inverse data-[state=active]:text-inverse-foreground";
+  "-mb-px flex min-h-[50px] items-center gap-2 border-b-[3px] border-transparent px-4 text-[15px] font-bold text-muted-foreground hover:text-foreground data-[state=active]:border-primary data-[state=active]:text-foreground";
 </script>
 
 <template>
@@ -56,24 +58,44 @@ const classeOnglet =
   </div>
 
   <article v-else-if="son.data.value" class="flex flex-col gap-6" aria-labelledby="titre-son">
-    <header class="flex flex-col gap-2">
-      <p class="m-0 text-[13px] font-bold text-primary-text">Modifier le son</p>
-      <h1 id="titre-son" class="m-0 text-4xl leading-10 font-extrabold tracking-[-0.035em]">
-        {{ son.data.value.titre }}
-      </h1>
-      <p class="m-0 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <BadgeStatut :statut="son.data.value.statut" />
-        <span>{{ LIBELLES_VISIBILITE[son.data.value.visibilite].libelle }}</span>
-        <span class="tabular-nums">· {{ formaterDuree(son.data.value.dureeMs) }}</span>
-        <span
-          >· {{ son.data.value.versions.length }}
-          {{ son.data.value.versions.length > 1 ? "versions" : "version" }}</span
+    <header class="flex flex-wrap items-center gap-x-[22px] gap-y-4">
+      <Pochette
+        :graine="son.data.value.id"
+        :url="son.data.value.pochetteUrl"
+        class="size-24 rounded-[14px] shadow-[0_22px_44px_-24px_rgba(0,0,0,0.5)]"
+      />
+      <div class="flex min-w-0 flex-[1_1_300px] flex-col gap-1">
+        <p
+          class="m-0 text-xs leading-4 font-extrabold tracking-[0.06em] text-muted-foreground uppercase"
         >
-      </p>
+          Modifier le son
+        </p>
+        <h1 id="titre-son" class="m-0 text-[34px] leading-10 font-extrabold tracking-[-0.035em]">
+          {{ son.data.value.titre }}
+        </h1>
+        <p class="m-0 flex flex-wrap items-center gap-2 text-sm text-foreground-2">
+          <BadgeStatut :statut="son.data.value.statut" />
+          <span>{{ LIBELLES_VISIBILITE[son.data.value.visibilite].libelle }}</span>
+          <span class="tabular-nums">· {{ formaterDuree(son.data.value.dureeMs) }}</span>
+          <span
+            >· {{ son.data.value.versions.length }}
+            {{ son.data.value.versions.length > 1 ? "versions" : "version" }}</span
+          >
+        </p>
+      </div>
+      <Button
+        v-if="$slots.partages"
+        type="button"
+        variante="secondaire"
+        @click="onglet = 'partages'"
+      >
+        <Icone nom="partager" :taille="18" />
+        Partager
+      </Button>
     </header>
 
     <TabsRoot v-model="onglet" class="flex flex-col gap-6">
-      <TabsList aria-label="Parties du son" class="flex gap-1.5">
+      <TabsList aria-label="Parties du son" class="flex gap-1 border-b border-border">
         <TabsTrigger value="infos" :class="classeOnglet">Infos</TabsTrigger>
         <TabsTrigger value="versions" :class="classeOnglet">
           Versions ({{ son.data.value.versions.length }})
@@ -83,9 +105,15 @@ const classeOnglet =
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="infos" class="flex flex-col gap-6">
-        <ChampPochette :son="son.data.value" />
-        <FormulaireInfosSon :key="son.data.value.id" :son="son.data.value" />
+      <TabsContent value="infos" class="flex flex-col gap-8">
+        <div class="flex flex-wrap items-start gap-10">
+          <div class="flex min-w-[260px] flex-[0_1_340px] flex-col gap-3.5">
+            <ChampPochette :son="son.data.value" grande />
+          </div>
+          <div class="min-w-0 flex-[1_1_460px]">
+            <FormulaireInfosSon :key="son.data.value.id" :son="son.data.value" />
+          </div>
+        </div>
 
         <section
           aria-labelledby="titre-zone-suppression"
