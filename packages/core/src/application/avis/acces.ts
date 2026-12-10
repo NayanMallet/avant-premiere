@@ -34,10 +34,7 @@ export interface DepotsAcces {
 }
 
 /** Les partages qui donnent à cette identité un accès de proche. */
-export async function partagesDe(
-  depots: DepotsAcces,
-  identite: Identite,
-): Promise<readonly Partage[]> {
+async function partagesDe(depots: DepotsAcces, identite: Identite): Promise<readonly Partage[]> {
   const trouves: Partage[] = [];
   if (identite.invite !== null) {
     const invite = await depots.invites.trouverParId(identite.invite.id);
