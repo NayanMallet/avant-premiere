@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from "reka-ui";
 import { ref } from "vue";
+import { RouterLink } from "vue-router";
 
 import { ProblemeApi } from "@/shared/api/probleme";
 import { annoncer } from "@/shared/ui/annonce";
@@ -83,6 +84,13 @@ const classeOnglet =
           >
         </p>
       </div>
+      <RouterLink
+        :to="`/sons/${id}/statistiques`"
+        class="inline-flex min-h-11 items-center gap-2 rounded-[22px] border border-input bg-muted px-4 text-sm font-bold text-foreground no-underline hover:bg-muted-2"
+      >
+        <Icone nom="statistiques" :taille="18" />
+        Statistiques
+      </RouterLink>
       <Button
         v-if="$slots.partages"
         type="button"
