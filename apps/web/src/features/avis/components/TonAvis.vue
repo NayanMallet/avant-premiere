@@ -126,16 +126,28 @@ const occupe = computed(() => choisir.isPending.value || commenter.isPending.val
       </legend>
       <div class="clear-both grid grid-cols-2 gap-1 rounded-[13px] bg-muted p-[3px]">
         <label
-          class="flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] text-sm font-bold text-foreground-2 has-[:checked]:bg-inverse has-[:checked]:text-inverse-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+          class="relative flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] text-sm font-bold text-foreground-2 has-[:checked]:bg-inverse has-[:checked]:text-inverse-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
         >
-          <input v-model="choix" type="radio" name="identite" value="prenom" class="sr-only" />
+          <input
+            v-model="choix"
+            type="radio"
+            name="identite"
+            value="prenom"
+            class="absolute inset-0 m-0 cursor-pointer opacity-0"
+          />
           Sous ton prénom
         </label>
         <label
           v-if="anonymatAutorise"
-          class="flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] text-sm font-bold text-foreground-2 has-[:checked]:bg-inverse has-[:checked]:text-inverse-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+          class="relative flex min-h-10 cursor-pointer items-center justify-center rounded-[10px] text-sm font-bold text-foreground-2 has-[:checked]:bg-inverse has-[:checked]:text-inverse-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
         >
-          <input v-model="choix" type="radio" name="identite" value="anonyme" class="sr-only" />
+          <input
+            v-model="choix"
+            type="radio"
+            name="identite"
+            value="anonyme"
+            class="absolute inset-0 m-0 cursor-pointer opacity-0"
+          />
           En anonyme
         </label>
       </div>

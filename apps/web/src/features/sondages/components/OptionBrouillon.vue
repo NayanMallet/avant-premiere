@@ -56,14 +56,14 @@ const CHAMP_SELECT =
         <label
           v-for="type in ['version', 'extrait'] as const"
           :key="type"
-          class="inline-flex min-h-11 cursor-pointer items-center rounded-[22px] border border-input px-3.5 text-sm font-bold has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+          class="relative inline-flex min-h-11 cursor-pointer items-center rounded-[22px] border border-input px-3.5 text-sm font-bold has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
         >
           <input
             type="radio"
             :name="id('type')"
             :value="type"
             :checked="option.type === type"
-            class="sr-only"
+            class="absolute inset-0 m-0 cursor-pointer opacity-0"
             @change="emit('changer', { type })"
           />
           {{ type === "version" ? "Version" : "Extrait" }}

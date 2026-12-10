@@ -112,7 +112,7 @@ describe("Écran 1 : ton avis et les commentaires horodatés", () => {
     const liste = await screen.findByRole("list", { name: "Commentaires horodatés" });
     expect(within(liste).getByText("Le refrain ici, frissons.")).toBeDefined();
     expect(within(liste).getByText("Mix 2")).toBeDefined();
-    expect(within(liste).getByRole("button", { name: "Écouter à 1 min 12 s" })).toBeDefined();
+    expect(within(liste).getByRole("button", { name: "Écouter à 1:12" })).toBeDefined();
     expect(envois).toEqual([
       'invite {"prenom":"Léa","anonyme":false}',
       `commentaire {"positionMs":0,"versionId":"${MIX1}","texte":"Frissons"}`,

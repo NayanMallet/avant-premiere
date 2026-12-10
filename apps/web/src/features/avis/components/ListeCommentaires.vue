@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import { formaterPosition, positionParlee } from "@/shared/lib/temps";
+import { formaterPosition } from "@/shared/lib/temps";
 
 import type { CibleSon, Commentaire, ListeCommentaires } from "../types";
 
@@ -111,7 +111,7 @@ function enCours(commentaire: Commentaire): boolean {
         </div>
         <button
           type="button"
-          :aria-label="`Écouter à ${positionParlee(commentaire.positionMs)}`"
+          :aria-label="`Écouter à ${formaterPosition(commentaire.positionMs)}`"
           class="flex h-11 min-w-[52px] shrink-0 items-center justify-center self-start rounded-xl"
           @click="emit('chercher', commentaire.positionMs)"
         >
