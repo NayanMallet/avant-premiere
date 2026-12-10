@@ -1,0 +1,42 @@
+<script setup lang="ts">
+/** Les icônes de la maquette (traits de 24 px), toujours décoratives. */
+defineProps<{ nom: NomIcone; taille?: number }>();
+</script>
+
+<script lang="ts">
+export const TRACES = {
+  accueil: ["M3 10.5 12 3l9 7.5", "M5 9.5V20h14V9.5", "M10 20v-6h4v6"],
+  sons: [
+    "M9 18V5l12-2v13",
+    "M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+    "M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+  ],
+  importer: ["M12 15V3", "m7 8 5-5 5 5", "M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"],
+  sondages: ["M4 20V10", "M10 20V4", "M16 20v-7", "M22 20H2"],
+  partager: ["M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7", "m16 6-4-4-4 4", "M12 2v13"],
+  cadenas: ["M5 11h14v10H5z", "M8 11V7a4 4 0 0 1 8 0v4"],
+  lecture: ["M7 4.5v15l12.5-7.5z"],
+  plus: ["M12 5v14", "M5 12h14"],
+  moins: ["M5 12h14"],
+  statistiques: ["M3 3v18h18", "m7 14 4-4 3 3 5-6"],
+} as const;
+
+export type NomIcone = keyof typeof TRACES;
+</script>
+
+<template>
+  <svg
+    :width="taille ?? 20"
+    :height="taille ?? 20"
+    viewBox="0 0 24 24"
+    :fill="nom === 'lecture' ? 'currentColor' : 'none'"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    class="shrink-0"
+  >
+    <path v-for="trace in TRACES[nom]" :key="trace" :d="trace" />
+  </svg>
+</template>
