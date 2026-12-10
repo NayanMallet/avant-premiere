@@ -83,6 +83,9 @@ export class Lecteur {
   }
 
   private signaler(probleme: unknown, repli: string): void {
+    // Un play() interrompu par un nouveau chargement (changement de version
+    // juste après « Écouter ») n'est pas une panne : la nouvelle source joue.
+    if (probleme instanceof DOMException && probleme.name === "AbortError") return;
     if (probleme instanceof ProblemeApi && probleme.statut === 410) {
       this.etat.indisponible.value = probleme.slug;
       return;

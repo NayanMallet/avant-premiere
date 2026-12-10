@@ -88,6 +88,22 @@ describe("Écran 1 : écouter un son partagé", () => {
     expect(document.title).toBe("Écoute · Avant-première");
   });
 
+  it("ne signale pas une lecture interrompue par un changement de source", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValueOnce(
+      new DOMException("Interrompu par un nouveau chargement.", "AbortError"),
+    );
+    await monterApplication(`/p/${JETON}`, {
+      "GET /partages/Xk9fQ2vR7tLm4NaB8cWz3Q": () => ({ statut: 200, corps: PARTAGE }),
+      "POST /ecoutes": () => ({ statut: 201, corps: ecoute(MIX1) }),
+    });
+    await fireEvent.click(await screen.findByRole("button", { name: "Écouter" }));
+
+    await waitFor(() => {
+      expect(lecteurAudio().src).toBe(`https://stockage.test/${MIX1}.m4a`);
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
   it("avance et recule de 10 secondes, sans sortir du son", async () => {
     await monterApplication(`/p/${JETON}`, {
       "GET /partages/Xk9fQ2vR7tLm4NaB8cWz3Q": () => ({ statut: 200, corps: PARTAGE }),
