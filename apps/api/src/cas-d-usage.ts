@@ -1,4 +1,14 @@
 import type {
+  ChangerVersionEcoute,
+  CreerPartage,
+  DemanderNouveauLien,
+  EnregistrerSegment,
+  LireEcoute,
+  ListerDemandesLien,
+  ListerPartages,
+  OuvrirEcoute,
+  OuvrirPartage,
+  RevoquerPartage,
   CreerCompte,
   CreerInvite,
   CreerSon,
@@ -49,6 +59,16 @@ export interface CasDUsage {
   readonly modifierVersion: ModifierVersion;
   readonly supprimerVersion: SupprimerVersion;
   readonly ordonnerVersions: OrdonnerVersions;
+  readonly creerPartage: CreerPartage;
+  readonly listerPartages: ListerPartages;
+  readonly ouvrirPartage: OuvrirPartage;
+  readonly revoquerPartage: RevoquerPartage;
+  readonly demanderNouveauLien: DemanderNouveauLien;
+  readonly listerDemandesLien: ListerDemandesLien;
+  readonly ouvrirEcoute: OuvrirEcoute;
+  readonly lireEcoute: LireEcoute;
+  readonly changerVersionEcoute: ChangerVersionEcoute;
+  readonly enregistrerSegment: EnregistrerSegment;
 }
 
 /** Sondes de disponibilité (/sante/pret). */
