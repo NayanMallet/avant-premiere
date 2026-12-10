@@ -7,7 +7,7 @@ import {
   verifierAccessibilite,
 } from "./outils.js";
 
-test.describe("Écrans 10, 2 et 3 : projet, tracklist et statistiques", () => {
+test.describe("Écrans 10, 2, 5 et 3 : projet, tracklist, partage et statistiques", () => {
   test("l'artiste compose un EP, retient un son, valide la tracklist puis lit les stats", async ({
     page,
     browser,
@@ -42,20 +42,26 @@ test.describe("Écrans 10, 2 et 3 : projet, tracklist et statistiques", () => {
     await expect(page.getByRole("combobox", { name: "Décision pour Nocturne" })).toBeDisabled();
     await verifierAccessibilite(page, "Tracklist validée");
 
-    // Un proche écoute le son par un lien privé : la stat remonte à l'écran 3.
-    await page.getByRole("link", { name: "Sons", exact: true }).click();
-    await page.getByRole("link", { name: "Modifier « Nocturne »" }).click();
-    await page.getByRole("tab", { name: /Partages/u }).click();
-    await page.getByRole("button", { name: "Créer le lien" }).click();
-    const url = await page.getByRole("textbox", { name: "Lien de partage créé" }).inputValue();
+    // Écran 5 : l'artiste partage le projet entier ; un proche l'écoute dans l'ordre.
+    const partager = page.getByRole("region", { name: "Partager le projet" });
+    await partager.getByRole("button", { name: "Créer le lien" }).click();
+    const url = await partager.getByRole("textbox", { name: "Lien de partage créé" }).inputValue();
     const proche = await (await browser.newContext({ locale: "fr-FR" })).newPage();
     await proche.goto(url);
-    await proche.getByRole("button", { name: "Écouter" }).click();
+    await expect(proche.getByRole("heading", { level: 1, name: "Avant l’aube" })).toBeVisible();
+    await expect(proche.getByRole("list").getByRole("listitem")).toHaveCount(1);
+    await verifierAccessibilite(proche, "Projet partagé");
+    await proche.getByRole("button", { name: "Tout écouter dans l’ordre" }).click();
+    await expect(proche.getByRole("heading", { level: 2, name: "Nocturne" })).toBeVisible();
     await expect(proche.getByRole("button", { name: "Pause" })).toBeVisible();
+    await verifierAccessibilite(proche, "Projet partagé, en lecture");
     await proche.waitForTimeout(2_000);
     await proche.getByRole("button", { name: "Pause" }).click();
     await proche.close();
 
+    // La stat remonte à l'écran 3.
+    await page.getByRole("link", { name: "Sons", exact: true }).click();
+    await page.getByRole("link", { name: "Modifier « Nocturne »" }).click();
     await page.getByRole("main").getByRole("link", { name: "Statistiques" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Nocturne" })).toBeVisible();
     const tuile = page

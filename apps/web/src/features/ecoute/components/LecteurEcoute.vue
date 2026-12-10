@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 
 import { useLecteur } from "../lecteur";
 
@@ -12,13 +12,30 @@ import type { CibleSon, PartageOuvert, PorteeLecteur } from "../types";
  * son. Les avis (jalon M4) viennent d'une autre fonctionnalité, par le slot
  * « avis », qui reçoit le moment écouté et de quoi y ramener le lecteur.
  */
-const props = defineProps<{ jeton: string; partage: PartageOuvert; son: CibleSon }>();
-const emit = defineEmits<{ indisponible: [slug: string] }>();
+const props = withDefaults(
+  defineProps<{
+    jeton: string;
+    partage: PartageOuvert;
+    son: CibleSon;
+    /** Dans un projet partagé (écran 5), le titre du son passe sous celui du projet. */
+    niveauTitre?: "h1" | "h2";
+    /** Lancer la lecture dès l'affichage : choisi dans la liste d'un projet, ou enchaîné. */
+    demarrer?: boolean;
+    /** Le pied de page dit d'où vient le lien ; un projet partagé l'affiche déjà. */
+    piedDePage?: boolean;
+  }>(),
+  { niveauTitre: "h1", demarrer: false, piedDePage: true },
+);
+const emit = defineEmits<{ indisponible: [slug: string]; termine: [] }>();
 defineSlots<{ avis?: (portee: PorteeLecteur) => unknown }>();
 
 const audio = ref<HTMLAudioElement | null>(null);
 const lecteur = useLecteur({ jeton: props.jeton, son: props.son, audio });
 const { versionId, positionMs, enLecture, chargement, erreur, indisponible } = lecteur.etat;
+
+onMounted(() => {
+  if (props.demarrer) void lecteur.basculer();
+});
 
 watch(indisponible, (slug) => {
   if (slug !== undefined) emit("indisponible", slug);
@@ -79,12 +96,13 @@ const portee = computed<PorteeLecteur>(() => ({
     </div>
 
     <header>
-      <h1
+      <component
+        :is="niveauTitre"
         id="titre-ecoute"
         class="m-0 text-[27px] leading-[31px] font-extrabold tracking-[-0.03em]"
       >
         {{ son.titre }}
-      </h1>
+      </component>
       <p class="mt-1 mb-0 text-[17px] leading-[22px] font-medium text-muted-foreground">
         {{ partage.artiste.nomScene }}
       </p>
@@ -231,12 +249,12 @@ const portee = computed<PorteeLecteur>(() => ({
       <!-- Pas de contrôles natifs : le lecteur ci-dessus les remplace, au clavier aussi.
            Un son inédit n'a pas de paroles synchronisées à sous-titrer (M6 : paroles du son). -->
       <!-- eslint-disable-next-line vuejs-accessibility/media-has-caption -->
-      <audio ref="audio" preload="none" />
+      <audio ref="audio" preload="none" @ended="emit('termine')" />
     </section>
 
     <slot name="avis" v-bind="portee" />
 
-    <footer class="mt-4 text-center text-xs text-muted-foreground">
+    <footer v-if="piedDePage" class="mt-4 text-center text-xs text-muted-foreground">
       Lien de partage de {{ partage.artiste.nomScene }} · {{ expiration }} · sans compte
     </footer>
   </article>

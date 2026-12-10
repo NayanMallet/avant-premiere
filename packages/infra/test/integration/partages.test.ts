@@ -14,6 +14,7 @@ import type {
   IdCompte,
   Partage,
   Prenom,
+  Projet,
   Segment,
   Slug,
   Son,
@@ -194,6 +195,36 @@ describe("dépôt des partages", () => {
 
     expect(resultats.filter(Boolean)).toHaveLength(3);
     expect((await depots.partages.trouverParId(ajoute.id))?.ecoutesUtilisees).toBe(3);
+  });
+
+  it("partage un projet, le relit, le filtre et le supprime avec le projet (ligne 47)", async () => {
+    const nayan = await artiste();
+    const minuit = await son(nayan.id);
+    const ep: Projet = {
+      id: ids.generer("projet"),
+      artisteId: nayan.id,
+      titre: "Avant l'aube",
+      type: "ep",
+      sortiePrevueLe: null,
+      genre: null,
+      description: null,
+      visibilite: "privee",
+      placesVisees: null,
+      pochetteCle: null,
+      valideLe: null,
+      creeLe: MAINTENANT,
+    };
+    await depots.projets.ajouter(ep);
+    await partage(nayan.id, minuit);
+    const duProjet = await partage(nayan.id, minuit, { cible: { type: "projet", id: ep.id } });
+
+    expect(await depots.partages.trouverParId(duProjet.id)).toEqual(duProjet);
+    const filtres = { cibleType: "projet", cibleId: ep.id } as const;
+    const page = await depots.partages.lister(nayan.id, filtres, MAINTENANT, PAGE);
+    expect(page.elements.map((element) => element.id)).toEqual([duProjet.id]);
+
+    await depots.projets.supprimer(ep.id);
+    await expect(depots.partages.trouverParId(duProjet.id)).resolves.toBeNull();
   });
 
   it("supprime les partages d'un son supprimé (ligne 33)", async () => {

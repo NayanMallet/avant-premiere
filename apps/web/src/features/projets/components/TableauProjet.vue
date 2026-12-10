@@ -11,8 +11,14 @@ import PanneauTracklist from "./PanneauTracklist.vue";
 import TableClassement from "./TableClassement.vue";
 import TuilesChiffres from "./TuilesChiffres.vue";
 
-/** Écran 2 : le tableau de bord d'un projet (chiffres, classement, décisions, tracklist). */
+/**
+ * Écran 2 : le tableau de bord d'un projet (chiffres, classement, décisions,
+ * tracklist). Partager le projet vient d'une autre fonctionnalité, par le slot « partages ».
+ */
 const props = defineProps<{ projetId: string }>();
+defineSlots<{
+  partages?: (portee: { projetId: string; titre: string; pret: boolean }) => unknown;
+}>();
 
 const projet = useProjet(() => props.projetId);
 const sons = useSonsDuProjet(() => props.projetId);
@@ -73,5 +79,22 @@ const candidats = computed(() => elements.value.filter((son) => son.decision !==
       />
       <PanneauTracklist :projet="projet.data.value" :sons="elements" />
     </div>
+
+    <section
+      v-if="$slots.partages"
+      aria-labelledby="titre-partager-projet"
+      class="flex flex-col gap-4 border-t border-border pt-8"
+    >
+      <h2 id="titre-partager-projet" class="m-0 text-2xl font-extrabold">Partager le projet</h2>
+      <p class="m-0 text-sm text-foreground-2">
+        Tes proches écoutent les sons que tu n’as pas écartés, dans l’ordre du projet.
+      </p>
+      <slot
+        name="partages"
+        :projet-id="projetId"
+        :titre="projet.data.value.titre"
+        :pret="candidats > 0"
+      />
+    </section>
   </div>
 </template>

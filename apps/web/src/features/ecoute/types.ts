@@ -2,6 +2,8 @@ import type { components } from "@avant-premiere/contract";
 
 export type PartageOuvert = components["schemas"]["PartageOuvert"];
 export type CibleSon = components["schemas"]["CibleSon"];
+export type CibleProjet = components["schemas"]["CibleProjet"];
+export type SonPartage = components["schemas"]["SonPartage"];
 export type Ecoute = components["schemas"]["Ecoute"];
 export type Passage = components["schemas"]["Passage"];
 

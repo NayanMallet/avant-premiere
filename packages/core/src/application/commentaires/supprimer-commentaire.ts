@@ -5,7 +5,13 @@ import type { Commentaire } from "../../domain/commentaires/commentaire.js";
 import type { IdCommentaire } from "../../domain/valeurs/identifiants.js";
 import type { AccesSon } from "../avis/acces.js";
 import type { Identite } from "../identite.js";
-import type { DepotCommentaires, DepotInvites, DepotPartages, DepotSons } from "../ports/depots.js";
+import type {
+  DepotCommentaires,
+  DepotInvites,
+  DepotPartages,
+  DepotProjets,
+  DepotSons,
+} from "../ports/depots.js";
 import type { Horloge } from "../ports/services.js";
 
 /**
@@ -18,6 +24,7 @@ export class SupprimerCommentaire {
       readonly sons: DepotSons;
       readonly partages: DepotPartages;
       readonly invites: DepotInvites;
+      readonly projets: DepotProjets;
       readonly commentaires: DepotCommentaires;
       readonly horloge: Horloge;
     },

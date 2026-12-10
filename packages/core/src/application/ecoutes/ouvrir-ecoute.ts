@@ -1,5 +1,6 @@
 import { EcoutesMaxAtteint, RessourceIntrouvable } from "../../domain/erreurs.js";
 import { exigerPartageAccessible } from "../../domain/partages/partage.js";
+import { sonIdsDuPartage } from "../partages/sons-du-partage.js";
 
 import { exigerAuditeur, exigerJouable, marquerEcoutee, vueEcoute } from "./acces.js";
 
@@ -49,8 +50,10 @@ export class OuvrirEcoute {
       );
       if (partage === null) throw new RessourceIntrouvable();
       exigerPartageAccessible(partage, maintenant);
+      // Un lien de projet ouvre chacun de ses sons non écartés ; un lien de son, ce son seul.
+      const couverts = await sonIdsDuPartage(depots, partage);
       const son = await depots.sons.trouverParId(demande.sonId);
-      if (son?.id !== partage.cible.id) throw new RessourceIntrouvable();
+      if (son === null || !couverts.includes(son.id)) throw new RessourceIntrouvable();
 
       const version = await depots.versions.trouverParId(
         demande.versionId ?? son.versionPrincipaleId,

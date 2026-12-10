@@ -5,18 +5,21 @@ import {
   REGLAGES_PARTAGE_PAR_DEFAUT,
   verifierExpiration,
 } from "../../domain/partages/partage.js";
+import { projetDuProprietaire } from "../projets/acces.js";
 import { sondageDuProprietaire } from "../sondages/vues.js";
 import { exigerArtiste, sonDuProprietaire } from "../sons/acces.js";
 import { principaleDe } from "../sons/vues.js";
 
+import { sonIdsDuPartage, sonsEcoutablesDuProjet } from "./sons-du-partage.js";
 import { cibleInexistante, vuePartage } from "./vues.js";
 
-import type { Partage, TypeCible } from "../../domain/partages/partage.js";
-import type { IdSon, IdSondage } from "../../domain/valeurs/identifiants.js";
+import type { CiblePartage, Partage, TypeCible } from "../../domain/partages/partage.js";
+import type { IdProjet, IdSon, IdSondage } from "../../domain/valeurs/identifiants.js";
 import type { Identite } from "../identite.js";
 import type {
   DepotArtistes,
   DepotPartages,
+  DepotProjets,
   DepotSondages,
   DepotSons,
   DepotVersions,
@@ -42,7 +45,8 @@ export interface DemandeCreationPartage {
 }
 
 /**
- * Contrat, ligne 55 (écran 4) : un lien privé vers un son prêt (R12), avec,
+ * Contrat, ligne 55 (écrans 2 et 4) : un lien privé vers un son prêt (R12),
+ * ou vers un projet dont au moins un son non écarté est prêt ; avec,
  * au besoin, un sondage de l'artiste à proposer aux proches. Le jeton
  * tire 128 bits d'aléa, jamais dérivés du titre ; seuls son empreinte et sa
  * copie chiffrée sont gardés.
@@ -54,6 +58,7 @@ export class CreerPartage {
       readonly sons: DepotSons;
       readonly versions: DepotVersions;
       readonly sondages: DepotSondages;
+      readonly projets: DepotProjets;
       readonly artistes: DepotArtistes;
       readonly horloge: Horloge;
       readonly ids: GenerateurIds;
@@ -65,17 +70,11 @@ export class CreerPartage {
 
   async executer(identite: Identite, demande: DemandeCreationPartage): Promise<VuePartage> {
     const compte = exigerArtiste(identite);
-    const { partages, sons, versions, artistes, horloge, ids, jetons, chiffreur } =
-      this.dependances;
-    // Seuls les sons se partagent : projets (M5) et sondages seuls viendront ensuite.
-    if (demande.cible.type !== "son") cibleInexistante();
-    const son = await sonDuProprietaire(sons, identite, demande.cible.id as IdSon);
+    const { partages, artistes, horloge, ids, jetons, chiffreur } = this.dependances;
+    const cible = await this.cibleEcoutable(identite, demande.cible);
     const sondageId = demande.sondageId ?? null;
     if (sondageId !== null)
       await sondageDuProprietaire(this.dependances.sondages, identite, sondageId);
-    if (principaleDe(son, await versions.listerDuSon(son.id)).statut !== "pret") {
-      throw new SonPasPret();
-    }
 
     const maintenant = horloge.maintenant();
     const profil = await artistes.trouverParCompte(compte.id);
@@ -84,7 +83,7 @@ export class CreerPartage {
       id: ids.generer("partage"),
       artisteId: compte.id,
       nomSceneArtiste: profil?.nomScene ?? "",
-      cible: { type: "son", id: son.id },
+      cible,
       empreinteJeton: jetons.empreinte(jeton),
       jetonChiffre: chiffreur.chiffrer(jeton),
       sondageId,
@@ -96,6 +95,29 @@ export class CreerPartage {
     };
     await partages.ajouter(partage);
     return vuePartage(this.dependances, partage, maintenant);
+  }
+
+  /** La cible, à l'artiste et prête à écouter ; un sondage seul ne se partage pas encore (M4b). */
+  private async cibleEcoutable(
+    identite: Identite,
+    cible: DemandeCreationPartage["cible"],
+  ): Promise<CiblePartage> {
+    const { sons, versions, projets } = this.dependances;
+    if (cible.type === "son") {
+      const son = await sonDuProprietaire(sons, identite, cible.id as IdSon);
+      if (principaleDe(son, await versions.listerDuSon(son.id)).statut !== "pret") {
+        throw new SonPasPret();
+      }
+      return { type: "son", id: son.id };
+    }
+    if (cible.type === "sondage") cibleInexistante();
+    const projet = await projetDuProprietaire(projets, identite, cible.id as IdProjet);
+    const cibleProjet: CiblePartage = { type: "projet", id: projet.id };
+    const ids = await sonIdsDuPartage(this.dependances, { cible: cibleProjet });
+    if ((await sonsEcoutablesDuProjet(this.dependances, projet, ids)).length === 0) {
+      throw new SonPasPret();
+    }
+    return cibleProjet;
   }
 }
 

@@ -1,5 +1,12 @@
 import type { CorpsReponse } from "../contrat/types.js";
-import type { DemandeLien, VueEcoute, VuePartage, VuePartageOuvert } from "@avant-premiere/core";
+import type {
+  CibleOuverte,
+  DemandeLien,
+  SonEcoutable,
+  VueEcoute,
+  VuePartage,
+  VuePartageOuvert,
+} from "@avant-premiere/core";
 
 /** La forme écrite d'une date facultative du contrat. */
 function dateOuNull(date: Date | null): string | null {
@@ -39,30 +46,58 @@ export function presenterPartageResume({
   return { jeton, cible: partage.cible, statut, ecoutesUtilisees: partage.ecoutesUtilisees };
 }
 
-/** Ligne 57 : ce que voit le proche, avec le lien hypermédia pour écouter. */
-export function presenterPartageOuvert(vue: VuePartageOuvert): CorpsReponse<"ouvrirPartage", 200> {
-  const { partage, artiste, son } = vue;
-  const cible = {
-    type: "son",
+type CibleOuverteContrat = CorpsReponse<"ouvrirPartage", 200>["cible"];
+
+/** Un son tel que le proche le voit : titre, durée de la principale, versions prêtes. */
+function presenterSonOuvert({ son, dureeMs, versions }: SonEcoutable) {
+  return {
     id: son.id,
     titre: son.titre,
-    dureeMs: vue.dureeMs,
-    versions: vue.versions.map((version) => ({ id: version.id, libelle: version.libelle })),
+    dureeMs,
+    versions: versions.map((version) => ({ id: version.id, libelle: version.libelle })),
   };
+}
+
+function presenterCible(cible: CibleOuverte): CibleOuverteContrat {
+  const corps =
+    cible.type === "son"
+      ? { type: "son", ...presenterSonOuvert(cible) }
+      : {
+          type: "projet",
+          id: cible.projet.id,
+          titre: cible.projet.titre,
+          typeProjet: cible.projet.type,
+          sons: cible.sons.map(presenterSonOuvert),
+        };
+  // openapi-typescript type le discriminant d'après le nom du schéma (CibleSon) au lieu de
+  // sa constante « son » : le schéma, lui, attend « son », vérifié par les tests de contrat.
+  return corps as unknown as CibleOuverteContrat;
+}
+
+/** Où commenter : le son du lien, ou, pour un projet, un gabarit à compléter par le son écouté. */
+function lienCommentaires(vue: VuePartageOuvert): { readonly href: string } | undefined {
+  const { partage, cible } = vue;
+  if (!partage.commentairesAutorises) return undefined;
+  if (cible.type === "projet") return { href: "/v1/sons/{sonId}/commentaires" };
+  return cible.son.commentairesAutorises
+    ? { href: `/v1/sons/${cible.son.id}/commentaires` }
+    : undefined;
+}
+
+/** Ligne 57 : ce que voit le proche, avec les liens hypermédia pour écouter et commenter. */
+export function presenterPartageOuvert(vue: VuePartageOuvert): CorpsReponse<"ouvrirPartage", 200> {
+  const { partage, artiste } = vue;
+  const commentaires = lienCommentaires(vue);
   return {
     artiste: { slug: artiste.slug, nomScene: artiste.nomScene },
-    // openapi-typescript type le discriminant d'après le nom du schéma (CibleSon) au lieu de
-    // sa constante « son » : le schéma, lui, attend « son », vérifié par les tests de contrat.
-    cible: cible as unknown as CorpsReponse<"ouvrirPartage", 200>["cible"],
+    cible: presenterCible(vue.cible),
     expireLe: dateOuNull(partage.expireLe),
     aveugle: partage.aveugle,
     anonymatAutorise: partage.anonymatAutorise,
     commentairesAutorises: partage.commentairesAutorises,
     liens: {
       ecouter: { href: "/v1/ecoutes", methode: "POST" },
-      ...(partage.commentairesAutorises && son.commentairesAutorises
-        ? { commentaires: { href: `/v1/sons/${son.id}/commentaires` } }
-        : {}),
+      ...(commentaires === undefined ? {} : { commentaires }),
       ...(partage.sondageId === null
         ? {}
         : { sondage: { href: `/v1/sondages/${partage.sondageId}` } }),

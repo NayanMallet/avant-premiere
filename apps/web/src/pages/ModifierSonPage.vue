@@ -11,7 +11,7 @@ const routeur = useRouter();
 <template>
   <EditionSon :id="id" @supprime="routeur.push('/sons')">
     <template #partages="{ sonId, titre, pret }">
-      <PanneauPartages :son-id="sonId" :titre="titre" :pret="pret" />
+      <PanneauPartages :cible="{ type: 'son', id: sonId }" :titre="titre" :pret="pret" />
     </template>
   </EditionSon>
 </template>

@@ -11,6 +11,7 @@ import type {
   DepotCommentaires,
   DepotInvites,
   DepotPartages,
+  DepotProjets,
   DepotSons,
   DepotVotes,
   FiltresCommentaires,
@@ -46,6 +47,7 @@ export class ListerCommentaires {
       readonly sons: DepotSons;
       readonly partages: DepotPartages;
       readonly invites: DepotInvites;
+      readonly projets: DepotProjets;
       readonly commentaires: DepotCommentaires;
       readonly votes: DepotVotes;
       readonly horloge: Horloge;

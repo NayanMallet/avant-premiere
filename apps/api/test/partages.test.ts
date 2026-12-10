@@ -276,3 +276,74 @@ describe("écoutes (lignes 61 à 64)", () => {
     verifierContrat("enregistrerSegment", reponse);
   });
 });
+
+describe("un projet partagé (lignes 55, 57 et 61, cible projet)", () => {
+  async function projetPartage(): Promise<{ jeton: string; ecarte: Son }> {
+    const { son: ecarte } = await api.monde.son(artiste, { titre: "Brume" });
+    const cree = await requete("POST", "/v1/projets", { titre: "Avant l'aube", type: "ep" });
+    const { id } = cree.json<{ id: string }>();
+    await requete("PUT", `/v1/projets/${id}/sons`, {
+      sons: [
+        { sonId: son.id, decision: "retenu" },
+        { sonId: ecarte.id, decision: "ecarte" },
+      ],
+    });
+    const partage = await requete("POST", "/v1/partages", { cible: { type: "projet", id } });
+    expect(partage.statusCode).toBe(201);
+    expect(partage.json()).toMatchObject({ cible: { type: "projet", id } });
+    verifierContrat("creerPartage", partage);
+    return { jeton: partage.json<{ jeton: string }>().jeton, ecarte };
+  }
+
+  it("200 : le projet, ses sons non écartés et le gabarit des commentaires", async () => {
+    const { jeton } = await projetPartage();
+
+    const reponse = await requete("GET", `/v1/partages/${jeton}`, undefined, {});
+
+    expect(reponse.statusCode).toBe(200);
+    expect(reponse.json()).toMatchObject({
+      cible: {
+        type: "projet",
+        titre: "Avant l'aube",
+        typeProjet: "ep",
+        sons: [{ id: son.id, titre: son.titre, dureeMs: 192_000 }],
+      },
+      liens: { commentaires: { href: "/v1/sons/{sonId}/commentaires" } },
+    });
+    verifierContrat("ouvrirPartage", reponse);
+  });
+
+  it("201 pour écouter un son du projet, 404 pour un son écarté ; 404 pour le projet d'un autre", async () => {
+    const { jeton, ecarte } = await projetPartage();
+    const reponse = await requete("POST", "/v1/invites", { jetonPartage: jeton }, {});
+    const invite = cookie(reponse, "invite") ?? "";
+
+    const ouverte = await requete(
+      "POST",
+      "/v1/ecoutes",
+      { sonId: son.id, jetonPartage: jeton },
+      {
+        invite,
+      },
+    );
+    expect(ouverte.statusCode).toBe(201);
+    const refusee = await requete(
+      "POST",
+      "/v1/ecoutes",
+      { sonId: ecarte.id, jetonPartage: jeton },
+      { invite },
+    );
+    expect(refusee.statusCode).toBe(404);
+
+    const autre = await connecterArtiste(api, "autre@example.com");
+    const projet = await requete(
+      "POST",
+      "/v1/projets",
+      { titre: "EP", type: "ep" },
+      { session: autre.session },
+    );
+    const { id } = projet.json<{ id: string }>();
+    const etranger = await requete("POST", "/v1/partages", { cible: { type: "projet", id } });
+    expect(etranger.statusCode).toBe(404);
+  });
+});
