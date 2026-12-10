@@ -2,6 +2,7 @@ import { AdresseDejaPrise, EmailDejaUtilise } from "../../src/domain/erreurs.js"
 import { decalage, etatPartage } from "../../src/index.js";
 
 import { CommentairesEnMemoire, SondagesEnMemoire, VotesEnMemoire } from "./avis-en-memoire.js";
+import { ProjetsEnMemoire, StatistiquesEnMemoire } from "./projets-en-memoire.js";
 
 import type {
   DemandeLien,
@@ -338,7 +339,10 @@ const COMPARER_SONS: Readonly<Record<FiltresSons["tri"], (a: Son, b: Son) => num
 export class SonsEnMemoire implements DepotSons {
   readonly lignes = new Map<IdSon, Son>();
 
-  constructor(private readonly versions: VersionsEnMemoire) {}
+  constructor(
+    private readonly versions: VersionsEnMemoire,
+    private readonly projets: ProjetsEnMemoire,
+  ) {}
 
   ajouter(son: Son): Promise<void> {
     this.lignes.set(son.id, son);
@@ -364,6 +368,7 @@ export class SonsEnMemoire implements DepotSons {
 
   supprimer(id: IdSon): Promise<void> {
     this.lignes.delete(id);
+    this.projets.oublierSon(id);
     for (const version of [...this.versions.lignes.values()]) {
       if (version.sonId === id) this.versions.lignes.delete(version.id);
     }
@@ -377,8 +382,10 @@ export class SonsEnMemoire implements DepotSons {
       .map((son) => this.resumer(son))
       .filter(
         (resume) =>
-          // Aucun projet avant le jalon M5 : un filtre par projet ne garde rien.
-          filtres.projetId === undefined &&
+          (filtres.projetId === undefined ||
+            (this.projets.sons.get(filtres.projetId) ?? []).some(
+              (entree) => entree.sonId === resume.son.id,
+            )) &&
           (filtres.visibilite === undefined || resume.son.visibilite === filtres.visibilite) &&
           (filtres.statut === undefined || resume.statut === filtres.statut) &&
           (recherche === undefined ||
@@ -391,6 +398,15 @@ export class SonsEnMemoire implements DepotSons {
       elements: resumes.slice(debut, debut + page.limit),
       total: resumes.length,
     });
+  }
+
+  listerParIds(artisteId: IdCompte, ids: readonly IdSon[]): Promise<readonly Son[]> {
+    return Promise.resolve(
+      ids.flatMap((id) => {
+        const son = this.lignes.get(id);
+        return son?.artisteId === artisteId ? [son] : [];
+      }),
+    );
   }
 
   private resumer(son: Son): ResumeSon {
@@ -416,10 +432,22 @@ export class DepotsEnMemoire implements Depots, UniteDeTravail {
   readonly segments = new SegmentsEnMemoire();
   readonly artistes = new ArtistesEnMemoire();
   readonly versions = new VersionsEnMemoire();
-  readonly sons = new SonsEnMemoire(this.versions);
+  readonly projets = new ProjetsEnMemoire();
+  readonly sons = new SonsEnMemoire(this.versions, this.projets);
   readonly commentaires = new CommentairesEnMemoire();
   readonly votes = new VotesEnMemoire();
   readonly sondages = new SondagesEnMemoire(this.votes);
+  readonly statistiques = new StatistiquesEnMemoire({
+    ecoutes: this.ecoutes,
+    segments: this.segments,
+    invites: this.invites,
+    sondages: this.sondages,
+    votes: this.votes,
+    versionsDuSon: (sonId) =>
+      [...this.versions.lignes.values()]
+        .filter((version) => version.sonId === sonId)
+        .map((version) => version.id),
+  });
 
   /** Pas de vraie transaction en mémoire : les tests d'intégration de l'infra la prouvent. */
   executer<T>(travail: (depots: Depots) => Promise<T>): Promise<T> {

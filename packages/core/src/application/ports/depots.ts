@@ -5,10 +5,12 @@ import type { Ecoute, Segment } from "../../domain/ecoutes/ecoute.js";
 import type { Invite } from "../../domain/invites/invite.js";
 import type { DemandeLien } from "../../domain/partages/demande-lien.js";
 import type { Partage, TypeCible } from "../../domain/partages/partage.js";
+import type { Projet, SonDuProjet, TriProjets, TypeProjet } from "../../domain/projets/projet.js";
 import type { LienConnexion } from "../../domain/sessions/lien-connexion.js";
 import type { Session } from "../../domain/sessions/session.js";
 import type { Sondage, StatutSondage, Vote } from "../../domain/sondages/sondage.js";
 import type { Son, TriSons, Visibilite } from "../../domain/sons/son.js";
+import type { EcouteObservee } from "../../domain/statistiques/calculs.js";
 import type { Email } from "../../domain/valeurs/email.js";
 import type {
   IdCommentaire,
@@ -224,6 +226,8 @@ export interface DepotSons {
   supprimer(id: IdSon): Promise<void>;
   /** Les sons d'un artiste, et seulement les siens (OWASP API1). */
   lister(artisteId: IdCompte, filtres: FiltresSons, page: Page): Promise<PageDe<ResumeSon>>;
+  /** Parmi ces identifiants, les sons de cet artiste ; les autres sont ignorés. */
+  listerParIds(artisteId: IdCompte, ids: readonly IdSon[]): Promise<readonly Son[]>;
 }
 
 export interface DepotVersions {
@@ -232,6 +236,48 @@ export interface DepotVersions {
   listerDuSon(sonId: IdSon): Promise<readonly Version[]>;
   enregistrer(version: Version): Promise<void>;
   supprimer(id: IdVersion): Promise<void>;
+}
+
+export interface FiltresProjets {
+  readonly type?: TypeProjet;
+  readonly tri: TriProjets;
+}
+
+/** Une ligne de la liste des projets : le projet et son nombre de sons. */
+export interface ResumeProjet {
+  readonly projet: Projet;
+  readonly sons: number;
+}
+
+export interface DepotProjets {
+  ajouter(projet: Projet): Promise<void>;
+  trouverParId(id: IdProjet): Promise<Projet | null>;
+  enregistrer(projet: Projet): Promise<void>;
+  /** Supprime le projet et sa liste ; les sons restent dans la bibliothèque (ligne 47). */
+  supprimer(id: IdProjet): Promise<void>;
+  lister(artisteId: IdCompte, filtres: FiltresProjets, page: Page): Promise<PageDe<ResumeProjet>>;
+  /** Les sons du projet, dans l'ordre de leur position. */
+  listerSons(projetId: IdProjet): Promise<readonly SonDuProjet[]>;
+  /** Remplace toute la liste (ligne 50). */
+  remplacerSons(projetId: IdProjet, sons: readonly SonDuProjet[]): Promise<void>;
+  /** Les projets qui contiennent ce son, les plus récents d'abord (ligne 35). */
+  projetsDuSon(sonId: IdSon): Promise<readonly Projet[]>;
+}
+
+/** Une période de statistiques (`?depuis`, `?jusqu_a`) ; une borne absente n'en limite pas. */
+export interface Periode {
+  readonly depuis: Date | null;
+  readonly jusqua: Date | null;
+}
+
+/** Lecture seule : les données brutes dont les statistiques sont tirées. */
+export interface DepotStatistiques {
+  /** Les écoutes de ces sons ouvertes dans la période, passages dans l'ordre de réception. */
+  ecoutes(sonIds: readonly IdSon[], periode: Periode): Promise<readonly EcouteObservee[]>;
+  /** Les votes des options qui désignent une version ou un extrait de chacun de ces sons. */
+  votesParSon(sonIds: readonly IdSon[]): Promise<ReadonlyMap<IdSon, number>>;
+  /** Les votes des options qui désignent chaque version de ce son. */
+  votesParVersion(sonId: IdSon): Promise<ReadonlyMap<IdVersion, number>>;
 }
 
 export interface Depots {
@@ -249,6 +295,8 @@ export interface Depots {
   readonly commentaires: DepotCommentaires;
   readonly sondages: DepotSondages;
   readonly votes: DepotVotes;
+  readonly projets: DepotProjets;
+  readonly statistiques: DepotStatistiques;
 }
 
 /**

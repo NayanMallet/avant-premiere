@@ -8,11 +8,12 @@ import type { CompteConnecte, Identite } from "../identite.js";
 import type { DepotSons, DepotVersions } from "../ports/depots.js";
 
 /** Créer un son ou un projet est réservé aux artistes (OWASP API5). */
-export function exigerArtiste(identite: Identite): CompteConnecte {
+export function exigerArtiste(
+  identite: Identite,
+  detail = "Seul un compte d'artiste peut importer des sons.",
+): CompteConnecte {
   const compte = exigerCompte(identite);
-  if (compte.role !== "artiste") {
-    throw new AccesRefuse("Seul un compte d'artiste peut importer des sons.");
-  }
+  if (compte.role !== "artiste") throw new AccesRefuse(detail);
   return compte;
 }
 
