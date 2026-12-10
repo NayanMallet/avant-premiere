@@ -1,6 +1,22 @@
 import {
+  adressesCandidates,
   CreerCompte,
   CreerInvite,
+  CreerSon,
+  CreerVersion,
+  DeposerAudio,
+  DeposerPochetteSon,
+  GenererFormeOnde,
+  LireSon,
+  LireVersion,
+  ListerSons,
+  ListerVersions,
+  ModifierSon,
+  ModifierVersion,
+  OrdonnerVersions,
+  SupprimerSon,
+  SupprimerVersion,
+  TraiterAudio,
   DemanderLienConnexion,
   FermerSession,
   Identifier,
@@ -14,14 +30,28 @@ import {
 import { DepotsEnMemoire } from "./depots-en-memoire.js";
 import {
   ADRESSES_WEB_TEST,
+  AnalyseurFactice,
+  FileEnMemoire,
   HacheurFactice,
   HorlogeFixe,
   IdsSequentiels,
   JetonsPrevisibles,
   MessagerieEnMemoire,
+  ReceptionEnMemoire,
+  StockageEnMemoire,
+  TraitementFactice,
 } from "./services.js";
 
-import type { AccesPartage, Compte, Email, Prenom } from "../../src/index.js";
+import type {
+  AccesPartage,
+  Compte,
+  CompteConnecte,
+  Email,
+  Identite,
+  Prenom,
+  Son,
+  Version,
+} from "../../src/index.js";
 
 export const MOT_DE_PASSE_TEST = "une phrase de passe solide";
 export const JETON_PARTAGE_TEST = "Xk9fQ2vR7tLm4NaB8cWz3Q";
@@ -38,6 +68,11 @@ export class Monde {
   readonly hacheur = new HacheurFactice();
   readonly messagerie = new MessagerieEnMemoire();
   readonly adresses = ADRESSES_WEB_TEST;
+  readonly stockage = new StockageEnMemoire(this.horloge);
+  readonly reception = new ReceptionEnMemoire();
+  readonly analyseur = new AnalyseurFactice();
+  readonly traitement = new TraitementFactice();
+  readonly taches = new FileEnMemoire();
 
   private readonly dependances = {
     comptes: this.depots.comptes,
@@ -45,6 +80,14 @@ export class Monde {
     liensConnexion: this.depots.liensConnexion,
     invites: this.depots.invites,
     partages: this.depots.partages,
+    artistes: this.depots.artistes,
+    sons: this.depots.sons,
+    versions: this.depots.versions,
+    stockage: this.stockage,
+    reception: this.reception,
+    analyseur: this.analyseur,
+    traitement: this.traitement,
+    taches: this.taches,
     uniteDeTravail: this.depots,
     horloge: this.horloge,
     ids: this.ids,
@@ -65,6 +108,25 @@ export class Monde {
     identifier: new Identifier(this.dependances),
     creerInvite: new CreerInvite(this.dependances),
     modifierMonInvite: new ModifierMonInvite(this.dependances),
+    creerSon: new CreerSon(this.dependances),
+    listerSons: new ListerSons(this.dependances),
+    lireSon: new LireSon(this.dependances),
+    modifierSon: new ModifierSon(this.dependances),
+    supprimerSon: new SupprimerSon(this.dependances),
+    deposerPochetteSon: new DeposerPochetteSon(this.dependances),
+    listerVersions: new ListerVersions(this.dependances),
+    creerVersion: new CreerVersion(this.dependances),
+    deposerAudio: new DeposerAudio(this.dependances),
+    lireVersion: new LireVersion(this.dependances),
+    modifierVersion: new ModifierVersion(this.dependances),
+    supprimerVersion: new SupprimerVersion(this.dependances),
+    ordonnerVersions: new OrdonnerVersions(this.dependances),
+  };
+
+  /** Les tâches du worker, câblées comme dans sa racine de composition. */
+  readonly worker = {
+    traiterAudio: new TraiterAudio(this.dependances),
+    genererFormeOnde: new GenererFormeOnde(this.dependances),
   };
 
   /** Un compte inscrit (artiste par défaut, avec MOT_DE_PASSE_TEST). */
@@ -82,6 +144,70 @@ export class Monde {
     };
     await this.depots.comptes.ajouter(compte);
     return compte;
+  }
+
+  /** Un artiste inscrit, avec son profil public (créé avec le compte). */
+  async artiste(surcharges: Partial<Compte> = {}): Promise<Compte> {
+    const compte = await this.compte({ role: "artiste", ...surcharges });
+    await this.depots.artistes.ajouterAvecAdresseLibre(
+      { compteId: compte.id, nomScene: compte.prenom, creeLe: compte.creeLe },
+      adressesCandidates(compte.id, compte.prenom),
+    );
+    return compte;
+  }
+
+  /** L'identité d'une personne connectée avec ce compte. */
+  connecte(compte: Compte): Identite {
+    const connecte: CompteConnecte = {
+      id: compte.id,
+      role: compte.role,
+      sessionId: "se_00000000000000000000000000",
+      sessionExpireLe: this.horloge.maintenant(),
+      sessionProlongee: false,
+    };
+    return { compte: connecte, invite: null };
+  }
+
+  /** Un son de l'artiste, dont la version principale est prête (192 s). */
+  async son(
+    artiste: Compte,
+    surcharges: Partial<Son> = {},
+    principale: Partial<Version> = {},
+  ): Promise<{ son: Son; principale: Version }> {
+    const { son } = await this.casDUsage.creerSon.executer(
+      { titre: "Minuit sur la Garonne", visibilite: "privee" },
+      this.connecte(artiste),
+    );
+    const modifie = { ...son, ...surcharges };
+    await this.depots.sons.enregistrer(modifie);
+    const version = await this.version(modifie, {
+      id: son.versionPrincipaleId,
+      position: 0,
+      ...principale,
+    });
+    return { son: modifie, principale: version };
+  }
+
+  /** Une version prête d'un son (remplace la version de même identifiant). */
+  version(son: Son, surcharges: Partial<Version> = {}): Promise<Version> {
+    const id = surcharges.id ?? this.ids.generer("version");
+    const version: Version = {
+      id,
+      sonId: son.id,
+      libelle: "Mix 1",
+      position: this.depots.versions.lignes.size,
+      statut: "pret",
+      dureeMs: 192_000,
+      cleOriginal: `sons/${son.id}/versions/${id}/original`,
+      cleEcoute: `sons/${son.id}/versions/${id}/ecoute.m4a`,
+      cleFormeOnde: null,
+      messageEchec: null,
+      ecouteeLe: null,
+      ajouteeLe: this.horloge.maintenant(),
+      ...surcharges,
+    };
+    this.depots.versions.lignes.set(id, version);
+    return Promise.resolve(version);
   }
 
   /** Un partage ; renvoie son jeton en clair, comme le présenterait le lien. */

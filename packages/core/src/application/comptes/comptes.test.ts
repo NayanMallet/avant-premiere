@@ -34,6 +34,31 @@ describe("créer un compte (ligne 1)", () => {
     expect(monde.messagerie.liensConnexion).toHaveLength(0);
   });
 
+  it("crée le profil public d'un artiste, à une adresse libre", async () => {
+    await monde.artiste({ email: "autre@example.com" as never, prenom: "Chloé" as never });
+    const { compte } = await monde.casDUsage.creerCompte.executer(
+      {
+        email: "chloe@example.com",
+        prenom: "Chloé",
+        role: "artiste",
+        motDePasse: "une phrase de passe solide",
+      },
+      ANONYME,
+    );
+
+    const profil = monde.depots.artistes.lignes.get(compte.id);
+    expect(profil?.nomScene).toBe("Chloé");
+    expect(profil?.slug).toMatch(/^chloe-[0-9a-z]{4}$/u);
+  });
+
+  it("ne crée pas de profil public pour un auditeur", async () => {
+    await monde.casDUsage.creerCompte.executer(
+      { email: "lea@example.com", prenom: "Léa", role: "auditeur" },
+      ANONYME,
+    );
+    expect(monde.depots.artistes.lignes.size).toBe(0);
+  });
+
   it("crée un auditeur sans mot de passe et lui envoie un lien de connexion", async () => {
     const { compte, lienEnvoye } = await monde.casDUsage.creerCompte.executer(
       { email: "lea@example.com", prenom: "Léa", role: "auditeur" },

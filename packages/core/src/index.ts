@@ -3,6 +3,12 @@
  * adaptateurs (infra) ont le droit d'importer.
  */
 export * from "./domain/erreurs.js";
+export * from "./domain/artistes/artiste.js";
+export * from "./domain/audio/forme-onde.js";
+export * from "./domain/fichiers/signatures.js";
+export * from "./domain/sons/son.js";
+export * from "./domain/versions/version.js";
+export * from "./domain/valeurs/slug.js";
 export * from "./domain/comptes/compte.js";
 export * from "./domain/invites/invite.js";
 export * from "./domain/partages/partage.js";
@@ -14,6 +20,8 @@ export * from "./domain/valeurs/mot-de-passe.js";
 export * from "./domain/valeurs/prenom.js";
 
 export * from "./application/identite.js";
+export * from "./application/pagination.js";
+export * from "./application/taches.js";
 export type * from "./application/ports/depots.js";
 export type * from "./application/ports/services.js";
 
@@ -28,3 +36,20 @@ export * from "./application/sessions/fermer-session.js";
 export * from "./application/sessions/identifier.js";
 export * from "./application/sessions/ouvrir-session.js";
 export * from "./application/sessions/utiliser-lien-connexion.js";
+
+export * from "./application/sons/creer-son.js";
+export * from "./application/sons/deposer-pochette.js";
+export * from "./application/sons/lire-son.js";
+export * from "./application/sons/lister-sons.js";
+export * from "./application/sons/modifier-son.js";
+export * from "./application/sons/supprimer-son.js";
+export type * from "./application/sons/vues.js";
+export * from "./application/versions/creer-version.js";
+export * from "./application/versions/deposer-audio.js";
+export * from "./application/versions/lister-versions.js";
+export * from "./application/versions/lire-version.js";
+export * from "./application/versions/modifier-version.js";
+export * from "./application/versions/ordonner-versions.js";
+export * from "./application/versions/supprimer-version.js";
+export * from "./application/audio/generer-forme-onde.js";
+export * from "./application/audio/traiter-audio.js";
