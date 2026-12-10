@@ -74,6 +74,14 @@ Compte:
       type: string
       format: date-time
       maxLength: 35
+    artiste:
+      description: >-
+        Le profil public d'un artiste (adresse de sa page et nom de scène) ; null
+        pour un auditeur. Ajout au contrat v1.1 (écart M6d) : sans lui, l'artiste
+        ne peut pas retrouver l'adresse de sa propre page (écran 11).
+      oneOf:
+        - $ref: ./communs.yaml#/ArtisteResume
+        - type: "null"
   additionalProperties: false
 ResumeCompte:
   type: object

@@ -7188,6 +7188,27 @@ components:
         - fr
         - en
         - es
+    Slug:
+      type: string
+      description: 'Adresse de page : minuscules, chiffres et tirets.'
+      minLength: 2
+      maxLength: 40
+      pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+    ArtisteResume:
+      type: object
+      required:
+        - slug
+        - nomScene
+      properties:
+        slug:
+          $ref: '#/components/schemas/Slug'
+        nomScene:
+          type: string
+          description: Nom de scène.
+          minLength: 1
+          maxLength: 60
+          pattern: ^[^\x00-\x1F\x7F]*$
+      additionalProperties: false
     Compte:
       type: object
       required:
@@ -7217,6 +7238,11 @@ components:
           type: string
           format: date-time
           maxLength: 35
+        artiste:
+          description: 'Le profil public d''un artiste (adresse de sa page et nom de scène) ; null pour un auditeur. Ajout au contrat v1.1 (écart M6d) : sans lui, l''artiste ne peut pas retrouver l''adresse de sa propre page (écran 11).'
+          oneOf:
+            - $ref: '#/components/schemas/ArtisteResume'
+            - type: 'null'
       additionalProperties: false
     Lien:
       type: object
@@ -7622,27 +7648,6 @@ components:
       minLength: 29
       maxLength: 29
       pattern: ^so_[0-7][0-9a-hjkmnp-tv-z]{25}$
-    Slug:
-      type: string
-      description: 'Adresse de page : minuscules, chiffres et tirets.'
-      minLength: 2
-      maxLength: 40
-      pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
-    ArtisteResume:
-      type: object
-      required:
-        - slug
-        - nomScene
-      properties:
-        slug:
-          $ref: '#/components/schemas/Slug'
-        nomScene:
-          type: string
-          description: Nom de scène.
-          minLength: 1
-          maxLength: 60
-          pattern: ^[^\x00-\x1F\x7F]*$
-      additionalProperties: false
     IdVersion:
       type: string
       description: 'Identifiant d''une version : TypeID préfixé « v_ », non devinable.'
