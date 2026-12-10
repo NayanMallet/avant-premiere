@@ -5,6 +5,7 @@ import { DepotEcoutesDrizzle, DepotSegmentsDrizzle } from "./ecoutes.js";
 import { DepotInvitesDrizzle } from "./invites.js";
 import { DepotLiensConnexionDrizzle } from "./liens-connexion.js";
 import { DepotDemandesLienDrizzle, DepotPartagesDrizzle } from "./partages.js";
+import { DepotPreferencesDrizzle } from "./preferences.js";
 import { DepotProjetsDrizzle } from "./projets.js";
 import { DepotSessionsDrizzle } from "./sessions.js";
 import { DepotSondagesDrizzle, DepotVotesDrizzle } from "./sondages.js";
@@ -34,6 +35,7 @@ export function depotsDrizzle(executeur: Executeur): Depots {
     votes: new DepotVotesDrizzle(executeur),
     projets: new DepotProjetsDrizzle(executeur),
     statistiques: new DepotStatistiquesDrizzle(executeur),
+    preferences: new DepotPreferencesDrizzle(executeur),
   };
 }
 

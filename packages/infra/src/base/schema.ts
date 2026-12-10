@@ -14,7 +14,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-import type { Passage, Section } from "@avant-premiere/core";
+import type { Passage, Preferences, PreferencesNotifications, Section } from "@avant-premiere/core";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 /** Toutes les dates sont stockées avec fuseau (timestamptz). */
@@ -164,6 +164,19 @@ export const artistes = pgTable("artistes", {
   slug: text().notNull().unique("artistes_slug_unique"),
   nomScene: text().notNull(),
   creeLe: date().notNull(),
+});
+
+/**
+ * Préférences d'un compte (lignes 11 à 14), en JSON : elles se lisent et
+ * s'écrivent toujours en entier, et le cœur les valide avant. Une colonne
+ * vide : valeurs par défaut.
+ */
+export const preferences = pgTable("preferences", {
+  compteId: text()
+    .primaryKey()
+    .references(() => comptes.id, { onDelete: "cascade" }),
+  preferences: jsonb().$type<Preferences>(),
+  notifications: jsonb().$type<PreferencesNotifications>(),
 });
 
 const VISIBILITES = ["privee", "publique", "programmee"] as const;

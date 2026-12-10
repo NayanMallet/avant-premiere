@@ -43,6 +43,13 @@
       "when": 1796909130226,
       "tag": "0005_partager-projets",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796911397233,
+      "tag": "0006_ajouter-preferences",
+      "breakpoints": true
     }
   ]
 }

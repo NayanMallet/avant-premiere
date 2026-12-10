@@ -1,4 +1,8 @@
-import { EmailDejaUtilise } from "@avant-premiere/core";
+import {
+  EmailDejaUtilise,
+  PREFERENCES_NOTIFICATIONS_PAR_DEFAUT,
+  PREFERENCES_PAR_DEFAUT,
+} from "@avant-premiere/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { artistes, partages, sons } from "../../src/base/schema.js";
@@ -210,6 +214,31 @@ describe("dépôts des partages et des invités", () => {
     await depots.invites.enregistrer(modifie);
     await expect(depots.invites.trouverParId(invite.id)).resolves.toEqual(modifie);
     await expect(depots.invites.trouverParEmpreinte("inconnu")).resolves.toBeNull();
+  });
+});
+
+describe("dépôt des préférences", () => {
+  it("crée la ligne à la première écriture, puis remplace chaque moitié à part", async () => {
+    const { id } = compte();
+    await depots.comptes.ajouter(compte({ id }));
+    await expect(depots.preferences.lire(id)).resolves.toBeNull();
+    await expect(depots.preferences.lireNotifications(id)).resolves.toBeNull();
+
+    await depots.preferences.enregistrerNotifications(id, PREFERENCES_NOTIFICATIONS_PAR_DEFAUT);
+    await expect(depots.preferences.lire(id)).resolves.toBeNull();
+
+    const reglees = {
+      ...PREFERENCES_PAR_DEFAUT,
+      partages: { ...PREFERENCES_PAR_DEFAUT.partages, ecoutesMax: null },
+    };
+    await depots.preferences.enregistrer(id, PREFERENCES_PAR_DEFAUT);
+    await depots.preferences.enregistrer(id, reglees);
+    await expect(depots.preferences.lire(id)).resolves.toEqual(reglees);
+
+    const sansHeuresCalmes = { ...PREFERENCES_NOTIFICATIONS_PAR_DEFAUT, heuresCalmes: null };
+    await depots.preferences.enregistrerNotifications(id, sansHeuresCalmes);
+    await expect(depots.preferences.lireNotifications(id)).resolves.toEqual(sansHeuresCalmes);
+    await expect(depots.preferences.lire(id)).resolves.toEqual(reglees);
   });
 });
 
