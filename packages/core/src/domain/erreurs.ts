@@ -285,3 +285,56 @@ export class VersionInconnue extends ErreurMetier {
     super("Cette version n'existe pas pour ce son.");
   }
 }
+
+/** R15 : le partage, ou le son, n'accepte pas de commentaires. */
+export class CommentairesDesactives extends ErreurMetier {
+  readonly slug = "commentaires-desactives";
+
+  constructor() {
+    super("Les commentaires sont désactivés pour ce son.");
+  }
+}
+
+/** R1 : un seul vote par personne et par sondage ; il se change, il ne s'ajoute pas. */
+export class DejaVote extends ErreurMetier {
+  readonly slug = "deja-vote";
+
+  constructor() {
+    super("Tu as déjà voté : tu peux changer ton vote.");
+  }
+}
+
+/** R2 : un sondage clos n'accepte plus de vote ni de changement. */
+export class SondageClos extends ErreurMetier {
+  readonly slug = "sondage-clos";
+
+  constructor() {
+    super("Ce sondage est clos : il n'accepte plus de vote.");
+  }
+}
+
+export class SondageDejaClos extends ErreurMetier {
+  readonly slug = "sondage-deja-clos";
+
+  constructor() {
+    super("Ce sondage est déjà clos.");
+  }
+}
+
+/** Une option qui n'appartient pas au sondage. */
+export class OptionInconnue extends ErreurMetier {
+  readonly slug = "option-inconnue";
+
+  constructor() {
+    super("Cette option ne fait pas partie du sondage.");
+  }
+}
+
+/** R3 : les résultats « après vote » ne se voient qu'une fois son propre vote donné. */
+export class ResultatsNonVisibles extends ErreurMetier {
+  readonly slug = "resultats-non-visibles";
+
+  constructor() {
+    super("Vote d'abord : les résultats s'affichent ensuite.");
+  }
+}

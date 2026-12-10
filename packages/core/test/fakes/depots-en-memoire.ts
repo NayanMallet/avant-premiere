@@ -1,6 +1,8 @@
 import { AdresseDejaPrise, EmailDejaUtilise } from "../../src/domain/erreurs.js";
 import { decalage, etatPartage } from "../../src/index.js";
 
+import { CommentairesEnMemoire, SondagesEnMemoire, VotesEnMemoire } from "./avis-en-memoire.js";
+
 import type {
   DemandeLien,
   DepotDemandesLien,
@@ -151,6 +153,17 @@ export class InvitesEnMemoire implements DepotInvites {
 export class PartagesEnMemoire implements DepotPartages {
   /** Indexés par empreinte du jeton, comme en base. */
   readonly lignes = new Map<string, Partage>();
+
+  constructor(private readonly ecoutes: EcoutesEnMemoire) {}
+
+  ecoutesParCompte(compteId: IdCompte): Promise<readonly Partage[]> {
+    const ids = new Set(
+      [...this.ecoutes.lignes.values()]
+        .filter((ecoute) => ecoute.compteId === compteId)
+        .map((ecoute) => ecoute.partageId),
+    );
+    return Promise.resolve([...this.lignes.values()].filter((partage) => ids.has(partage.id)));
+  }
 
   ajouter(partage: Partage): Promise<void> {
     this.lignes.set(partage.empreinteJeton, partage);
@@ -397,13 +410,16 @@ export class DepotsEnMemoire implements Depots, UniteDeTravail {
   readonly sessions = new SessionsEnMemoire();
   readonly liensConnexion = new LiensConnexionEnMemoire();
   readonly invites = new InvitesEnMemoire();
-  readonly partages = new PartagesEnMemoire();
-  readonly demandesLien = new DemandesLienEnMemoire();
   readonly ecoutes = new EcoutesEnMemoire();
+  readonly partages = new PartagesEnMemoire(this.ecoutes);
+  readonly demandesLien = new DemandesLienEnMemoire();
   readonly segments = new SegmentsEnMemoire();
   readonly artistes = new ArtistesEnMemoire();
   readonly versions = new VersionsEnMemoire();
   readonly sons = new SonsEnMemoire(this.versions);
+  readonly commentaires = new CommentairesEnMemoire();
+  readonly votes = new VotesEnMemoire();
+  readonly sondages = new SondagesEnMemoire(this.votes);
 
   /** Pas de vraie transaction en mémoire : les tests d'intégration de l'infra la prouvent. */
   executer<T>(travail: (depots: Depots) => Promise<T>): Promise<T> {

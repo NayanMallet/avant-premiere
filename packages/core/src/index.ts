@@ -14,6 +14,8 @@ export * from "./domain/invites/invite.js";
 export * from "./domain/partages/partage.js";
 export type * from "./domain/partages/demande-lien.js";
 export * from "./domain/ecoutes/ecoute.js";
+export * from "./domain/commentaires/commentaire.js";
+export * from "./domain/sondages/sondage.js";
 export * from "./domain/sessions/lien-connexion.js";
 export * from "./domain/sessions/session.js";
 export * from "./domain/valeurs/email.js";
