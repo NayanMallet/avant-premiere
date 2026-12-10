@@ -96,7 +96,20 @@ test de conformité.
 | M4h | Écran 1 : forme d'onde réelle sous le lecteur.                     | Frise en barres stables tirées de la version, curseur accessible par-dessus ; la forme d'onde calculée (M2) sera servie aux proches avec les statistiques (M5).   |
 | M4i | Ligne 65 : aucune limite de débit dédiée.                          | 30 commentaires par minute et par adresse, comme les autres écritures sensibles.                                                                                  |
 
-## 7. Cohérences vérifiées (pas d'écart)
+## 7. Choix faits en M5 (projets et statistiques)
+
+| #   | Écart                                                                                        | Choix retenu                                                                                                                         |
+| --- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| M5a | Le contrat nomme les chiffres (écoute complète, réécoutes, rétention, pic) sans les définir. | Définitions écrites et testées dans le domaine (ADR 0018) : 90 % de la durée couverts, recouvrement d'au moins 1 s, fenêtre de 15 s. |
+| M5b | Q7 en attente : pas de `reecoutes` sur la ligne 75.                                          | L'écran 3 additionne les réécoutes de la comparaison des versions (ligne 76), qui les porte.                                         |
+| M5c | Q3 en attente : écran 2 trié par écoute complète.                                            | Les quatre critères du contrat ; « global » par défaut, la colonne « Écoute complète » reste affichée.                               |
+| M5d | Ligne 51 : que deviennent les sons écartés au classement ?                                   | Ils n'y entrent pas ; ils restent dans la liste du projet avec leur décision.                                                        |
+| M5e | R8 : ce que bloque une tracklist validée.                                                    | La liste des sons et leurs décisions (409) ; le titre, la date et la pochette restent modifiables (ADR 0019).                        |
+| M5f | M3c : partager un projet (cible `projet`) et l'écran « projet partagé ».                     | Reporté à la suite de M5 : la cible répond encore 404.                                                                               |
+| M5g | M4h et Q5 : forme d'onde réelle et carte de chaleur pour les proches.                        | Reportées à la suite de M5 avec le partage de projet ; l'artiste voit déjà la carte de chaleur et la rétention (écran 3).            |
+| M5h | Écrans 2 et 3 : graphiques.                                                                  | Barres et courbe décoratives (`aria-hidden`) doublées d'un tableau de données dépliable, lu par les lecteurs d'écran.                |
+
+## 8. Cohérences vérifiées (pas d'écart)
 
 - Les ressources privées sans 401 dans la table répondent 404 à un anonyme :
   c'est la règle « 404 jamais 403 », pas un oubli.
