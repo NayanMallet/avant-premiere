@@ -18,6 +18,7 @@ test de conformité.
 | Q7  | Écran 3 : chiffre « Réécoutes : 58 ». Contrat (75) : pas de champ `reecoutes` dans les statistiques d'un son (présent dans la comparaison et le classement). | Ajouter `reecoutes` à la réponse de 75.                                                                                    |
 | Q8  | Ligne 1 : `jetonInvite` dans le corps, alors que le jeton d'appareil vit dans un cookie httpOnly que le front ne peut pas lire.                              | Le contrat le décrit comme l'identifiant de l'invité (`i_…`), pris en compte seulement s'il correspond au cookie présenté. |
 | Q9  | Licence du projet : à choisir (le contrat et `package.json` disent « tous droits réservés » en attendant).                                                   | Ajouter un fichier `LICENSE`.                                                                                              |
+| Q10 | Lignes 69 à 71 : un proche ne peut pas savoir pour quelle option il a voté (le `Vote` n'est rendu qu'à la création).                                         | Ajouter `monVote` (`optionId`) à `GET /sondages/{id}` pour un votant.                                                      |
 
 ## 2. Précisions apportées par le contrat OpenAPI (à reporter en v1.2)
 
@@ -81,7 +82,21 @@ test de conformité.
 | M3g | Le brief ne dit rien du stockage du jeton de partage.                            | Empreinte SHA-256 et copie chiffrée AES-256-GCM ; clé `CLE_CHIFFREMENT_JETONS` obligatoire en production, clé de développement publique sinon (ADR 0014).                                   |
 | M3h | Écran 1 : forme d'onde cliquable et carte de chaleur des réécoutes.              | Curseur de position accessible au clavier en M3 ; la forme d'onde (déjà calculée en M2) et la carte de chaleur (Q5) viennent avec les statistiques (M5).                                    |
 
-## 6. Cohérences vérifiées (pas d'écart)
+## 6. Choix faits en M4 (commentaires et sondages)
+
+| #   | Écart                                                              | Choix retenu                                                                                                                                                      |
+| --- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M4a | Lignes 65 à 71 : aucun jeton de partage dans les requêtes d'avis.  | L'accès se déduit de l'identité (invité rattaché à son partage, compte rattaché aux partages écoutés) ; un proche ne voit que les avis de son partage (ADR 0016). |
+| M4b | Ligne 55 : un partage dont la cible est un sondage.                | Le sondage voyage avec un partage de son (`sondageId`, écran 4) ; la cible `sondage` reste en 404 jusqu'à la page de sondage seule (M6).                          |
+| M4c | Q10 en attente : quel est mon vote ?                               | Le lien `changerVote` signale un vote existant ; le front retient l'option choisie le temps de la visite.                                                         |
+| M4d | Lignes 70 et 71 : l'artiste vote-t-il sur son propre sondage ?     | Non : `403 acces-refuse`, sans quoi il fausserait ses propres résultats (ADR 0017).                                                                               |
+| M4e | Ligne 67 : valeurs par défaut de `aveugle` et `resultatsVisibles`. | `aveugle: false` et `apres_vote`, comme l'interrupteur de l'écran 14.                                                                                             |
+| M4f | Ligne 66 sur un lien coupé ; ligne 69 sur un lien coupé.           | Lire les commentaires répond 404 (R11) ; lire le sondage répond 410 avec le slug du lien (R10), comme l'écoute.                                                   |
+| M4g | Écran 1 : un proche peut supprimer son commentaire.                | Le contrat ne dit pas à l'invité lesquels sont les siens : l'API sait supprimer (auteur ou artiste), le bouton attend `estAuteur` en v1.2.                        |
+| M4h | Écran 1 : forme d'onde réelle sous le lecteur.                     | Frise en barres stables tirées de la version, curseur accessible par-dessus ; la forme d'onde calculée (M2) sera servie aux proches avec les statistiques (M5).   |
+| M4i | Ligne 65 : aucune limite de débit dédiée.                          | 30 commentaires par minute et par adresse, comme les autres écritures sensibles.                                                                                  |
+
+## 7. Cohérences vérifiées (pas d'écart)
 
 - Les ressources privées sans 401 dans la table répondent 404 à un anonyme :
   c'est la règle « 404 jamais 403 », pas un oubli.
