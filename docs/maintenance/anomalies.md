@@ -84,3 +84,33 @@
 - **Non-régression** : « crée ses files, publie une tâche et n'en garde qu'une
   par version en attente » (`file.test.ts`, job CI `integration`).
 - **Statut** : corrigée.
+
+### A-003 : l'import de vrais fichiers WAV renvoie 415
+
+- **Détectée** le 10 décembre 2026 par un utilisateur (retour de recette sur
+  poste de développement), après fusion du jalon M2.
+- **Gravité** : majeure (l'import, première étape du parcours artiste, échoue
+  sans contournement ; le message accuse le fichier à tort).
+- **Environnement** : macOS, navigateur Chromium, API lancée par `pnpm dev`.
+- **Étapes** : écran 6 « Importer » ; déposer deux WAV de mixage
+  (31,9 Mo et 49,0 Mo).
+- **Attendu** : 201, son en « traitement ». **Obtenu** : 415 et « Refusé : Envoie
+  un fichier WAV, MP3, FLAC ou AIFF. »
+- **Analyse** : deux causes possibles, toutes deux corrigées.
+  1. `AnalyseurFfprobe` transformait toute erreur de ffprobe en
+     `FormatAudioNonSupporte` (415), y compris l'outil absent du PATH (ENOENT) :
+     sur un poste sans ffmpeg, chaque fichier était refusé. C'est la cause la plus
+     probable : les tests et la CI installent ffmpeg, le poste de l'utilisateur non.
+  2. La signature n'acceptait que l'en-tête `RIFF` ; les WAV `RF64` et `BW64`
+     écrits par certains logiciels audio étaient refusés.
+- **Correctif** : outil introuvable → `OutilAudioIntrouvable` (500, journalisé) ;
+  l'API et le worker refusent de démarrer sans ffprobe/ffmpeg, avec la commande
+  d'installation dans le message ; signatures RF64 et BW64 acceptées (commits
+  `ae4a999`, `5a47137`, `51ef529`, `f505a98`).
+- **Non-régression** : « signale ffprobe introuvable au lieu d'accuser le
+  fichier » et « refuse le démarrage quand un outil manque »
+  (`packages/infra/test/integration/audio.test.ts`) ; cas RF64 et BW64 dans
+  `packages/core/src/domain/fichiers/signatures.test.ts`.
+- **Leçon** : une erreur d'environnement ne doit jamais se déguiser en erreur
+  client ; les prérequis système sont vérifiés au démarrage.
+- **Statut** : corrigée, à confirmer par l'utilisateur sur son poste.
