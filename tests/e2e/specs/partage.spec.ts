@@ -30,11 +30,16 @@ test.describe("Écrans 4, 1 et 13 : partager un son, l'écouter, couper le lien"
 
     // Écran 1 : un proche, sans compte, dans un autre navigateur.
     const proche = await (await browser.newContext({ locale: "fr-FR" })).newPage();
+    // Dès sa première écoute, la frise tire ses barres de la vraie forme d'onde (M5k).
+    const formeOnde = proche.waitForResponse((reponse) =>
+      reponse.url().includes("/forme-onde.json"),
+    );
     await proche.goto(url);
     await expect(proche.getByRole("heading", { level: 1, name: "Minuit" })).toBeVisible();
     await verifierAccessibilite(proche, "Écouter un son partagé");
     await proche.getByRole("button", { name: "Écouter" }).click();
     await expect(proche.getByRole("button", { name: "Pause" })).toBeVisible();
+    expect((await formeOnde).ok()).toBe(true);
     await proche.getByRole("combobox", { name: "Version" }).selectOption({ label: "Mix 2" });
     await expect(proche.getByRole("button", { name: "Pause" })).toBeVisible();
     await expect(proche.getByRole("alert")).toHaveCount(0);
