@@ -3,11 +3,11 @@ import { routeDuContrat } from "../http/routes-contrat.js";
 import type { CasDUsage } from "../cas-d-usage.js";
 import type { CorpsReponse, CorpsRequete } from "../contrat/types.js";
 import type { ContexteRoutes } from "../http/contexte.js";
-import type { Compte } from "@avant-premiere/core";
+import type { Compte, MonCompte } from "@avant-premiere/core";
 import type { FastifyInstance } from "fastify";
 
 /** Représentation d'un compte dans le contrat (dates ISO 8601). */
-function presenterCompte(compte: Compte): CorpsReponse<"lireMonCompte", 200> {
+function presenterCompte(compte: Compte | MonCompte): CorpsReponse<"lireMonCompte", 200> {
   return {
     id: compte.id,
     email: compte.email,
@@ -16,6 +16,7 @@ function presenterCompte(compte: Compte): CorpsReponse<"lireMonCompte", 200> {
     langue: compte.langue,
     suppressionPrevueLe: compte.suppressionPrevueLe?.toISOString() ?? null,
     creeLe: compte.creeLe.toISOString(),
+    ...("artiste" in compte ? { artiste: compte.artiste } : {}),
   };
 }
 

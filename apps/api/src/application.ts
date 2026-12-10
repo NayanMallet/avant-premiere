@@ -12,6 +12,7 @@ import { enregistrerIdentification } from "./http/identite.js";
 import { envoyerProbleme, ErreurHttp, gererErreur } from "./http/problemes.js";
 import { cheminConnu } from "./http/routes-contrat.js";
 import { enregistrerGardes } from "./http/securite.js";
+import { routesArtistes, routesImagesArtiste } from "./routes/artistes.js";
 import { routesCommentaires } from "./routes/commentaires.js";
 import { routesComptes } from "./routes/comptes.js";
 import { routesDonneesCompte } from "./routes/donnees-compte.js";
@@ -166,6 +167,7 @@ export async function construireApplication(options: OptionsApplication): Promis
       routesDonneesCompte(version, options.casDUsage, contexte);
       routesSessions(version, options.casDUsage, contexte);
       routesInvites(version, options.casDUsage, contexte);
+      routesArtistes(version, options.casDUsage, contexte);
       routesSons(version, options.casDUsage, contexte);
       routesVersions(version, options.casDUsage, contexte);
       routesPartages(version, options.casDUsage, contexte);
@@ -181,6 +183,7 @@ export async function construireApplication(options: OptionsApplication): Promis
         routesAudio(binaire, options.casDUsage, contexte);
         routesPochettes(binaire, options.casDUsage, contexte);
         routesPochettesProjets(binaire, options.casDUsage, contexte);
+        routesImagesArtiste(binaire, options.casDUsage, contexte);
         fin();
       });
       termine();
