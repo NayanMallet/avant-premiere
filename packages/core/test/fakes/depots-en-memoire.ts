@@ -1,5 +1,5 @@
 import { AdresseDejaPrise, EmailDejaUtilise } from "../../src/domain/erreurs.js";
-import { decalage, etatPartage } from "../../src/index.js";
+import { decalage, DETAILS_PROFIL_VIDES, etatPartage } from "../../src/index.js";
 
 import { CommentairesEnMemoire, SondagesEnMemoire, VotesEnMemoire } from "./avis-en-memoire.js";
 import { ExportsEnMemoire } from "./exports-en-memoire.js";
@@ -28,8 +28,11 @@ import type {
   IdVersion,
   Page,
   PageDe,
+  NouveauProfil,
   ProfilArtiste,
   ResumeSon,
+  SonPublie,
+  TriSonsPublics,
   Slug,
   Son,
   Version,
@@ -396,19 +399,32 @@ export class ArtistesEnMemoire implements DepotArtistes {
   readonly lignes = new Map<IdCompte, ProfilArtiste>();
 
   ajouterAvecAdresseLibre(
-    profil: Omit<ProfilArtiste, "slug">,
+    profil: NouveauProfil,
     adresses: readonly Slug[],
   ): Promise<ProfilArtiste> {
     const prises = new Set([...this.lignes.values()].map((ligne) => ligne.slug));
     const slug = adresses.find((adresse) => !prises.has(adresse));
     if (slug === undefined) return Promise.reject(new AdresseDejaPrise(adresses.at(-1) ?? ""));
-    const complet = { ...profil, slug };
+    const complet = { ...DETAILS_PROFIL_VIDES, ...profil, slug };
     this.lignes.set(profil.compteId, complet);
     return Promise.resolve(complet);
   }
 
   trouverParCompte(compteId: IdCompte): Promise<ProfilArtiste | null> {
     return Promise.resolve(this.lignes.get(compteId) ?? null);
+  }
+
+  trouverParSlug(slug: Slug): Promise<ProfilArtiste | null> {
+    return Promise.resolve([...this.lignes.values()].find((l) => l.slug === slug) ?? null);
+  }
+
+  enregistrer(profil: ProfilArtiste): Promise<void> {
+    const autre = [...this.lignes.values()].find(
+      (ligne) => ligne.slug === profil.slug && ligne.compteId !== profil.compteId,
+    );
+    if (autre !== undefined) return Promise.reject(new AdresseDejaPrise(profil.slug));
+    this.lignes.set(profil.compteId, profil);
+    return Promise.resolve();
   }
 }
 
@@ -463,6 +479,37 @@ export class SonsEnMemoire implements DepotSons {
     return Promise.resolve(
       [...this.lignes.values()].filter((son) => son.artisteId === artisteId).map((son) => son.id),
     );
+  }
+
+  listerPublies(
+    artisteId: IdCompte,
+    maintenant: Date,
+    tri: TriSonsPublics,
+    page: Page,
+  ): Promise<PageDe<SonPublie>> {
+    const publies: SonPublie[] = [];
+    for (const son of this.lignes.values()) {
+      const publie = this.publie(son, artisteId, maintenant);
+      if (publie !== null) publies.push(publie);
+    }
+    const sens = tri === "publieLe" ? 1 : -1;
+    publies.sort((a, b) => sens * (a.publieLe.getTime() - b.publieLe.getTime()));
+    const debut = decalage(page);
+    return Promise.resolve({
+      elements: publies.slice(debut, debut + page.limit),
+      total: publies.length,
+    });
+  }
+
+  private publie(son: Son, artisteId: IdCompte, maintenant: Date): SonPublie | null {
+    const principale = this.versions.lignes.get(son.versionPrincipaleId);
+    const publieLe = son.publieLe ?? son.creeLe;
+    const visible =
+      son.visibilite === "publique" ||
+      (son.visibilite === "programmee" && publieLe.getTime() <= maintenant.getTime());
+    if (son.artisteId !== artisteId || !visible) return null;
+    if (principale?.statut !== "pret" || principale.dureeMs === null) return null;
+    return { son, dureeMs: principale.dureeMs, publieLe };
   }
 
   ajouter(son: Son): Promise<void> {

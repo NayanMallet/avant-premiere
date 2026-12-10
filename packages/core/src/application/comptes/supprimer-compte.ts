@@ -1,3 +1,4 @@
+import { clesStockageArtiste } from "../../domain/artistes/artiste.js";
 import {
   DELAI_SUPPRESSION_MS,
   dateDemandeSuppression,
@@ -116,6 +117,7 @@ export class EffacerComptesEchus {
     for (const id of await exports.listerIdsDuCompte(compte.id)) {
       await stockage.supprimerDossier(clesStockageExport.dossier(id));
     }
+    await stockage.supprimerDossier(clesStockageArtiste.dossier(compte.id));
     await comptes.supprimer(compte.id);
   }
 }

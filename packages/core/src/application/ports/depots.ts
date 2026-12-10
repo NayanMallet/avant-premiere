@@ -1,4 +1,4 @@
-import type { ProfilArtiste } from "../../domain/artistes/artiste.js";
+import type { NouveauProfil, ProfilArtiste } from "../../domain/artistes/artiste.js";
 import type { Commentaire } from "../../domain/commentaires/commentaire.js";
 import type { Compte } from "../../domain/comptes/compte.js";
 import type { ConfirmationEmail } from "../../domain/comptes/confirmation-email.js";
@@ -245,11 +245,11 @@ export interface DepotArtistes {
    * Crée le profil avec la première adresse libre parmi `adresses` (la dernière
    * est toujours libre), sans « vérifier puis insérer ».
    */
-  ajouterAvecAdresseLibre(
-    profil: Omit<ProfilArtiste, "slug">,
-    adresses: readonly Slug[],
-  ): Promise<ProfilArtiste>;
+  ajouterAvecAdresseLibre(profil: NouveauProfil, adresses: readonly Slug[]): Promise<ProfilArtiste>;
   trouverParCompte(compteId: IdCompte): Promise<ProfilArtiste | null>;
+  trouverParSlug(slug: Slug): Promise<ProfilArtiste | null>;
+  /** @throws AdresseDejaPrise si la nouvelle adresse appartient à un autre artiste (R19). */
+  enregistrer(profil: ProfilArtiste): Promise<void>;
 }
 
 /**
@@ -283,6 +283,16 @@ export interface ResumeSon {
   readonly versions: number;
 }
 
+/** Un son visible sur la page publique (ligne 24) : sa version principale est prête. */
+export interface SonPublie {
+  readonly son: Son;
+  readonly dureeMs: number;
+  /** La date de publication, ou la création pour un son public sans date. */
+  readonly publieLe: Date;
+}
+
+export type TriSonsPublics = "-publieLe" | "publieLe";
+
 export interface DepotSons {
   ajouter(son: Son): Promise<void>;
   trouverParId(id: IdSon): Promise<Son | null>;
@@ -296,6 +306,13 @@ export interface DepotSons {
   listerParIds(artisteId: IdCompte, ids: readonly IdSon[]): Promise<readonly Son[]>;
   /** Tous les identifiants des sons de l'artiste (mesure du stockage, export). */
   listerIds(artisteId: IdCompte): Promise<readonly IdSon[]>;
+  /** Ligne 24 : publics, ou programmés et déjà publiés à `maintenant`, prêts à l'écoute. */
+  listerPublies(
+    artisteId: IdCompte,
+    maintenant: Date,
+    tri: TriSonsPublics,
+    page: Page,
+  ): Promise<PageDe<SonPublie>>;
 }
 
 export interface DepotVersions {
@@ -332,6 +349,11 @@ export interface DepotProjets {
   lister(artisteId: IdCompte, filtres: FiltresProjets, page: Page): Promise<PageDe<ResumeProjet>>;
   /** Tous les identifiants des projets de l'artiste (mesure du stockage, export). */
   listerIds(artisteId: IdCompte): Promise<readonly IdProjet[]>;
+  /**
+   * Ligne 25 : les projets non privés, par date de sortie croissante (sans
+   * date à la fin) ; avec `depuis` (AAAA-MM-JJ), seulement les sorties à venir.
+   */
+  listerPublics(artisteId: IdCompte, depuis: string | null, page: Page): Promise<PageDe<Projet>>;
   /** Les sons du projet, dans l'ordre de leur position. */
   listerSons(projetId: IdProjet): Promise<readonly SonDuProjet[]>;
   /** Remplace toute la liste (ligne 50). */

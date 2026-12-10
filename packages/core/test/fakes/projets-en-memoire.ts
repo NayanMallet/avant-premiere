@@ -51,6 +51,18 @@ export class ProjetsEnMemoire implements DepotProjets {
     );
   }
 
+  listerPublics(artisteId: IdCompte, depuis: string | null, page: Page): Promise<PageDe<Projet>> {
+    const publics = [...this.lignes.values()]
+      .filter((p) => p.artisteId === artisteId && p.visibilite !== "privee")
+      .filter((p) => depuis === null || (p.sortiePrevueLe !== null && p.sortiePrevueLe >= depuis))
+      .sort((a, b) => (a.sortiePrevueLe ?? "9999").localeCompare(b.sortiePrevueLe ?? "9999"));
+    const debut = decalage(page);
+    return Promise.resolve({
+      elements: publics.slice(debut, debut + page.limit),
+      total: publics.length,
+    });
+  }
+
   enregistrer(projet: Projet): Promise<void> {
     if (this.lignes.has(projet.id)) this.lignes.set(projet.id, projet);
     return Promise.resolve();
