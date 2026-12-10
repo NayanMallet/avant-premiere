@@ -130,8 +130,9 @@ describe("limites de débit", () => {
     verifierContrat("demanderLienConnexion", troisieme);
   });
 
-  it("renforce les limites sur l'inscription, la connexion, les liens et les invités", () => {
+  it("renforce les limites sur l'inscription, la connexion, les liens, les invités et les commentaires", () => {
     expect(Object.keys(LIMITES_PAR_DEFAUT.renforcees).sort()).toEqual([
+      "commenterSon",
       "creerCompte",
       "creerInvite",
       "demanderLienConnexion",

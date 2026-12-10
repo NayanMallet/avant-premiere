@@ -1,4 +1,14 @@
 import type {
+  CommenterSon,
+  ListerCommentaires,
+  SupprimerCommentaire,
+  CreerSondage,
+  ListerSondages,
+  LireSondage,
+  Voter,
+  ChangerVote,
+  LireResultats,
+  CloreSondage,
   ChangerVersionEcoute,
   CreerPartage,
   DemanderNouveauLien,
@@ -69,6 +79,16 @@ export interface CasDUsage {
   readonly lireEcoute: LireEcoute;
   readonly changerVersionEcoute: ChangerVersionEcoute;
   readonly enregistrerSegment: EnregistrerSegment;
+  readonly commenterSon: CommenterSon;
+  readonly listerCommentaires: ListerCommentaires;
+  readonly supprimerCommentaire: SupprimerCommentaire;
+  readonly creerSondage: CreerSondage;
+  readonly listerSondages: ListerSondages;
+  readonly lireSondage: LireSondage;
+  readonly voter: Voter;
+  readonly changerVote: ChangerVote;
+  readonly lireResultats: LireResultats;
+  readonly cloreSondage: CloreSondage;
 }
 
 /** Sondes de disponibilité (/sante/pret). */

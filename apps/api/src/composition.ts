@@ -1,5 +1,15 @@
 import {
   ChangerVersionEcoute,
+  CommenterSon,
+  ListerCommentaires,
+  SupprimerCommentaire,
+  CreerSondage,
+  ListerSondages,
+  LireSondage,
+  Voter,
+  ChangerVote,
+  LireResultats,
+  CloreSondage,
   CreerPartage,
   DemanderNouveauLien,
   EnregistrerSegment,
@@ -121,6 +131,16 @@ export function composer(config: Config): Composition {
     lireEcoute: new LireEcoute(dependances),
     changerVersionEcoute: new ChangerVersionEcoute(dependances),
     enregistrerSegment: new EnregistrerSegment(dependances),
+    commenterSon: new CommenterSon(dependances),
+    listerCommentaires: new ListerCommentaires(dependances),
+    supprimerCommentaire: new SupprimerCommentaire(dependances),
+    creerSondage: new CreerSondage(dependances),
+    listerSondages: new ListerSondages(dependances),
+    lireSondage: new LireSondage(dependances),
+    voter: new Voter(dependances),
+    changerVote: new ChangerVote(dependances),
+    lireResultats: new LireResultats(dependances),
+    cloreSondage: new CloreSondage(dependances),
   };
 
   const sondes: Sondes = {
