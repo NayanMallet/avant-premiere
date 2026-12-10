@@ -4,6 +4,7 @@ import { artistes, demandesLien, ecoutes, partages } from "../base/schema.js";
 
 import type { Executeur } from "../base/client.js";
 import type {
+  CiblePartage,
   DemandeLien,
   DepotDemandesLien,
   DepotPartages,
@@ -12,6 +13,7 @@ import type {
   IdCompte,
   IdDemande,
   IdPartage,
+  IdProjet,
   IdSon,
   IdSondage,
   Page,
@@ -35,19 +37,22 @@ function versPartage({
   ligne: LignePartage;
   nomSceneArtiste: string;
 }): Partage {
-  const { sonId, cibleType, ...colonnes } = ligne;
-  // Jalon M3 : la contrainte partages_son_si_cible_son garantit le son d'une cible « son ».
-  if (cibleType !== "son" || sonId === null) {
-    throw new Error(`Cible de partage non prise en charge : ${cibleType}`);
-  }
+  const { sonId, projetId, cibleType, ...colonnes } = ligne;
   return {
     ...colonnes,
     id: colonnes.id as IdPartage,
     artisteId: colonnes.artisteId as IdCompte,
     sondageId: colonnes.sondageId as IdSondage | null,
     nomSceneArtiste,
-    cible: { type: "son", id: sonId as IdSon },
+    cible: cibleDe(cibleType, sonId ?? projetId),
   };
+}
+
+/** Les contraintes partages_*_si_cible_* garantissent l'identifiant qui va avec le type. */
+function cibleDe(type: LignePartage["cibleType"], id: string | null): CiblePartage {
+  if (type === "son" && id !== null) return { type, id: id as IdSon };
+  if (type === "projet" && id !== null) return { type, id: id as IdProjet };
+  throw new Error(`Cible de partage non prise en charge : ${type}`);
 }
 
 /**
@@ -71,7 +76,8 @@ export class DepotPartagesDrizzle implements DepotPartages {
     await this.executeur.insert(partages).values({
       ...colonnes,
       cibleType: cible.type,
-      sonId: cible.id,
+      sonId: cible.type === "son" ? cible.id : null,
+      projetId: cible.type === "projet" ? cible.id : null,
     });
   }
 
@@ -93,8 +99,9 @@ export class DepotPartagesDrizzle implements DepotPartages {
     const conditions = and(
       eq(partages.artisteId, artisteId),
       filtres.cibleType === undefined ? undefined : eq(partages.cibleType, filtres.cibleType),
-      // Seuls les sons se partagent en M3 : l'identifiant de cible est celui du son.
-      filtres.cibleId === undefined ? undefined : eq(partages.sonId, filtres.cibleId),
+      filtres.cibleId === undefined
+        ? undefined
+        : or(eq(partages.sonId, filtres.cibleId), eq(partages.projetId, filtres.cibleId)),
       filtres.actif === undefined ? undefined : filtres.actif ? actif : sql`not (${actif})`,
     );
     const [lignes, [total]] = await Promise.all([

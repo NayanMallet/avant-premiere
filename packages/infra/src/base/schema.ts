@@ -15,6 +15,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 import type { Passage, Section } from "@avant-premiere/core";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 /** Toutes les dates sont stockées avec fuseau (timestamptz). */
 const date = () => timestamp({ withTimezone: true, mode: "date" });
@@ -90,6 +91,8 @@ export const partages = pgTable(
     cibleType: text({ enum: TYPES_CIBLE }).notNull(),
     /** Supprimer un son supprime ses partages (ligne 33). */
     sonId: text().references(() => sons.id, { onDelete: "cascade" }),
+    /** Supprimer un projet supprime ses partages (ligne 47) ; ses sons restent. */
+    projetId: text().references((): AnyPgColumn => projets.id, { onDelete: "cascade" }),
     /** Le sondage proposé avec le son (M4) ; le retirer laisse le partage vivant. */
     sondageId: text().references(() => sondages.id, { onDelete: "set null" }),
     expireLe: date(),
@@ -105,10 +108,15 @@ export const partages = pgTable(
   (table) => [
     index("partages_artiste_id_cree_le_index").on(table.artisteId, table.creeLe),
     index("partages_son_id_index").on(table.sonId),
+    index("partages_projet_id_index").on(table.projetId),
     check("partages_cible_type_valide", sql`${table.cibleType} in ('son', 'projet', 'sondage')`),
     check(
       "partages_son_si_cible_son",
       sql`${table.cibleType} <> 'son' or ${table.sonId} is not null`,
+    ),
+    check(
+      "partages_projet_si_cible_projet",
+      sql`${table.cibleType} <> 'projet' or ${table.projetId} is not null`,
     ),
     check(
       "partages_ecoutes_bornees",
