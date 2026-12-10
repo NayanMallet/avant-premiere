@@ -1,5 +1,10 @@
-import type { Identifiants, TypeIdentifiant } from "../../domain/valeurs/identifiants.js";
+import type {
+  Identifiants,
+  IdVersion,
+  TypeIdentifiant,
+} from "../../domain/valeurs/identifiants.js";
 import type { MotDePasse } from "../../domain/valeurs/mot-de-passe.js";
+import type { NomTache } from "../taches.js";
 
 export interface Horloge {
   maintenant(): Date;
@@ -41,4 +46,66 @@ export interface Messagerie {
 /** Fabrique les adresses de l'application web citées dans les e-mails. */
 export interface AdressesWeb {
   lienConnexion(jeton: string): string;
+}
+
+/**
+ * Un fichier reçu, posé sur le disque de l'adaptateur. Le cœur ne le lit
+ * jamais : il ne voit que sa taille et ses premiers octets (signature).
+ */
+export interface FichierLocal {
+  /** Référence opaque pour les autres adaptateurs (chemin temporaire). */
+  readonly reference: string;
+  readonly taille: number;
+  readonly entete: Uint8Array;
+  /** Toujours appelé, même en cas d'erreur : aucun fichier temporaire ne reste. */
+  supprimer(): Promise<void>;
+}
+
+export interface ReceptionFichiers {
+  /**
+   * Écrit le flux sur disque sans jamais le garder entier en mémoire.
+   * @throws FichierTropLourd dès que `tailleMaxOctets` est dépassée, pendant le flux.
+   */
+  recevoir(contenu: AsyncIterable<Uint8Array>, tailleMaxOctets: number): Promise<FichierLocal>;
+}
+
+export interface UrlSignee {
+  readonly url: string;
+  readonly expireLe: Date;
+}
+
+/** Stockage objet compatible S3, bucket privé : on ne lit que par URL signée. */
+export interface StockageFichiers {
+  deposer(cle: string, fichier: FichierLocal, typeMime: string): Promise<void>;
+  deposerOctets(cle: string, octets: Uint8Array, typeMime: string): Promise<void>;
+  telecharger(cle: string): Promise<FichierLocal>;
+  /** URL de lecture valable 5 minutes. */
+  urlSignee(cle: string): Promise<UrlSignee>;
+  /** Supprime tout ce qui commence par `prefixe` (le dossier d'un son). */
+  supprimerDossier(prefixe: string): Promise<void>;
+}
+
+export interface AnalyseurAudio {
+  /**
+   * Durée lue par ffprobe, avec un délai maximal.
+   * @throws FormatAudioNonSupporte si le fichier ne se décode pas.
+   */
+  dureeMs(fichier: FichierLocal): Promise<number>;
+}
+
+/** Travaux du worker (jalon M2) : conversion et forme d'onde. */
+export interface TraitementAudio {
+  /** Copie d'écoute AAC dans un conteneur M4A, sans toucher au mix. */
+  convertirPourEcoute(source: FichierLocal): Promise<FichierLocal>;
+  /** Échantillons PCM 16 bits mono, à la fréquence demandée. */
+  echantillonsMono(source: FichierLocal, frequence: number): Promise<Int16Array>;
+}
+
+export interface TacheVersion {
+  readonly versionId: IdVersion;
+}
+
+/** File de tâches (pg-boss) : le travail lourd sort du cycle de la requête. */
+export interface FileDeTaches {
+  publier(nom: NomTache, donnees: TacheVersion): Promise<void>;
 }

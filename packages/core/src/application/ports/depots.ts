@@ -1,15 +1,23 @@
+import type { ProfilArtiste } from "../../domain/artistes/artiste.js";
 import type { Compte } from "../../domain/comptes/compte.js";
 import type { Invite } from "../../domain/invites/invite.js";
 import type { AccesPartage } from "../../domain/partages/partage.js";
 import type { LienConnexion } from "../../domain/sessions/lien-connexion.js";
 import type { Session } from "../../domain/sessions/session.js";
+import type { Son, TriSons, Visibilite } from "../../domain/sons/son.js";
 import type { Email } from "../../domain/valeurs/email.js";
 import type {
   IdCompte,
   IdInvite,
   IdPartage,
+  IdProjet,
   IdSession,
+  IdSon,
+  IdVersion,
 } from "../../domain/valeurs/identifiants.js";
+import type { Slug } from "../../domain/valeurs/slug.js";
+import type { StatutTraitement, Version } from "../../domain/versions/version.js";
+import type { Page, PageDe } from "../pagination.js";
 
 /**
  * Ports de persistance, un par agrégat. Les unicités métier sont garanties par
@@ -54,12 +62,63 @@ export interface DepotPartages {
   trouverParId(id: IdPartage): Promise<AccesPartage | null>;
 }
 
+export interface DepotArtistes {
+  /**
+   * Crée le profil avec la première adresse libre parmi `adresses` (la dernière
+   * est toujours libre), sans « vérifier puis insérer ».
+   */
+  ajouterAvecAdresseLibre(
+    profil: Omit<ProfilArtiste, "slug">,
+    adresses: readonly Slug[],
+  ): Promise<ProfilArtiste>;
+  trouverParCompte(compteId: IdCompte): Promise<ProfilArtiste | null>;
+}
+
+export interface FiltresSons {
+  readonly projetId?: IdProjet;
+  readonly visibilite?: Visibilite;
+  readonly statut?: StatutTraitement;
+  /** Recherche dans le titre et les tags. */
+  readonly recherche?: string;
+  readonly tri: TriSons;
+}
+
+/** Une ligne de l'écran « Sons » : le son et l'état de sa version principale. */
+export interface ResumeSon {
+  readonly son: Son;
+  readonly statut: StatutTraitement;
+  readonly dureeMs: number | null;
+  readonly versions: number;
+}
+
+export interface DepotSons {
+  ajouter(son: Son): Promise<void>;
+  trouverParId(id: IdSon): Promise<Son | null>;
+  /** @throws AdresseDejaPrise si l'artiste a déjà un son à cette adresse. */
+  enregistrer(son: Son): Promise<void>;
+  /** Supprime le son, ses versions et tout ce qui en dépend (cascade en base). */
+  supprimer(id: IdSon): Promise<void>;
+  /** Les sons d'un artiste, et seulement les siens (OWASP API1). */
+  lister(artisteId: IdCompte, filtres: FiltresSons, page: Page): Promise<PageDe<ResumeSon>>;
+}
+
+export interface DepotVersions {
+  ajouter(version: Version): Promise<void>;
+  trouverParId(id: IdVersion): Promise<Version | null>;
+  listerDuSon(sonId: IdSon): Promise<readonly Version[]>;
+  enregistrer(version: Version): Promise<void>;
+  supprimer(id: IdVersion): Promise<void>;
+}
+
 export interface Depots {
   readonly comptes: DepotComptes;
   readonly sessions: DepotSessions;
   readonly liensConnexion: DepotLiensConnexion;
   readonly invites: DepotInvites;
   readonly partages: DepotPartages;
+  readonly artistes: DepotArtistes;
+  readonly sons: DepotSons;
+  readonly versions: DepotVersions;
 }
 
 /**

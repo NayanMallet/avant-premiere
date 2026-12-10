@@ -20,6 +20,8 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
       --filter "@avant-premiere/api..."
 
 FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS execution
+# ffprobe lit la durée d'un fichier audio dès sa réception (R5).
+RUN apk add --no-cache ffmpeg
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=dependances --chown=node:node /app /app

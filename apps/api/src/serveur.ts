@@ -5,7 +5,7 @@ import { chargerContrat } from "./contrat/contrat.js";
 
 /** Point d'entrée de l'API : configuration, composition, écoute, arrêt propre. */
 const config = lireConfig(process.env);
-const { casDUsage, sondes, connexion } = composer(config);
+const { casDUsage, sondes, connexion, file } = composer(config);
 const application = await construireApplication({
   casDUsage,
   sondes,
@@ -18,9 +18,12 @@ const application = await construireApplication({
 async function arreter(signal: string): Promise<void> {
   application.log.info({ signal }, "arrêt demandé");
   await application.close();
+  await file.arreter();
   await connexion.fermer();
 }
 process.once("SIGTERM", (signal) => void arreter(signal));
 process.once("SIGINT", (signal) => void arreter(signal));
 
+// La file publie les tâches de conversion : elle démarre avant la première requête.
+await file.demarrer();
 await application.listen({ port: config.port, host: config.hote });

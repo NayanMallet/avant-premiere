@@ -11,6 +11,7 @@ const IMAGE_POSTGRES = "postgres:18.7-alpine";
 
 export interface BaseDeTest {
   readonly connexion: ConnexionBase;
+  readonly url: string;
   vider(): Promise<void>;
   arreter(): Promise<void>;
 }
@@ -24,9 +25,10 @@ export async function demarrerBase(): Promise<BaseDeTest> {
   await migrer(connexion.base);
   return {
     connexion,
+    url: conteneur.getConnectionUri(),
     async vider() {
       await connexion.base.execute(
-        sql`truncate table invites, partages, liens_connexion, sessions, comptes cascade`,
+        sql`truncate table versions, sons, artistes, invites, partages, liens_connexion, sessions, comptes cascade`,
       );
     },
     async arreter() {

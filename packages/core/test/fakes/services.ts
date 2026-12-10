@@ -1,7 +1,21 @@
-import { PREFIXES_ID } from "../../src/index.js";
+import {
+  FichierTropLourd,
+  FormatAudioNonSupporte,
+  PREFIXES_ID,
+  TAILLE_ENTETE,
+} from "../../src/index.js";
 
 import type {
   AdressesWeb,
+  AnalyseurAudio,
+  FichierLocal,
+  FileDeTaches,
+  NomTache,
+  ReceptionFichiers,
+  StockageFichiers,
+  TacheVersion,
+  TraitementAudio,
+  UrlSignee,
   GenerateurIds,
   GenerateurJetons,
   HacheurMotDePasse,
@@ -97,3 +111,165 @@ export class MessagerieEnMemoire implements Messagerie {
 export const ADRESSES_WEB_TEST: AdressesWeb = {
   lienConnexion: (jeton) => `https://web.test/connexion/lien/${jeton}`,
 };
+
+/** Un fichier « reçu » gardé en mémoire : les tests lisent ce qui a été déposé. */
+export class FichierEnMemoire implements FichierLocal {
+  supprime = false;
+
+  constructor(
+    readonly reference: string,
+    readonly octets: Uint8Array,
+  ) {}
+
+  get taille(): number {
+    return this.octets.length;
+  }
+
+  get entete(): Uint8Array {
+    return this.octets.slice(0, TAILLE_ENTETE);
+  }
+
+  supprimer(): Promise<void> {
+    this.supprime = true;
+    return Promise.resolve();
+  }
+}
+
+/** Réception : lit tout le flux en mémoire, mais respecte la taille maximale comme le disque. */
+export class ReceptionEnMemoire implements ReceptionFichiers {
+  readonly fichiers: FichierEnMemoire[] = [];
+
+  async recevoir(
+    contenu: AsyncIterable<Uint8Array>,
+    tailleMaxOctets: number,
+  ): Promise<FichierLocal> {
+    const morceaux: Uint8Array[] = [];
+    let taille = 0;
+    for await (const morceau of contenu) {
+      taille += morceau.length;
+      if (taille > tailleMaxOctets) throw new FichierTropLourd(tailleMaxOctets);
+      morceaux.push(morceau);
+    }
+    const octets = new Uint8Array(taille);
+    let position = 0;
+    for (const morceau of morceaux) {
+      octets.set(morceau, position);
+      position += morceau.length;
+    }
+    const fichier = new FichierEnMemoire(`memoire:${String(this.fichiers.length)}`, octets);
+    this.fichiers.push(fichier);
+    return fichier;
+  }
+}
+
+export interface ObjetStocke {
+  readonly octets: Uint8Array;
+  readonly typeMime: string;
+}
+
+export class StockageEnMemoire implements StockageFichiers {
+  readonly objets = new Map<string, ObjetStocke>();
+
+  constructor(private readonly horloge: Horloge) {}
+
+  deposer(cle: string, fichier: FichierLocal, typeMime: string): Promise<void> {
+    const octets = fichier instanceof FichierEnMemoire ? fichier.octets : new Uint8Array();
+    this.objets.set(cle, { octets, typeMime });
+    return Promise.resolve();
+  }
+
+  deposerOctets(cle: string, octets: Uint8Array, typeMime: string): Promise<void> {
+    this.objets.set(cle, { octets, typeMime });
+    return Promise.resolve();
+  }
+
+  telecharger(cle: string): Promise<FichierLocal> {
+    const objet = this.objets.get(cle);
+    if (objet === undefined) return Promise.reject(new Error(`Objet absent : ${cle}`));
+    return Promise.resolve(new FichierEnMemoire(`telecharge:${cle}`, objet.octets));
+  }
+
+  urlSignee(cle: string): Promise<UrlSignee> {
+    const expireLe = new Date(this.horloge.maintenant().getTime() + DUREE_URL_SIGNEE_MS);
+    return Promise.resolve({ url: `https://stockage.test/${cle}?signature=test`, expireLe });
+  }
+
+  supprimerDossier(prefixe: string): Promise<void> {
+    for (const cle of [...this.objets.keys()]) {
+      if (cle.startsWith(prefixe)) this.objets.delete(cle);
+    }
+    return Promise.resolve();
+  }
+}
+
+const DUREE_URL_SIGNEE_MS = 5 * 60 * 1000;
+
+/** Durée renvoyée par « ffprobe » : réglable par le test, ou un échec simulé. */
+export class AnalyseurFactice implements AnalyseurAudio {
+  dureeMsSuivante = 192_000;
+  illisible = false;
+
+  dureeMs(): Promise<number> {
+    if (this.illisible) return Promise.reject(new FormatAudioNonSupporte());
+    return Promise.resolve(this.dureeMsSuivante);
+  }
+}
+
+/** « ffmpeg » : une copie d'écoute marquée, des échantillons fixés par le test. */
+export class TraitementFactice implements TraitementAudio {
+  echecs = 0;
+  echantillons = new Int16Array([0, 16_384, -16_384, 32_767, -32_768, 0, 0, 0]);
+  readonly fichiersProduits: FichierEnMemoire[] = [];
+
+  convertirPourEcoute(source: FichierLocal): Promise<FichierLocal> {
+    if (this.echecs > 0) {
+      this.echecs -= 1;
+      return Promise.reject(new Error("ffmpeg a échoué"));
+    }
+    const fichier = new FichierEnMemoire(
+      `ecoute:${source.reference}`,
+      new TextEncoder().encode("m4a"),
+    );
+    this.fichiersProduits.push(fichier);
+    return Promise.resolve(fichier);
+  }
+
+  echantillonsMono(): Promise<Int16Array> {
+    if (this.echecs > 0) {
+      this.echecs -= 1;
+      return Promise.reject(new Error("ffmpeg a échoué"));
+    }
+    return Promise.resolve(this.echantillons);
+  }
+}
+
+export interface TachePubliee {
+  readonly nom: NomTache;
+  readonly donnees: TacheVersion;
+}
+
+export class FileEnMemoire implements FileDeTaches {
+  readonly publiees: TachePubliee[] = [];
+
+  publier(nom: NomTache, donnees: TacheVersion): Promise<void> {
+    this.publiees.push({ nom, donnees });
+    return Promise.resolve();
+  }
+}
+
+/** Un faux fichier WAV : la signature RIFF/WAVE suivie d'octets quelconques. */
+export function octetsWav(taille = 64): Uint8Array {
+  const octets = new Uint8Array(Math.max(taille, TAILLE_ENTETE));
+  octets.set(new TextEncoder().encode("RIFF"), 0);
+  octets.set(new TextEncoder().encode("WAVE"), 8);
+  return octets;
+}
+
+export function octetsPng(): Uint8Array {
+  return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 0, 0, 0, 0]);
+}
+
+/** Un flux d'un seul morceau, comme le corps d'une requête. */
+export async function* flux(octets: Uint8Array): AsyncIterable<Uint8Array> {
+  yield await Promise.resolve(octets);
+}

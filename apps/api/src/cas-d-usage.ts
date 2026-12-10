@@ -1,6 +1,19 @@
 import type {
   CreerCompte,
   CreerInvite,
+  CreerSon,
+  CreerVersion,
+  DeposerAudio,
+  DeposerPochetteSon,
+  LireSon,
+  LireVersion,
+  ListerSons,
+  ListerVersions,
+  ModifierSon,
+  ModifierVersion,
+  OrdonnerVersions,
+  SupprimerSon,
+  SupprimerVersion,
   DemanderLienConnexion,
   FermerSession,
   Identifier,
@@ -23,6 +36,19 @@ export interface CasDUsage {
   readonly identifier: Identifier;
   readonly creerInvite: CreerInvite;
   readonly modifierMonInvite: ModifierMonInvite;
+  readonly creerSon: CreerSon;
+  readonly listerSons: ListerSons;
+  readonly lireSon: LireSon;
+  readonly modifierSon: ModifierSon;
+  readonly supprimerSon: SupprimerSon;
+  readonly deposerPochetteSon: DeposerPochetteSon;
+  readonly listerVersions: ListerVersions;
+  readonly creerVersion: CreerVersion;
+  readonly deposerAudio: DeposerAudio;
+  readonly lireVersion: LireVersion;
+  readonly modifierVersion: ModifierVersion;
+  readonly supprimerVersion: SupprimerVersion;
+  readonly ordonnerVersions: OrdonnerVersions;
 }
 
 /** Sondes de disponibilité (/sante/pret). */

@@ -6,15 +6,16 @@ import type { FastifySchemaCompiler } from "fastify";
 
 const ENTIER_32_MAX = 2_147_483_647;
 
-function creerAjv(): Ajv2020 {
+function creerAjv(requete: boolean): Ajv2020 {
   const ajv = new Ajv2020({
     // Toutes les erreurs d'un coup : le front les place sur chaque champ.
     allErrors: true,
     // Un champ inconnu est refusé (422), pas retiré en silence : pas d'affectation de masse (API3).
     removeAdditional: false,
-    // Pas de conversion implicite : "true" n'est pas un booléen.
-    coerceTypes: false,
-    useDefaults: false,
+    // Pas de conversion implicite dans un corps JSON : "true" n'est pas un booléen.
+    // Une URL ne porte que du texte : `?page=2` devient l'entier 2, et `?limit` absent vaut 20.
+    coerceTypes: requete,
+    useDefaults: requete,
     // Les schémas du contrat portent des annotations OpenAPI que JSON Schema ignore.
     strict: false,
   });
@@ -37,6 +38,7 @@ function creerAjv(): Ajv2020 {
  * dialecte d'OpenAPI 3.1. Les schémas viennent tous du contrat.
  */
 export function compilateurValidation(): FastifySchemaCompiler<SchemaJson> {
-  const ajv = creerAjv();
-  return ({ schema }) => ajv.compile(schema);
+  const corps = creerAjv(false);
+  const requete = creerAjv(true);
+  return ({ schema, httpPart }) => (httpPart === "querystring" ? requete : corps).compile(schema);
 }

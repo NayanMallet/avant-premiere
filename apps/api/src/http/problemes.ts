@@ -121,6 +121,13 @@ function depuisErreurFastify(erreur: FastifyError): ProblemeAEnvoyer | undefined
         detail: "Cette ressource n'existe pas ou n'est pas accessible.",
       };
     }
+    if (erreur.validationContext === "querystring") {
+      const champs = traduireErreursValidation(erreur.validation);
+      return {
+        slug: "filtre-invalide",
+        detail: `Paramètre refusé : ${champs.map((champ) => champ.pointeur.slice(1)).join(", ")}.`,
+      };
+    }
     const champs = traduireErreursValidation(erreur.validation);
     return { slug: "valeurs-invalides", detail: "Corrige les champs signalés.", champs };
   }

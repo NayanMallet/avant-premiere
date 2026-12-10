@@ -1,3 +1,4 @@
+import { adressesCandidates } from "../../domain/artistes/artiste.js";
 import { LANGUE_PAR_DEFAUT, verifierMotDePassePourRole } from "../../domain/comptes/compte.js";
 import { creerEmail } from "../../domain/valeurs/email.js";
 import { creerMotDePasse } from "../../domain/valeurs/mot-de-passe.js";
@@ -44,6 +45,13 @@ export class CreerCompte {
 
     await this.dependances.uniteDeTravail.executer(async (depots: Depots) => {
       await depots.comptes.ajouter(compte);
+      if (compte.role === "artiste") {
+        // Le nom d'artiste saisi à l'inscription (écran 15) devient le nom de scène (Q6).
+        await depots.artistes.ajouterAvecAdresseLibre(
+          { compteId: compte.id, nomScene: compte.prenom, creeLe: compte.creeLe },
+          adressesCandidates(compte.id, compte.prenom),
+        );
+      }
       if (inviteARattacher === null) return;
       const invite = await depots.invites.trouverParId(inviteARattacher);
       if (invite !== null && invite.compteId === null) {

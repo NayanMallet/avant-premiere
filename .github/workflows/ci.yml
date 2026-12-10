@@ -75,7 +75,7 @@ jobs:
           retention-days: 14
 
   integration:
-    name: intégration (PostgreSQL réel)
+    name: intégration (PostgreSQL, RustFS, ffmpeg réels)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -90,9 +90,54 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Testcontainers démarre un PostgreSQL 18 jetable par fichier de test.
-      - name: Dépôts Drizzle et migrations sur PostgreSQL
+      # Les adaptateurs audio appellent ffprobe et ffmpeg, absents de l'image du runner.
+      - name: Installer ffmpeg
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+
+      # Testcontainers démarre un PostgreSQL 18 et un RustFS jetables par fichier de test.
+      - name: Dépôts, migrations, stockage S3, file pg-boss et chaîne audio
         run: pnpm --filter @avant-premiere/infra test:integration
+
+  e2e:
+    name: parcours de bout en bout et accessibilité (Playwright, axe)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Installer ffmpeg et Chromium
+        run: |
+          sudo apt-get update && sudo apt-get install --yes --no-install-recommends ffmpeg
+          pnpm --filter @avant-premiere/e2e exec playwright install --with-deps chromium
+
+      - name: Démarrer PostgreSQL, RustFS et Mailpit, puis migrer
+        run: |
+          cp .env.example .env
+          docker compose -f deploy/docker-compose.yml --env-file .env up --detach --wait postgres stockage mailpit
+          docker compose -f deploy/docker-compose.yml --env-file .env run --rm stockage-init
+          pnpm generate
+          pnpm migrer
+
+      # Playwright lance l'API, le front (Vite) et le worker, puis passe axe sur chaque écran.
+      - name: Parcours Playwright
+        run: pnpm --filter @avant-premiere/e2e e2e
+
+      - name: Rapport Playwright
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rapport-playwright
+          path: tests/e2e/playwright-report
+          retention-days: 7
 
   images:
     name: images Docker
@@ -103,6 +148,9 @@ jobs:
 
       - name: Image de l'API
         run: docker build --file apps/api/Dockerfile --tag avant-premiere/api:ci .
+
+      - name: Image du worker
+        run: docker build --file apps/worker/Dockerfile --tag avant-premiere/worker:ci .
 
       - name: Image du web
         run: docker build --file apps/web/Dockerfile --tag avant-premiere/web:ci .

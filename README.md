@@ -11,16 +11,24 @@ Projet fil rouge du module « Web Services · Concevoir une API REST »
 
 ## État
 
-**Jalon M1** : comptes, sessions par mot de passe et par lien e-mail, invités,
-garde d'accès et limites de débit, de bout en bout : cœur métier
-(`packages/core`), PostgreSQL (`packages/infra`), API Fastify tirée du contrat
-(`apps/api`) et écrans de connexion et d'inscription (`apps/web`).
-M0 a posé le dépôt, l'outillage et le contrat OpenAPI 3.1 complet
-([plan](docs/pilotage/plan.md)).
+**Jalon M2** : sons et versions. L'artiste importe ses fichiers (WAV, AIFF,
+FLAC, MP3, reçus en flux), les range dans un stockage S3 privé lu par URL
+signées, complète leurs infos et leur pochette, et gère les mixes d'un même
+son (règles R5 et R7). Un worker convertit chaque fichier en copie d'écoute AAC
+et calcule sa forme d'onde, à partir d'une file pg-boss. Écrans 6 à 9 ;
+parcours Playwright avec une passe d'accessibilité axe sur chaque écran.
+
+M1 a livré les comptes, les sessions et les invités ; M0, le dépôt,
+l'outillage et le contrat OpenAPI 3.1 complet ([plan](docs/pilotage/plan.md)).
 
 ## Démarrer
 
-Prérequis : Node.js 26 (`.nvmrc`), pnpm 12, Docker.
+Prérequis : Node.js 26 (`.nvmrc`), pnpm 12, Docker, et `ffmpeg` sur le `PATH`
+pour le worker (`brew install ffmpeg` sur macOS).
+
+Sur un poste resté en Node 22 : `nvm install` (ou `fnm use`) lit `.nvmrc` et
+installe la 26 à côté, sans toucher aux autres projets. Le dépôt n'est vérifié
+qu'en Node 26 (`engines`, CI).
 
 ```sh
 npm install -g pnpm@12.28.0       # Node 26 ne fournit plus corepack
@@ -34,7 +42,7 @@ local avec rechargement à chaud.
 ```sh
 docker compose -f deploy/docker-compose.yml --env-file .env up -d
 pnpm migrer                       # applique les migrations SQL
-pnpm dev                          # API sur :3000, web sur http://localhost:5173
+pnpm dev                          # API sur :3000, worker, web sur http://localhost:5173
 ```
 
 **Tout en conteneurs** (images de production) :
@@ -52,10 +60,11 @@ docker compose -f deploy/docker-compose.yml --env-file .env --profile app up -d 
 | Commande                                               | Effet                                                                                |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | `pnpm verify`                                          | Tout ce que vérifie la CI : format, lint, typage, architecture, contrat, knip, tests |
-| `pnpm dev`                                             | API et web en développement (rechargement à chaud)                                   |
+| `pnpm dev`                                             | API, worker et web en développement (rechargement à chaud)                           |
 | `pnpm migrer`                                          | Applique les migrations SQL de `packages/infra/drizzle`                              |
 | `pnpm test`                                            | Tests (Vitest) avec couverture                                                       |
 | `pnpm --filter @avant-premiere/infra test:integration` | Dépôts et migrations sur un vrai PostgreSQL (Testcontainers, Docker requis)          |
+| `pnpm --filter @avant-premiere/e2e e2e`                | Parcours Playwright et passe axe sur l'application lancée ([détails](tests/e2e))     |
 | `pnpm lint` · `pnpm format`                            | ESLint · Prettier                                                                    |
 | `pnpm contrat:lint`                                    | Spectral (règles OpenAPI, OWASP, règles maison) et Redocly                           |
 | `pnpm --filter @avant-premiere/contract bundle`        | Réassemble `packages/contract/openapi.yaml` après une modification de `openapi/`     |
@@ -69,14 +78,18 @@ docker compose -f deploy/docker-compose.yml --env-file .env --profile app up -d 
 apps/
   api/           API REST Fastify : routes tirées du contrat, problem details,
                  cookies de session, limites de débit ; racine de composition
+  worker/        traitements de fond tirés de la file pg-boss : copie d'écoute
+                 AAC (ffmpeg) et forme d'onde
   web/           front Vue 3 : shadcn-vue, Tailwind v4, TanStack Query
 packages/
   core/          domaine et cas d'usage (TypeScript pur, ports)
-  infra/         adaptateurs : PostgreSQL (Drizzle), argon2id, jetons, e-mails
+  infra/         adaptateurs : PostgreSQL (Drizzle), argon2id, jetons, e-mails,
+                 stockage S3, ffprobe/ffmpeg, file pg-boss
   contract/      contrat OpenAPI 3.1 : sources par domaine, document assemblé,
                  règles Spectral, table v1.1 en CSV, test de conformité, types
   tooling/       presets partagés : tsconfig, ESLint, Prettier, Vitest
-deploy/          docker compose (services, et profil app : API et web)
+tests/e2e/       parcours Playwright et passe d'accessibilité axe
+deploy/          docker compose (services, et profil app : API, worker et web)
 docs/            adr/, architecture/, pilotage/
 ```
 

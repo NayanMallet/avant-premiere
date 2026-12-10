@@ -9,7 +9,10 @@ const ENVIRONNEMENT = {
   SMTP_HOST: "localhost",
   SMTP_PORT: "1025",
   EMAIL_EXPEDITEUR: "Avant-première <bonjour@avant-premiere.example>",
-  S3_ENDPOINT: "http://localhost:9000",
+  S3_ENDPOINT: "http://stockage:9000",
+  S3_BUCKET: "avant-premiere",
+  S3_ACCESS_KEY: "cle-locale",
+  S3_SECRET_KEY: "secret-local",
 };
 
 describe("configuration", () => {
@@ -21,7 +24,18 @@ describe("configuration", () => {
       port: 3000,
       originesAutorisees: ["http://localhost:5173", "https://app.example"],
       smtp: { hote: "localhost", port: 1025 },
+      stockage: {
+        urlInterne: "http://stockage:9000",
+        urlPublique: "http://stockage:9000",
+        region: "us-east-1",
+        bucket: "avant-premiere",
+      },
     });
+  });
+
+  it("signe les URL de lecture avec l'adresse publique du stockage", () => {
+    const config = lireConfig({ ...ENVIRONNEMENT, S3_URL_PUBLIQUE: "http://localhost:9000" });
+    expect(config.stockage.urlPublique).toBe("http://localhost:9000");
   });
 
   it("refuse de démarrer sur une configuration incomplète ou fausse", () => {

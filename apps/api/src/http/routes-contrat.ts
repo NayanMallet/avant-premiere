@@ -33,6 +33,7 @@ export function routeDuContrat(
     schema: {
       ...(operation.corps === undefined ? {} : { body: operation.corps }),
       ...(operation.parametres === undefined ? {} : { params: operation.parametres }),
+      ...(operation.requete === undefined ? {} : { querystring: operation.requete }),
       response: operation.reponses,
     },
     config: {

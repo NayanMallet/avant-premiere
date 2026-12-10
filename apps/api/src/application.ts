@@ -7,6 +7,7 @@ import rateLimit from "@fastify/rate-limit";
 import Fastify from "fastify";
 
 import { compilateurValidation } from "./contrat/validateur.js";
+import { accepterCorpsBruts } from "./http/binaire.js";
 import { enregistrerIdentification } from "./http/identite.js";
 import { envoyerProbleme, ErreurHttp, gererErreur } from "./http/problemes.js";
 import { cheminConnu } from "./http/routes-contrat.js";
@@ -14,7 +15,9 @@ import { enregistrerGardes } from "./http/securite.js";
 import { routesComptes } from "./routes/comptes.js";
 import { routesInvites } from "./routes/invites.js";
 import { routesSessions } from "./routes/sessions.js";
+import { routesPochettes, routesSons } from "./routes/sons.js";
 import { routesSupervision } from "./routes/supervision.js";
+import { routesAudio, routesVersions } from "./routes/versions.js";
 
 import type { CasDUsage, Sondes } from "./cas-d-usage.js";
 import type { SchemasOperation } from "./contrat/contrat.js";
@@ -142,7 +145,16 @@ export async function construireApplication(options: OptionsApplication): Promis
       routesComptes(version, options.casDUsage, contexte);
       routesSessions(version, options.casDUsage, contexte);
       routesInvites(version, options.casDUsage, contexte);
+      routesSons(version, options.casDUsage, contexte);
+      routesVersions(version, options.casDUsage, contexte);
       routesSupervision(version, options.sondes, contexte);
+      // Fichiers audio et images : corps bruts, lus en flux par le cas d'usage.
+      void version.register((binaire, _optionsBinaire, fin) => {
+        accepterCorpsBruts(binaire);
+        routesAudio(binaire, options.casDUsage, contexte);
+        routesPochettes(binaire, options.casDUsage, contexte);
+        fin();
+      });
       termine();
     },
     { prefix: PREFIXE_VERSION },

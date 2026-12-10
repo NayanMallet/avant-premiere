@@ -1,4 +1,4 @@
-import { Monde } from "@avant-premiere/core/fakes";
+import { MOT_DE_PASSE_TEST, Monde } from "@avant-premiere/core/fakes";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import formatsAjv from "ajv-formats";
 import { expect } from "vitest";
@@ -10,6 +10,7 @@ import type { LimitesDebit } from "../src/application.js";
 import type { Sondes } from "../src/cas-d-usage.js";
 import type { Document } from "../src/contrat/contrat.js";
 import type { IdOperation } from "../src/contrat/types.js";
+import type { Compte, Email } from "@avant-premiere/core";
 import type { FastifyInstance, LightMyRequestResponse } from "fastify";
 
 export const ORIGINE_WEB = "http://localhost:5173";
@@ -102,3 +103,17 @@ export function problemeDe(reponse: LightMyRequestResponse): { type: string; sta
 
 export const TYPE = (slug: string): string =>
   `https://api.avant-premiere.example/problemes/${slug}`;
+
+/** Un artiste inscrit (avec son profil) et le cookie de sa session ouverte. */
+export async function connecterArtiste(
+  api: Api,
+  email = "nayan@example.com",
+): Promise<{ compte: Compte; session: string }> {
+  const compte = await api.monde.artiste({ email: email as Email });
+  const reponse = await api.application.inject({
+    method: "POST",
+    url: "/v1/sessions",
+    payload: { email, motDePasse: MOT_DE_PASSE_TEST },
+  });
+  return { compte, session: cookie(reponse, "session") ?? "" };
+}

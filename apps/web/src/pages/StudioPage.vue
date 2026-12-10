@@ -1,50 +1,36 @@
 <script setup lang="ts">
-import { useRouter } from "vue-router";
+import { RouterLink } from "vue-router";
 
-import { useDeconnexion, useMonCompte } from "@/features/compte";
-import BoutonTheme from "@/shared/ui/BoutonTheme.vue";
-import { Button } from "@/shared/ui/button";
-import Logo from "@/shared/ui/Logo.vue";
+import { useMonCompte } from "@/features/compte";
 
-const routeur = useRouter();
 const compte = useMonCompte();
-const deconnexion = useDeconnexion();
-
-async function seDeconnecter(): Promise<void> {
-  await deconnexion.mutateAsync();
-  await routeur.push("/connexion");
-}
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-dvh max-w-5xl flex-col gap-8 px-6 py-6">
-    <header class="flex items-center justify-between gap-3">
-      <Logo :taille="30" />
-      <div class="flex items-center gap-2">
-        <BoutonTheme />
-        <Button
-          variante="secondaire"
-          type="button"
-          :disabled="deconnexion.isPending.value"
-          @click="seDeconnecter"
-        >
-          Se déconnecter
-        </Button>
-      </div>
-    </header>
-    <main class="flex flex-col gap-3">
-      <div
-        v-if="compte.isPending.value"
-        class="h-9 w-64 animate-pulse rounded-md bg-muted"
-        aria-hidden="true"
-      />
-      <h1 v-else class="m-0 text-[30px] leading-9 font-extrabold tracking-[-0.035em]">
-        Bonjour, {{ compte.data.value?.prenom }}.
-      </h1>
-      <p class="m-0 max-w-prose text-[15px] leading-[22px] text-foreground-2">
-        Ton studio se construit : l’import de tes sons et leurs statistiques arrivent avec les
-        prochaines versions.
-      </p>
-    </main>
+  <div class="flex flex-col gap-3">
+    <div
+      v-if="compte.isPending.value"
+      class="h-9 w-64 animate-pulse rounded-md bg-muted"
+      aria-hidden="true"
+    />
+    <h1 v-else class="m-0 text-[30px] leading-9 font-extrabold tracking-[-0.035em]">
+      Bonjour, {{ compte.data.value?.prenom }}.
+    </h1>
+    <p class="m-0 max-w-prose text-[15px] leading-[22px] text-foreground-2">
+      Importe tes sons, range leurs versions et prépare-les avant de les faire écouter. Les partages
+      et les statistiques arrivent avec les prochaines versions.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <RouterLink
+        to="/importer"
+        class="inline-flex min-h-12 items-center rounded-3xl bg-primary px-[22px] text-[15px] font-extrabold text-primary-foreground no-underline"
+        >Importer des sons</RouterLink
+      >
+      <RouterLink
+        to="/sons"
+        class="inline-flex min-h-12 items-center rounded-3xl border border-input bg-muted px-[22px] text-[15px] font-bold text-foreground no-underline"
+        >Voir mes sons</RouterLink
+      >
+    </div>
   </div>
 </template>

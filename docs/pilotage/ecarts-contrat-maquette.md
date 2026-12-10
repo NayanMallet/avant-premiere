@@ -53,7 +53,22 @@ test de conformité.
 | M1g | Ligne 3 : `POST /sessions/liens` répond toujours 202, que l'adresse existe ou non.                        | L'e-mail part avant la réponse : le temps de réponse peut trahir une adresse connue. Limite de 5 demandes par minute ; la file d'envoi (M3) supprimera l'écart.      |
 | M1h | Journaux : l'adresse IP du client est écrite (limites de débit, enquêtes).                                | Gardée en M1 ; durée de conservation et pseudonymisation traitées avec le RGPD en M8.                                                                                |
 
-## 4. Cohérences vérifiées (pas d'écart)
+## 4. Choix faits en M2 (sons, versions, import)
+
+| #   | Écart                                                                                    | Choix retenu                                                                                                                                                  |
+| --- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M2a | Q1 en attente : 200 Mo ou 2 Go, ALAC.                                                    | Le contrat l'emporte : 200 Mo, WAV, AIFF, FLAC et MP3, reconnus par leur signature binaire. Le texte de l'écran 7 suit le contrat.                            |
+| M2b | Écran 7 : « Tu peux continuer sans attendre : les envois se terminent en arrière-plan ». | Les envois passent par la page : elle demande de rester ouverte jusqu'à la fin. La conversion, elle, continue en arrière-plan (worker).                       |
+| M2c | Écran 7 : « Espace utilisé : 2,1 Go sur 5 Go ».                                          | Pas de quota dans le contrat (ligne 15 « stockage » arrive en M6) : l'indicateur viendra avec l'écran 12.                                                     |
+| M2d | Écrans 8 et 9 : pochettes générées, projets, sondages, comparaison des versions.         | Hors M2 : projets en M5, sondages en M4, comparaison en M5. Seuls l'import d'une pochette JPG ou PNG (5 Mo) et les champs de `ModificationSon` sont branchés. |
+| M2e | Écrans 8 et 9 : artistes et tags saisis en pastilles (« Entrée ou virgule »).            | Champs texte séparés par des virgules, plus simples à rendre accessibles ; les pastilles pourront venir sans changer l'API.                                   |
+| M2f | Écran 9 : sections (intro, couplet…) avec leur temps de début.                           | Acceptées par l'API (R : dans la durée du son) ; leur saisie à l'écran arrive avec les statistiques par section (M5).                                         |
+| M2g | Brief : `audiowaveform` pour la forme d'onde.                                            | Non empaqueté dans Alpine ni Debian : la forme d'onde est calculée par une fonction pure du core, au même format JSON (ADR 0013).                             |
+| M2h | Ligne 38 : un fichier dont la conversion échoue.                                         | Trois essais espacés (pg-boss), puis la version passe en `echec` avec un message lisible ; l'artiste remplace le fichier (ADR 0011).                          |
+| M2i | Une version ajoutée dont le fichier est refusé (durée, R5).                              | Le front la supprime aussitôt (`DELETE /versions/{id}`) : pas de version vide laissée dans la liste.                                                          |
+| M2j | Brief : MinIO en local.                                                                  | RustFS (MinIO communautaire archivé, ADR 0005) ; il n'accepte que la région `us-east-1` à la création du bucket (ADR 0012).                                   |
+
+## 5. Cohérences vérifiées (pas d'écart)
 
 - Les ressources privées sans 401 dans la table répondent 404 à un anonyme :
   c'est la règle « 404 jamais 403 », pas un oubli.

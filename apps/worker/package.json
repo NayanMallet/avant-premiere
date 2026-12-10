@@ -1,0 +1,28 @@
+{
+  "name": "@avant-premiere/worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Worker d'Avant-première : conversion audio et forme d'onde, consommées depuis la file pg-boss.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/worker.ts",
+    "start": "tsx src/worker.ts",
+    "typecheck": "tsc --build",
+    "test": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@avant-premiere/core": "workspace:*",
+    "@avant-premiere/infra": "workspace:*",
+    "pino": "10.3.1",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@avant-premiere/tooling": "workspace:*",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

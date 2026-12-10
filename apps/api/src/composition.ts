@@ -1,48 +1,54 @@
 import {
   CreerCompte,
   CreerInvite,
+  CreerSon,
+  CreerVersion,
   DemanderLienConnexion,
+  DeposerAudio,
+  DeposerPochetteSon,
   FermerSession,
   Identifier,
   LireMonCompte,
+  LireSon,
+  LireVersion,
+  ListerSons,
+  ListerVersions,
   ModifierMonCompte,
   ModifierMonInvite,
+  ModifierSon,
+  ModifierVersion,
+  OrdonnerVersions,
   OuvrirSession,
+  SupprimerSon,
+  SupprimerVersion,
   UtiliserLienConnexion,
 } from "@avant-premiere/core";
 import {
+  AnalyseurFfprobe,
   adressesWeb,
   connecterBase,
   depotsDrizzle,
+  fileDeTachesPgBoss,
   HacheurArgon2,
   HorlogeSysteme,
   IdentifiantsTypeId,
   JetonsCrypto,
   MessagerieSmtp,
+  ReceptionSurDisque,
+  StockageS3,
   UniteDeTravailDrizzle,
 } from "@avant-premiere/infra";
 
 import type { CasDUsage, Sondes } from "./cas-d-usage.js";
 import type { Config } from "./config.js";
-import type { ConnexionBase } from "@avant-premiere/infra";
-
-const DELAI_SONDE_MS = 2000;
-
-async function stockageJoignable(url: string): Promise<boolean> {
-  try {
-    const reponse = await fetch(new URL("/health", url), {
-      signal: AbortSignal.timeout(DELAI_SONDE_MS),
-    });
-    return reponse.ok;
-  } catch {
-    return false;
-  }
-}
+import type { ConnexionBase, FilePgBoss } from "@avant-premiere/infra";
 
 export interface Composition {
   readonly casDUsage: CasDUsage;
   readonly sondes: Sondes;
   readonly connexion: ConnexionBase;
+  /** La file pg-boss : démarrée avant d'écouter, arrêtée avec l'API. */
+  readonly file: FilePgBoss;
 }
 
 /**
@@ -51,16 +57,22 @@ export interface Composition {
  */
 export function composer(config: Config): Composition {
   const connexion = connecterBase({ url: config.urlBase });
-  const depots = depotsDrizzle(connexion.base);
+  const horloge = new HorlogeSysteme();
+  const stockage = new StockageS3(config.stockage, horloge);
+  const file = fileDeTachesPgBoss(config.urlBase);
   const dependances = {
-    ...depots,
+    ...depotsDrizzle(connexion.base),
     uniteDeTravail: new UniteDeTravailDrizzle(connexion.base),
-    horloge: new HorlogeSysteme(),
+    horloge,
     ids: new IdentifiantsTypeId(),
     jetons: new JetonsCrypto(),
     hacheur: new HacheurArgon2(),
     messagerie: new MessagerieSmtp(config.smtp),
     adresses: adressesWeb(config.urlWeb),
+    stockage,
+    reception: new ReceptionSurDisque(),
+    analyseur: new AnalyseurFfprobe(),
+    taches: file,
   };
 
   const casDUsage: CasDUsage = {
@@ -74,14 +86,26 @@ export function composer(config: Config): Composition {
     identifier: new Identifier(dependances),
     creerInvite: new CreerInvite(dependances),
     modifierMonInvite: new ModifierMonInvite(dependances),
+    creerSon: new CreerSon(dependances),
+    listerSons: new ListerSons(dependances),
+    lireSon: new LireSon(dependances),
+    modifierSon: new ModifierSon(dependances),
+    supprimerSon: new SupprimerSon(dependances),
+    deposerPochetteSon: new DeposerPochetteSon(dependances),
+    listerVersions: new ListerVersions(dependances),
+    creerVersion: new CreerVersion(dependances),
+    deposerAudio: new DeposerAudio(dependances),
+    lireVersion: new LireVersion(dependances),
+    modifierVersion: new ModifierVersion(dependances),
+    supprimerVersion: new SupprimerVersion(dependances),
+    ordonnerVersions: new OrdonnerVersions(dependances),
   };
 
   const sondes: Sondes = {
     base: () => connexion.joignable(),
-    stockage: () => stockageJoignable(config.urlStockage),
-    // La file de tâches (pg-boss, jalon M2) vit dans PostgreSQL : elle répond si la base répond.
-    taches: () => connexion.joignable(),
+    stockage: () => stockage.joignable(),
+    taches: () => file.joignable(),
   };
 
-  return { casDUsage, sondes, connexion };
+  return { casDUsage, sondes, connexion, file };
 }
