@@ -82,13 +82,25 @@ describe("Écran 1 : écouter un son partagé", () => {
       await screen.findByRole("heading", { level: 1, name: "Minuit sur la Garonne" }),
     ).toBeDefined();
     expect(screen.getByText("Nayan")).toBeDefined();
-    expect(screen.getByRole("radio", { name: "Mix 1 · basse ronde" })).toHaveProperty(
-      "checked",
-      true,
-    );
+    expect(screen.getByRole("combobox", { name: "Version" })).toHaveProperty("value", MIX1);
     expect(screen.getByRole("button", { name: "Écouter" })).toBeDefined();
     expect(screen.getByRole("slider", { name: "Position dans le son" })).toBeDefined();
     expect(document.title).toBe("Écoute · Avant-première");
+  });
+
+  it("avance et recule de 10 secondes, sans sortir du son", async () => {
+    await monterApplication(`/p/${JETON}`, {
+      "GET /partages/Xk9fQ2vR7tLm4NaB8cWz3Q": () => ({ statut: 200, corps: PARTAGE }),
+      "POST /ecoutes": () => ({ statut: 201, corps: ecoute(MIX1) }),
+    });
+    await fireEvent.click(await screen.findByRole("button", { name: "Écouter" }));
+    await screen.findByRole("button", { name: "Pause" });
+
+    await fireEvent.click(screen.getByRole("button", { name: "Avancer de 10 secondes" }));
+    expect(lecteurAudio().currentTime).toBe(10);
+    await fireEvent.click(screen.getByRole("button", { name: "Reculer de 10 secondes" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Reculer de 10 secondes" }));
+    expect(lecteurAudio().currentTime).toBe(0);
   });
 
   it("devient invité au premier « Écouter », ouvre l'écoute et lit l'URL signée", async () => {
@@ -137,7 +149,7 @@ describe("Écran 1 : écouter un son partagé", () => {
     await screen.findByRole("button", { name: "Pause" });
     lecteurAudio().currentTime = 72;
 
-    await fireEvent.click(screen.getByRole("radio", { name: "Mix 2 · voix en avant" }));
+    await fireEvent.update(screen.getByRole("combobox", { name: "Version" }), MIX2);
 
     await waitFor(() => {
       expect(lecteurAudio().src).toBe(`https://stockage.test/${MIX2}.m4a`);
