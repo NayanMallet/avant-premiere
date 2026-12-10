@@ -102,3 +102,24 @@ export async function sonAvecDeuxVersions(page: Page, titre: string): Promise<vo
     .filter({ has: page.getByRole("heading", { name: "Mix 2" }) });
   await expect(mix2.getByText("Prêt")).toBeVisible({ timeout: 30_000 });
 }
+
+const MAILPIT = process.env.URL_MAILPIT ?? "http://localhost:8025";
+
+/** Le dernier lien de l'application reçu à cette adresse, lu dans Mailpit. */
+export async function lienRecu(destinataire: string, chemin: string): Promise<string> {
+  for (let essai = 0; essai < 20; essai += 1) {
+    const recherche = await fetch(
+      `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${destinataire}"`)}`,
+    );
+    const { messages } = (await recherche.json()) as { messages: { ID: string }[] };
+    const dernier = messages[0];
+    if (dernier !== undefined) {
+      const message = await fetch(`${MAILPIT}/api/v1/message/${dernier.ID}`);
+      const { Text } = (await message.json()) as { Text: string };
+      const lien = new RegExp(`https?://\\S+${chemin}\\S+`, "u").exec(Text)?.[0];
+      if (lien !== undefined) return lien;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error(`Aucun e-mail reçu à ${destinataire}.`);
+}

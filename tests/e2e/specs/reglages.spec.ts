@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-import { adresseUnique, inscrireArtiste, verifierAccessibilite } from "./outils.js";
+import {
+  adresseUnique,
+  inscrireArtiste,
+  lienRecu,
+  MOT_DE_PASSE,
+  verifierAccessibilite,
+} from "./outils.js";
 
 test.describe("Écran 12 : réglages", () => {
   test("l'artiste règle ses valeurs par défaut et ses notifications, gardées au rechargement", async ({
@@ -36,5 +42,34 @@ test.describe("Écran 12 : réglages", () => {
     await expect(page.getByLabel("Expiration des liens")).toHaveValue("aucun");
     await expect(page.getByLabel("Nouveau vote, sur le téléphone")).toBeChecked();
     await verifierAccessibilite(page, "Réglages enregistrés");
+  });
+
+  test("l'artiste change d'adresse par le lien reçu, puis de mot de passe", async ({ page }) => {
+    await inscrireArtiste(page, "Nayan", adresseUnique("adresse"));
+    await page.getByRole("link", { name: "Réglages" }).click();
+
+    const neuve = adresseUnique("neuve");
+    await page.getByRole("button", { name: "Modifier" }).click();
+    await page.getByLabel("Nouvelle adresse e-mail").fill(neuve);
+    await page.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.getByText(`en attente de confirmation pour ${neuve}`)).toBeVisible();
+
+    await page.goto(await lienRecu(neuve, "/confirmer-email/"));
+    await expect(page.getByRole("heading", { level: 1, name: "Adresse confirmée" })).toBeVisible();
+    await verifierAccessibilite(page, "Adresse confirmée");
+    await page.getByRole("link", { name: "Retour aux réglages" }).click();
+    await expect(page.getByText(neuve, { exact: true })).toBeVisible();
+
+    await page.getByRole("button", { name: "Changer le mot de passe" }).click();
+    await page.getByLabel("Mot de passe actuel").fill("pas le bon du tout");
+    await page.getByLabel("Nouveau mot de passe").fill("une toute nouvelle phrase");
+    await page.getByRole("button", { name: "Changer le mot de passe" }).click();
+    await expect(page.getByLabel("Mot de passe actuel")).toHaveAttribute("aria-invalid", "true");
+    await verifierAccessibilite(page, "Mot de passe incorrect");
+    await page.getByLabel("Mot de passe actuel").fill(MOT_DE_PASSE);
+    await page.getByRole("button", { name: "Changer le mot de passe" }).click();
+    await expect(
+      page.getByText("Changé. Tes autres appareils sont déconnectés.", { exact: true }),
+    ).toBeVisible();
   });
 });
