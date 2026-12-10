@@ -51,6 +51,10 @@ export interface DepotComptes {
   trouverParId(id: IdCompte): Promise<Compte | null>;
   trouverParEmail(email: Email): Promise<Compte | null>;
   enregistrer(compte: Compte): Promise<void>;
+  /** R17 : les comptes dont l'effacement est échu. */
+  listerSuppressionsEchues(maintenant: Date): Promise<readonly Compte[]>;
+  /** Efface le compte et, en cascade, tout ce qu'il possède en base. */
+  supprimer(id: IdCompte): Promise<void>;
 }
 
 export interface DepotSessions {
@@ -106,6 +110,10 @@ export interface DepotPartages {
   ): Promise<PageDe<Partage>>;
   /** Écriture conditionnelle : faux si le partage était déjà révoqué (ligne 58). */
   revoquer(id: IdPartage, revoqueLe: Date, motif: string | null): Promise<boolean>;
+  /** R17 : coupe d'un coup les liens encore ouverts de l'artiste, avec ce motif. */
+  revoquerTousDe(artisteId: IdCompte, revoqueLe: Date, motif: string): Promise<void>;
+  /** Rouvre les liens coupés à cet instant avec ce motif (annulation de R17). */
+  retablirRevoques(artisteId: IdCompte, revoqueLe: Date, motif: string): Promise<void>;
   /**
    * Compte une écoute si le plafond le permet, en une seule écriture
    * conditionnelle : deux proches ne dépassent jamais ensemble `ecoutesMax`.

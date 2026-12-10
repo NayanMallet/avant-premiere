@@ -41,6 +41,33 @@ export class MotDePasseIncorrect extends ErreurMetier {
   }
 }
 
+/** R17 : il faut écrire « SUPPRIMER ». */
+export class ConfirmationInvalide extends ErreurMetier {
+  readonly slug = "confirmation-invalide";
+
+  constructor() {
+    super("Écris SUPPRIMER pour confirmer.");
+  }
+}
+
+/** R17 : une suppression est déjà programmée. */
+export class SuppressionDejaDemandee extends ErreurMetier {
+  readonly slug = "suppression-deja-demandee";
+
+  constructor() {
+    super("La suppression de ce compte est déjà programmée.");
+  }
+}
+
+/** Ligne 17 : un export est déjà en préparation. */
+export class ExportEnCours extends ErreurMetier {
+  readonly slug = "export-en-cours";
+
+  constructor() {
+    super("Un export est déjà en préparation.");
+  }
+}
+
 export class AnonymatNonAutorise extends ErreurMetier {
   readonly slug = "anonymat-non-autorise";
 

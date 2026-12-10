@@ -79,6 +79,21 @@ export class ComptesEnMemoire implements DepotComptes {
     );
   }
 
+  listerSuppressionsEchues(maintenant: Date): Promise<readonly Compte[]> {
+    return Promise.resolve(
+      [...this.lignes.values()].filter(
+        (compte) =>
+          compte.suppressionPrevueLe !== null &&
+          compte.suppressionPrevueLe.getTime() <= maintenant.getTime(),
+      ),
+    );
+  }
+
+  supprimer(id: IdCompte): Promise<void> {
+    this.lignes.delete(id);
+    return Promise.resolve();
+  }
+
   enregistrer(compte: Compte): Promise<void> {
     const autres = [...this.lignes.values()].filter((ligne) => ligne.id !== compte.id);
     if (autres.some((ligne) => ligne.email === compte.email)) {
@@ -245,6 +260,28 @@ export class PartagesEnMemoire implements DepotPartages {
     if (partage?.revoqueLe !== null) return Promise.resolve(false);
     this.lignes.set(partage.empreinteJeton, { ...partage, revoqueLe, motifRevocation: motif });
     return Promise.resolve(true);
+  }
+
+  revoquerTousDe(artisteId: IdCompte, revoqueLe: Date, motif: string): Promise<void> {
+    for (const [cle, partage] of this.lignes) {
+      if (partage.artisteId === artisteId && partage.revoqueLe === null) {
+        this.lignes.set(cle, { ...partage, revoqueLe, motifRevocation: motif });
+      }
+    }
+    return Promise.resolve();
+  }
+
+  retablirRevoques(artisteId: IdCompte, revoqueLe: Date, motif: string): Promise<void> {
+    for (const [cle, partage] of this.lignes) {
+      if (
+        partage.artisteId === artisteId &&
+        partage.revoqueLe?.getTime() === revoqueLe.getTime() &&
+        partage.motifRevocation === motif
+      ) {
+        this.lignes.set(cle, { ...partage, revoqueLe: null, motifRevocation: null });
+      }
+    }
+    return Promise.resolve();
   }
 
   consommerEcoute(id: IdPartage): Promise<boolean> {
