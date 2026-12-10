@@ -3,7 +3,12 @@ export { connecterBase, migrer } from "./base/client.js";
 export type { Base, ConnexionBase, OptionsBase } from "./base/client.js";
 export { depotsDrizzle, UniteDeTravailDrizzle } from "./depots/unite-de-travail.js";
 export { adressesWeb } from "./services/adresses-web.js";
-export { AnalyseurFfprobe, TraitementFfmpeg } from "./services/audio-ffmpeg.js";
+export {
+  AnalyseurFfprobe,
+  OutilAudioIntrouvable,
+  TraitementFfmpeg,
+  verifierOutilsAudio,
+} from "./services/audio-ffmpeg.js";
 export { ReceptionSurDisque } from "./services/fichiers-temporaires.js";
 export { fileDeTachesPgBoss, REGLAGES_FILES } from "./services/file-pg-boss.js";
 export type { FilePgBoss } from "./services/file-pg-boss.js";

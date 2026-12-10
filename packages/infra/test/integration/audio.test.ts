@@ -4,7 +4,12 @@ import { promisify } from "node:util";
 import { FormatAudioNonSupporte } from "@avant-premiere/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { AnalyseurFfprobe, TraitementFfmpeg } from "../../src/services/audio-ffmpeg.js";
+import {
+  AnalyseurFfprobe,
+  OutilAudioIntrouvable,
+  TraitementFfmpeg,
+  verifierOutilsAudio,
+} from "../../src/services/audio-ffmpeg.js";
 import { cheminTemporaire, fichierSurDisque } from "../../src/services/fichiers-temporaires.js";
 
 import type { FichierLocal } from "@avant-premiere/core";
@@ -76,5 +81,19 @@ describe("ffmpeg", () => {
     const echantillons = await traitement.echantillonsMono(wav, 8000);
     expect(echantillons.length).toBe(24_000);
     expect(Math.max(...echantillons)).toBeGreaterThan(1000);
+  });
+});
+
+describe("outils audio absents", () => {
+  it("signale ffprobe introuvable au lieu d'accuser le fichier", async () => {
+    const analyseur = new AnalyseurFfprobe("ffprobe-introuvable");
+    await expect(analyseur.dureeMs(wav)).rejects.toBeInstanceOf(OutilAudioIntrouvable);
+  });
+
+  it("refuse le démarrage quand un outil manque, accepte quand tout répond", async () => {
+    await expect(verifierOutilsAudio(["ffmpeg-introuvable"])).rejects.toThrow(
+      /brew install ffmpeg/,
+    );
+    await expect(verifierOutilsAudio()).resolves.toBeUndefined();
   });
 });

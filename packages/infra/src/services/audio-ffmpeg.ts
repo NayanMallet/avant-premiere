@@ -35,6 +35,46 @@ const sortieFfprobe = z.object({
   }),
 });
 
+/**
+ * Un outil absent ou non exécutable (ENOENT, EACCES) est une panne du serveur,
+ * pas un fichier refusé : l'erreur remonte en 500 et dans les journaux au lieu
+ * de passer pour un « format non supporté ».
+ */
+function estOutilIntrouvable(erreur: unknown): boolean {
+  return (
+    erreur instanceof Error &&
+    "code" in erreur &&
+    typeof erreur.code === "string" &&
+    ["ENOENT", "EACCES"].includes(erreur.code)
+  );
+}
+
+export class OutilAudioIntrouvable extends Error {
+  constructor(readonly executable: string) {
+    super(
+      `${executable} est introuvable : installe ffmpeg (par exemple brew install ffmpeg ou apt install ffmpeg) et vérifie le PATH.`,
+    );
+    this.name = "OutilAudioIntrouvable";
+  }
+}
+
+/** Lance `<outil> -version` : vrai si l'outil répond. Sert au démarrage et aux sondes. */
+async function repond(executable: string): Promise<boolean> {
+  try {
+    await executer(executable, ["-version"], { timeout: DELAI_FFPROBE_MS });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Arrête le démarrage d'un service si ffprobe ou ffmpeg manque, avec un message clair. */
+export async function verifierOutilsAudio(executables = ["ffprobe", "ffmpeg"]): Promise<void> {
+  for (const executable of executables) {
+    if (!(await repond(executable))) throw new OutilAudioIntrouvable(executable);
+  }
+}
+
 export class AnalyseurFfprobe implements AnalyseurAudio {
   constructor(private readonly executable = "ffprobe") {}
 
@@ -46,7 +86,8 @@ export class AnalyseurFfprobe implements AnalyseurAudio {
         ["-v", "error", "-show_entries", "format=duration", "-of", "json", fichier.reference],
         { timeout: DELAI_FFPROBE_MS, maxBuffer: 64 * 1024 },
       ));
-    } catch {
+    } catch (erreur) {
+      if (estOutilIntrouvable(erreur)) throw new OutilAudioIntrouvable(this.executable);
       throw new FormatAudioNonSupporte();
     }
     const lu = sortieFfprobe.safeParse(JSON.parse(sortie));
