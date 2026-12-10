@@ -14,6 +14,8 @@ export interface SchemasOperation {
   readonly parametres?: SchemaJson;
   /** Paramètres de requête (`?page`, `?tri`…) : un paramètre inconnu est refusé (422). */
   readonly requete?: SchemaJson;
+  /** Paramètres de requête en liste `a,b` (style form, explode false), à découper avant validation. */
+  readonly listesRequete: readonly string[];
   /** Schéma du corps de chaque réponse 2xx qui en a un. */
   readonly reponses: Readonly<Record<string, SchemaJson>>;
   readonly version: "V1" | "V2";
@@ -23,7 +25,14 @@ interface Parametre {
   readonly name: string;
   readonly in: string;
   readonly required?: boolean;
+  readonly explode?: boolean;
   readonly schema: SchemaJson;
+}
+
+function listesRequete(parametres: readonly Parametre[] | undefined): readonly string[] {
+  return (parametres ?? [])
+    .filter((p) => p.in === "query" && p.schema.type === "array" && p.explode === false)
+    .map((p) => p.name);
 }
 
 interface Operation {
@@ -130,6 +139,7 @@ export function chargerContrat(
           schemaParametres([...parametresCommuns, ...(operation.parameters ?? [])]),
         ),
         ...definiSi("requete", schemaRequete(operation.parameters)),
+        listesRequete: listesRequete(operation.parameters),
         reponses: schemasReponses(operation),
         version: brute["x-version"],
       });

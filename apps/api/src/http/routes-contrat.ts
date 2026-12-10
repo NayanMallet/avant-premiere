@@ -36,6 +36,14 @@ export function routeDuContrat(
       ...(operation.requete === undefined ? {} : { querystring: operation.requete }),
       response: operation.reponses,
     },
+    ...(operation.listesRequete.length === 0
+      ? {}
+      : {
+          preValidation: (requete: FastifyRequest, _reponse: FastifyReply, suite: () => void) => {
+            decouperListes(requete, operation.listesRequete);
+            suite();
+          },
+        }),
     config: {
       operationId,
       ...(limite === undefined
@@ -48,6 +56,15 @@ export function routeDuContrat(
   const methodes = contexte.registre.get(operation.chemin) ?? new Set<string>();
   methodes.add(operation.methode.toUpperCase());
   contexte.registre.set(operation.chemin, methodes);
+}
+
+/** `?versions=a,b` devient ["a", "b"] : la forme qu'attend le schéma du contrat. */
+function decouperListes(requete: FastifyRequest, noms: readonly string[]): void {
+  const parametres = requete.query as Record<string, unknown>;
+  for (const nom of noms) {
+    const valeur = parametres[nom];
+    if (typeof valeur === "string") parametres[nom] = valeur.split(",");
+  }
 }
 
 /** Le chemin du contrat qui correspond à une URL, s'il y en a un. */

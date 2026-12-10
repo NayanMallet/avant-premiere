@@ -1,4 +1,19 @@
 import type {
+  ComparerVersions,
+  CreerProjet,
+  DeposerPochetteProjet,
+  DeverrouillerTracklist,
+  LireClassement,
+  LireProjet,
+  LireStatistiquesProjet,
+  LireStatistiquesSon,
+  ListerProjets,
+  ListerProjetsDuSon,
+  ListerSonsDuProjet,
+  ModifierProjet,
+  RemplacerSonsDuProjet,
+  SupprimerProjet,
+  ValiderTracklist,
   CommenterSon,
   ListerCommentaires,
   SupprimerCommentaire,
@@ -89,6 +104,21 @@ export interface CasDUsage {
   readonly changerVote: ChangerVote;
   readonly lireResultats: LireResultats;
   readonly cloreSondage: CloreSondage;
+  readonly creerProjet: CreerProjet;
+  readonly listerProjets: ListerProjets;
+  readonly lireProjet: LireProjet;
+  readonly modifierProjet: ModifierProjet;
+  readonly supprimerProjet: SupprimerProjet;
+  readonly deposerPochetteProjet: DeposerPochetteProjet;
+  readonly listerSonsDuProjet: ListerSonsDuProjet;
+  readonly remplacerSonsDuProjet: RemplacerSonsDuProjet;
+  readonly validerTracklist: ValiderTracklist;
+  readonly deverrouillerTracklist: DeverrouillerTracklist;
+  readonly listerProjetsDuSon: ListerProjetsDuSon;
+  readonly lireStatistiquesSon: LireStatistiquesSon;
+  readonly comparerVersions: ComparerVersions;
+  readonly lireClassement: LireClassement;
+  readonly lireStatistiquesProjet: LireStatistiquesProjet;
 }
 
 /** Sondes de disponibilité (/sante/pret). */

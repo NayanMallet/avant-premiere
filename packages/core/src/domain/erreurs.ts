@@ -338,3 +338,37 @@ export class ResultatsNonVisibles extends ErreurMetier {
     super("Vote d'abord : les résultats s'affichent ensuite.");
   }
 }
+
+/** R8 : la tracklist validée est verrouillée. */
+export class ProjetValide extends ErreurMetier {
+  readonly slug = "projet-valide";
+
+  constructor() {
+    super("La tracklist est validée : déverrouille-la avant de la modifier.");
+  }
+}
+
+export class ProjetDejaValide extends ErreurMetier {
+  readonly slug = "projet-deja-valide";
+
+  constructor() {
+    super("Cette tracklist est déjà validée.");
+  }
+}
+
+/** Ligne 50 : un son qui n'est pas à l'artiste (ou qui n'existe pas) ne rejoint pas son projet. */
+export class SonInconnu extends ErreurMetier {
+  readonly slug = "son-inconnu";
+
+  constructor() {
+    super("Un des sons de la liste ne fait pas partie de ta bibliothèque.");
+  }
+}
+
+export class AucunSonRetenu extends ErreurMetier {
+  readonly slug = "aucun-son-retenu";
+
+  constructor() {
+    super("Retiens au moins un son avant de valider la tracklist.");
+  }
+}

@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+
+import {
+  adresseUnique,
+  inscrireArtiste,
+  sonAvecDeuxVersions,
+  verifierAccessibilite,
+} from "./outils.js";
+
+test.describe("Écrans 10, 2 et 3 : projet, tracklist et statistiques", () => {
+  test("l'artiste compose un EP, retient un son, valide la tracklist puis lit les stats", async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(150_000);
+    await inscrireArtiste(page, "Nayan", adresseUnique("projets"));
+    await sonAvecDeuxVersions(page, "Nocturne");
+
+    // Écran 10 : un nouveau projet qui embarque le son.
+    await page.getByRole("link", { name: "Projets", exact: true }).click();
+    await expect(page.getByText(/Aucun projet pour l’instant/u)).toBeVisible();
+    await verifierAccessibilite(page, "Projets, vide");
+    await page.getByRole("link", { name: "Nouveau projet" }).click();
+    await page.getByLabel("Titre du projet (obligatoire)").fill("Avant l’aube");
+    await page.getByLabel("Places dans la tracklist").fill("4");
+    await page.getByRole("button", { name: "Ajouter « Nocturne »" }).click();
+    await expect(
+      page.getByRole("button", { name: "Retirer « Nocturne » du projet" }),
+    ).toBeVisible();
+    await verifierAccessibilite(page, "Nouveau projet");
+    await page.getByRole("button", { name: "Enregistrer le projet" }).click();
+
+    // Écran 2 : le tableau de bord, la décision, puis le verrou (R8).
+    await expect(page.getByRole("heading", { level: 1, name: "Avant l’aube" })).toBeVisible();
+    await expect(page.getByText("Pas encore assez d’écoutes pour conclure.")).toBeVisible();
+    await verifierAccessibilite(page, "Tableau de bord du projet");
+    await page.getByRole("combobox", { name: "Décision pour Nocturne" }).selectOption("retenu");
+    const tracklist = page.getByRole("region", { name: /Tracklist/u });
+    await expect(tracklist.getByRole("listitem")).toHaveCount(1);
+    await tracklist.getByRole("button", { name: "Valider la tracklist" }).click();
+    await expect(tracklist.getByRole("button", { name: "Déverrouiller" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Décision pour Nocturne" })).toBeDisabled();
+    await verifierAccessibilite(page, "Tracklist validée");
+
+    // Un proche écoute le son par un lien privé : la stat remonte à l'écran 3.
+    await page.getByRole("link", { name: "Sons", exact: true }).click();
+    await page.getByRole("link", { name: "Modifier « Nocturne »" }).click();
+    await page.getByRole("tab", { name: /Partages/u }).click();
+    await page.getByRole("button", { name: "Créer le lien" }).click();
+    const url = await page.getByRole("textbox", { name: "Lien de partage créé" }).inputValue();
+    const proche = await (await browser.newContext({ locale: "fr-FR" })).newPage();
+    await proche.goto(url);
+    await proche.getByRole("button", { name: "Écouter" }).click();
+    await expect(proche.getByRole("button", { name: "Pause" })).toBeVisible();
+    await proche.waitForTimeout(2_000);
+    await proche.getByRole("button", { name: "Pause" }).click();
+    await proche.close();
+
+    await page.getByRole("main").getByRole("link", { name: "Statistiques" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Nocturne" })).toBeVisible();
+    const tuile = page
+      .getByRole("term")
+      .filter({ hasText: /^Écoutes$/u })
+      .first();
+    await expect(tuile.locator("xpath=following-sibling::dd[1]")).toHaveText("1");
+    await expect(page.getByRole("region", { name: "Comparer les versions" })).toBeVisible();
+    await verifierAccessibilite(page, "Statistiques du son");
+  });
+});

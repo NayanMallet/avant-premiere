@@ -404,6 +404,75 @@ export const commentaires = pgTable(
   ],
 );
 
+const TYPES_PROJET = ["ep", "album"] as const;
+const DECISIONS = ["candidat", "retenu", "ecarte"] as const;
+
+/** Projets (écran 10) : un EP ou un album ; `valide_le` non nul verrouille la tracklist (R8). */
+export const projets = pgTable(
+  "projets",
+  {
+    id: text().primaryKey(),
+    artisteId: text()
+      .notNull()
+      .references(() => comptes.id, { onDelete: "cascade" }),
+    titre: text().notNull(),
+    type: text({ enum: TYPES_PROJET }).notNull(),
+    sortiePrevueLe: jour({ mode: "string" }),
+    genre: text(),
+    description: text(),
+    visibilite: text({ enum: VISIBILITES }).notNull(),
+    placesVisees: integer(),
+    pochetteCle: text(),
+    valideLe: date(),
+    creeLe: date().notNull(),
+  },
+  (table) => [
+    index("projets_artiste_id_cree_le_index").on(table.artisteId, table.creeLe),
+    check("projets_type_valide", sql`${table.type} in ('ep', 'album')`),
+    check(
+      "projets_visibilite_valide",
+      sql`${table.visibilite} in ('privee', 'publique', 'programmee')`,
+    ),
+    check(
+      "projets_date_si_programme",
+      sql`${table.visibilite} <> 'programmee' or ${table.sortiePrevueLe} is not null`,
+    ),
+    check(
+      "projets_places_visees",
+      sql`${table.placesVisees} is null or ${table.placesVisees} between 1 and 40`,
+    ),
+  ],
+);
+
+/**
+ * Les sons d'un projet (relation n–n) : un son peut être dans plusieurs
+ * projets. Supprimer le son le retire des projets ; supprimer le projet
+ * laisse le son dans la bibliothèque.
+ */
+export const sonsDuProjet = pgTable(
+  "sons_du_projet",
+  {
+    projetId: text()
+      .notNull()
+      .references(() => projets.id, { onDelete: "cascade" }),
+    sonId: text()
+      .notNull()
+      .references(() => sons.id, { onDelete: "cascade" }),
+    decision: text({ enum: DECISIONS }).notNull(),
+    position: integer().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.projetId, table.sonId] }),
+    unique("sons_du_projet_position_unique").on(table.projetId, table.position),
+    index("sons_du_projet_son_id_index").on(table.sonId),
+    check(
+      "sons_du_projet_decision_valide",
+      sql`${table.decision} in ('candidat', 'retenu', 'ecarte')`,
+    ),
+    check("sons_du_projet_position_positive", sql`${table.position} >= 1`),
+  ],
+);
+
 export const schema = {
   comptes,
   sessions,
@@ -420,4 +489,6 @@ export const schema = {
   optionsSondage,
   votes,
   commentaires,
+  projets,
+  sonsDuProjet,
 };

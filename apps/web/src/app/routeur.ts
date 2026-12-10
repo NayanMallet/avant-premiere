@@ -56,6 +56,34 @@ const ROUTES_STUDIO: RouteRecordRaw[] = [
     meta: { titre: "Infos des sons", connexionRequise: true },
   },
   {
+    path: "sons/:id/statistiques",
+    component: () => import("@/pages/StatistiquesSonPage.vue"),
+    props: true,
+    meta: { titre: "Statistiques du son", connexionRequise: true },
+  },
+  {
+    path: "projets",
+    component: () => import("@/pages/ProjetsPage.vue"),
+    meta: { titre: "Projets", connexionRequise: true },
+  },
+  {
+    path: "projets/nouveau",
+    component: () => import("@/pages/NouveauProjetPage.vue"),
+    meta: { titre: "Nouveau projet", connexionRequise: true },
+  },
+  {
+    path: "projets/:id",
+    component: () => import("@/pages/ProjetPage.vue"),
+    props: true,
+    meta: { titre: "Projet", connexionRequise: true },
+  },
+  {
+    path: "projets/:id/modifier",
+    component: () => import("@/pages/ModifierProjetPage.vue"),
+    props: true,
+    meta: { titre: "Modifier le projet", connexionRequise: true },
+  },
+  {
     path: "sondages",
     component: () => import("@/pages/SondagesPage.vue"),
     meta: { titre: "Sondages", connexionRequise: true },

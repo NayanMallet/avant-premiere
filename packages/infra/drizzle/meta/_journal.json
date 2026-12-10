@@ -29,6 +29,13 @@
       "when": 1796897932802,
       "tag": "0003_ajouter-commentaires-sondages",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796906612699,
+      "tag": "0004_ajouter-projets",
+      "breakpoints": true
     }
   ]
 }
