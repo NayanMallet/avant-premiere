@@ -46,4 +46,22 @@ describe("configuration", () => {
       /API_ORIGINES_AUTORISEES/u,
     );
   });
+
+  it("chiffre les jetons avec la clé fournie, ou une clé de développement hors production", () => {
+    const cle = Buffer.alloc(32, 1).toString("base64");
+    expect(lireConfig({ ...ENVIRONNEMENT, CLE_CHIFFREMENT_JETONS: cle }).cleChiffrementJetons).toBe(
+      cle,
+    );
+    const developpement = lireConfig({ ...ENVIRONNEMENT, CLE_CHIFFREMENT_JETONS: "" });
+    expect(Buffer.from(developpement.cleChiffrementJetons, "base64")).toHaveLength(32);
+  });
+
+  it("exige une vraie clé de 32 octets, et toujours en production", () => {
+    expect(() => lireConfig({ ...ENVIRONNEMENT, CLE_CHIFFREMENT_JETONS: "Y291cnRl" })).toThrow(
+      /32 octets/u,
+    );
+    expect(() => lireConfig({ ...ENVIRONNEMENT, NODE_ENV: "production" })).toThrow(
+      /CLE_CHIFFREMENT_JETONS/u,
+    );
+  });
 });
