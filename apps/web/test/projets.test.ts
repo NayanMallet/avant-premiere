@@ -240,4 +240,31 @@ describe("Écran 10 : créer un projet et ranger ses sons", () => {
     expect(await screen.findByRole("link", { name: "Avant l’aube" })).toBeDefined();
     expect(screen.getByText("2 candidats pour 4 places")).toBeDefined();
   });
+
+  it("supprime le projet en deux temps et revient à la liste", async () => {
+    let supprime = false;
+    await monterApplication(
+      `/projets/${ID_PROJET}/modifier`,
+      api(
+        { projet: PROJET, sons: [] },
+        {
+          [`DELETE /projets/${ID_PROJET}`]: () => {
+            supprime = true;
+            return { statut: 204 };
+          },
+        },
+      ),
+    );
+    await fireEvent.click(
+      await screen.findByRole("button", { name: "Supprimer « Avant l’aube »" }),
+    );
+    expect(supprime).toBe(false);
+    const confirmer = screen.getByRole("button", { name: "Oui, supprimer le projet" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(confirmer);
+    });
+    await fireEvent.click(confirmer);
+    expect(await screen.findByRole("heading", { level: 1, name: "Projets" })).toBeDefined();
+    expect(supprime).toBe(true);
+  });
 });

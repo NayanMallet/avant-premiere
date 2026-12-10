@@ -2,3 +2,4 @@
 export { default as FormulaireProjet } from "./components/FormulaireProjet.vue";
 export { default as ListeProjets } from "./components/ListeProjets.vue";
 export { default as TableauProjet } from "./components/TableauProjet.vue";
+export { default as SupprimerProjet } from "./components/SupprimerProjet.vue";
