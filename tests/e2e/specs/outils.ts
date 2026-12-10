@@ -70,3 +70,35 @@ export async function inscrireArtiste(page: Page, prenom: string, email: string)
   await page.getByRole("link", { name: "Aller au tableau de bord" }).click();
   await page.waitForURL("**/studio");
 }
+
+/** Importe un son de 6 s, attend qu'il soit prêt, puis lui ajoute un « Mix 2 ». */
+export async function sonAvecDeuxVersions(page: Page, titre: string): Promise<void> {
+  await page.getByRole("link", { name: "Importer", exact: true }).click();
+  await page.getByLabel("Choisir des fichiers").setInputFiles({
+    name: `${titre}.wav`,
+    mimeType: "audio/wav",
+    buffer: wav(6),
+  });
+  await expect(page.getByText(/Envoyé/u)).toBeVisible();
+  await page.getByRole("button", { name: "Continuer : infos des sons" }).click();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("C’est enregistré.")).toBeVisible();
+  await page.getByRole("link", { name: "Voir mes sons" }).click();
+  const article = page.getByRole("article", { name: titre });
+  await expect(article.getByText("Prêt")).toBeVisible({ timeout: 30_000 });
+
+  await page.getByRole("link", { name: `Modifier « ${titre} »` }).click();
+  await page.getByRole("tab", { name: /Versions/u }).click();
+  const ajout = page.getByRole("form", { name: "Ajouter une version" });
+  await ajout.getByLabel("Nom de la version").fill("Mix 2");
+  await ajout.getByLabel("Fichier du mix").setInputFiles({
+    name: "mix2.wav",
+    mimeType: "audio/wav",
+    buffer: wav(6, 16_000),
+  });
+  await ajout.getByRole("button", { name: "Ajouter la version" }).click();
+  const mix2 = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("heading", { name: "Mix 2" }) });
+  await expect(mix2.getByText("Prêt")).toBeVisible({ timeout: 30_000 });
+}
