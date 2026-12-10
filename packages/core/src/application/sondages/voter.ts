@@ -3,11 +3,21 @@ import { exigerOption, exigerOuvert } from "../../domain/sondages/sondage.js";
 import { accesAuSondage, exigerAction } from "../avis/acces.js";
 import { exigerAuditeur } from "../ecoutes/acces.js";
 
-import type { Vote } from "../../domain/sondages/sondage.js";
+import type { Sondage, Vote } from "../../domain/sondages/sondage.js";
 import type { IdSondage } from "../../domain/valeurs/identifiants.js";
 import type { AccesSondage } from "../avis/acces.js";
 import type { Identite } from "../identite.js";
 import type { DependancesSondage } from "./lire-sondage.js";
+
+/** Le vote, et si son auteur peut maintenant voir les résultats (R3). */
+export interface VoteEnregistre {
+  readonly vote: Vote;
+  readonly resultatsVisibles: boolean;
+}
+
+function enregistre(vote: Vote, sondage: Sondage): VoteEnregistre {
+  return { vote, resultatsVisibles: sondage.resultatsVisibles === "apres_vote" };
+}
 
 /** Ce que partagent voter et changer son vote : accès, lien vivant, sondage ouvert. */
 async function preparerVote(
@@ -32,7 +42,7 @@ async function preparerVote(
 export class Voter {
   constructor(private readonly dependances: DependancesSondage) {}
 
-  async executer(identite: Identite, id: IdSondage, optionId: string): Promise<Vote> {
+  async executer(identite: Identite, id: IdSondage, optionId: string): Promise<VoteEnregistre> {
     const maintenant = this.dependances.horloge.maintenant();
     const { sondage } = await preparerVote(this.dependances, identite, id, maintenant);
     const option = exigerOption(sondage, optionId);
@@ -43,7 +53,7 @@ export class Voter {
       voteLe: maintenant,
     };
     await this.dependances.votes.ajouter(vote);
-    return vote;
+    return enregistre(vote, sondage);
   }
 }
 
@@ -51,7 +61,7 @@ export class Voter {
 export class ChangerVote {
   constructor(private readonly dependances: DependancesSondage) {}
 
-  async executer(identite: Identite, id: IdSondage, optionId: string): Promise<Vote> {
+  async executer(identite: Identite, id: IdSondage, optionId: string): Promise<VoteEnregistre> {
     const maintenant = this.dependances.horloge.maintenant();
     const { sondage } = await preparerVote(this.dependances, identite, id, maintenant);
     const existant = await this.dependances.votes.trouver(sondage.id, exigerAuditeur(identite));
@@ -62,6 +72,6 @@ export class ChangerVote {
       voteLe: maintenant,
     };
     await this.dependances.votes.changer(vote);
-    return vote;
+    return enregistre(vote, sondage);
   }
 }

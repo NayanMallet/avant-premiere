@@ -97,16 +97,16 @@ function filtresDe(demande: DemandeListeCommentaires): FiltresCommentaires {
   };
 }
 
-/** Le curseur : position et identifiant du dernier commentaire (« 74000.c_… »), sûr dans une URL. */
+/** Le curseur : position et identifiant du dernier commentaire (« 74000-c_… »), sûr dans une URL. */
 export function encoderCurseur(commentaire: Commentaire): string {
-  return `${String(commentaire.positionMs)}.${commentaire.id}`;
+  return `${String(commentaire.positionMs)}-${commentaire.id}`;
 }
 
 function decoderCurseur(curseur: string): {
   readonly positionMs: number;
   readonly id: IdCommentaire;
 } {
-  const [position = "", id] = curseur.split(".", 2);
+  const [position = "", id] = curseur.split("-", 2);
   const positionMs = /^\d{1,9}$/u.test(position) ? Number(position) : Number.NaN;
   if (Number.isNaN(positionMs) || id === undefined || !/^c_[0-9a-z]{26}$/u.test(id)) {
     throw new FiltreInvalide("Ce curseur de page n'est pas valide.");

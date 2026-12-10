@@ -81,6 +81,11 @@ export class CloreSondage {
   }
 }
 
+/** Une ligne de l'écran 14, avec le statut du moment. */
+export interface LigneSondage extends ResumeSondage {
+  readonly statut: StatutSondage;
+}
+
 /** Contrat, ligne 69 : les sondages de l'artiste, ouverts ou clos. */
 export class ListerSondages {
   constructor(
@@ -94,9 +99,17 @@ export class ListerSondages {
     identite: Identite,
     statut: StatutSondage | undefined,
     page: Page,
-  ): Promise<PageDe<ResumeSondage>> {
+  ): Promise<PageDe<LigneSondage>> {
     const compte = exigerCompte(identite);
     const { sondages, horloge } = this.dependances;
-    return sondages.lister(compte.id, statut, horloge.maintenant(), page);
+    const maintenant = horloge.maintenant();
+    const resultat = await sondages.lister(compte.id, statut, maintenant, page);
+    return {
+      total: resultat.total,
+      elements: resultat.elements.map((ligne) => ({
+        ...ligne,
+        statut: statutSondage(ligne.sondage, maintenant),
+      })),
+    };
   }
 }
