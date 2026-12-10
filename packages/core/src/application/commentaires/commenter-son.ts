@@ -15,6 +15,7 @@ import type {
   DepotComptes,
   DepotInvites,
   DepotPartages,
+  DepotProjets,
   DepotSons,
   DepotVersions,
 } from "../ports/depots.js";
@@ -37,6 +38,7 @@ export class CommenterSon {
       readonly versions: DepotVersions;
       readonly partages: DepotPartages;
       readonly invites: DepotInvites;
+      readonly projets: DepotProjets;
       readonly comptes: DepotComptes;
       readonly commentaires: DepotCommentaires;
       readonly horloge: Horloge;

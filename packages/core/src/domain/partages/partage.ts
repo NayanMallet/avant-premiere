@@ -1,6 +1,6 @@
 import { EcoutesMaxAtteint, PartageExpire, PartageRevoque, ValeursInvalides } from "../erreurs.js";
 
-import type { IdCompte, IdPartage, IdSon, IdSondage } from "../valeurs/identifiants.js";
+import type { IdCompte, IdPartage, IdProjet, IdSon, IdSondage } from "../valeurs/identifiants.js";
 
 /** 128 bits d'aléa (contrat, ligne 55) : 22 caractères en base64url. */
 export const OCTETS_JETON_PARTAGE = 16;
@@ -42,14 +42,21 @@ export interface AccesPartage {
 
 export type TypeCible = "son" | "projet" | "sondage";
 
-/** Jalon M3 : un partage vise un son ; projets (M5) et sondages (M4) suivront. */
+/** Un partage vise un son, ou un projet entier (M5) ; le sondage voyage avec un son (M4b). */
 export interface CibleSon {
   readonly type: "son";
   readonly id: IdSon;
 }
 
+export interface CibleProjet {
+  readonly type: "projet";
+  readonly id: IdProjet;
+}
+
+export type CiblePartage = CibleSon | CibleProjet;
+
 export interface Partage extends AccesPartage {
-  readonly cible: CibleSon;
+  readonly cible: CiblePartage;
   /** SHA-256 du jeton : c'est elle que l'on cherche quand un lien est ouvert. */
   readonly empreinteJeton: string;
   /**

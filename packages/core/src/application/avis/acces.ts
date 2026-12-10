@@ -1,13 +1,20 @@
 import { RessourceIntrouvable } from "../../domain/erreurs.js";
 import { etatPartage, exigerPartageAccessible } from "../../domain/partages/partage.js";
 import { estPublic } from "../../domain/sons/son.js";
+import { sonIdsDuPartage } from "../partages/sons-du-partage.js";
 
 import type { Partage } from "../../domain/partages/partage.js";
 import type { Sondage } from "../../domain/sondages/sondage.js";
 import type { Son } from "../../domain/sons/son.js";
 import type { IdSon, IdSondage } from "../../domain/valeurs/identifiants.js";
 import type { Identite } from "../identite.js";
-import type { DepotInvites, DepotPartages, DepotSondages, DepotSons } from "../ports/depots.js";
+import type {
+  DepotInvites,
+  DepotPartages,
+  DepotProjets,
+  DepotSondages,
+  DepotSons,
+} from "../ports/depots.js";
 
 /**
  * Comment une personne atteint un son ou un sondage : en propriétaire, par un
@@ -58,9 +65,9 @@ function meilleurPartage(candidats: readonly Partage[], maintenant: Date): Parta
   return candidats.find((partage) => !estCoupe(partage, maintenant)) ?? candidats[0] ?? null;
 }
 
-/** Accès en lecture à un son : 404 si la personne n'y a pas accès, ou plus (R11). */
+/** Accès en lecture à un son (un partage de projet couvre ses sons) : 404 si la personne n'y a pas accès, ou plus (R11). */
 export async function accesAuSon(
-  depots: DepotsAcces & { readonly sons: DepotSons },
+  depots: DepotsAcces & { readonly sons: DepotSons; readonly projets: DepotProjets },
   identite: Identite,
   sonId: IdSon,
   maintenant: Date,
@@ -68,9 +75,9 @@ export async function accesAuSon(
   const son = await depots.sons.trouverParId(sonId);
   if (son === null) throw new RessourceIntrouvable();
   if (son.artisteId === identite.compte?.id) return { son, proprietaire: true, partage: null };
-  const candidats = (await partagesDe(depots, identite)).filter(
-    (partage) => partage.cible.id === sonId,
-  );
+  const partages = await partagesDe(depots, identite);
+  const couverts = await Promise.all(partages.map((partage) => sonIdsDuPartage(depots, partage)));
+  const candidats = partages.filter((_, index) => couverts[index]?.includes(sonId) === true);
   const partage = meilleurPartage(candidats, maintenant);
   if (partage !== null && !estCoupe(partage, maintenant)) {
     return { son, proprietaire: false, partage };

@@ -59,7 +59,7 @@ export async function partageDuProprietaire(
   return partage;
 }
 
-/** Projets (M5) et sondages (M4) n'existent pas encore : leur identifiant ne désigne rien. */
+/** Un sondage ne se partage pas seul (écart M4b) : son identifiant ne désigne rien ici. */
 export function cibleInexistante(): never {
   throw new RessourceIntrouvable();
 }

@@ -183,10 +183,11 @@ describe("ouvrir un lien (ligne 57)", () => {
 
     const vue = await monde.casDUsage.ouvrirPartage.executer(jeton);
 
-    expect(vue.son.titre).toBe("Brume");
+    if (vue.cible.type !== "son") throw new Error("cible inattendue");
+    expect(vue.cible.son.titre).toBe("Brume");
     expect(vue.artiste.nomScene).toBe("Nayan");
-    expect(vue.dureeMs).toBe(192_000);
-    expect(vue.versions.map((version) => version.libelle)).toEqual(["Mix 1", "Mix 2"]);
+    expect(vue.cible.dureeMs).toBe(192_000);
+    expect(vue.cible.versions.map((version) => version.libelle)).toEqual(["Mix 1", "Mix 2"]);
     expect(vue.partage.ecoutesUtilisees).toBe(0);
   });
 

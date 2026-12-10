@@ -1,31 +1,37 @@
 import { RessourceIntrouvable } from "../../domain/erreurs.js";
 import { exigerPartageAccessible } from "../../domain/partages/partage.js";
-import { trierVersions } from "../../domain/versions/version.js";
-import { principaleDe } from "../sons/vues.js";
 
+import { decrireSon, sonIdsDuPartage, sonsEcoutablesDuProjet } from "./sons-du-partage.js";
 import { partageDuJeton } from "./vues.js";
 
 import type { ProfilArtiste } from "../../domain/artistes/artiste.js";
 import type { Partage } from "../../domain/partages/partage.js";
-import type { Son } from "../../domain/sons/son.js";
-import type { Version } from "../../domain/versions/version.js";
-import type { DepotArtistes, DepotPartages, DepotSons, DepotVersions } from "../ports/depots.js";
+import type { Projet } from "../../domain/projets/projet.js";
+import type {
+  DepotArtistes,
+  DepotPartages,
+  DepotProjets,
+  DepotSons,
+  DepotVersions,
+} from "../ports/depots.js";
 import type { GenerateurJetons, Horloge } from "../ports/services.js";
+import type { SonEcoutable } from "./sons-du-partage.js";
+
+/** La cible d'un lien ouvert : un son, ou un projet et ses sons dans l'ordre. */
+export type CibleOuverte =
+  | ({ readonly type: "son" } & SonEcoutable)
+  | { readonly type: "projet"; readonly projet: Projet; readonly sons: readonly SonEcoutable[] };
 
 /** Ce qu'un proche voit en ouvrant le lien (PartageOuvert). */
 export interface VuePartageOuvert {
   readonly partage: Partage;
   readonly artiste: ProfilArtiste;
-  readonly son: Son;
-  /** Durée de la version principale. */
-  readonly dureeMs: number;
-  /** Les versions prêtes, la principale en tête : celles entre lesquelles on bascule. */
-  readonly versions: readonly Version[];
+  readonly cible: CibleOuverte;
 }
 
 /**
- * Contrat, ligne 57 (écrans 1 et 13) : la cible d'un lien, ou le 410 qui dit
- * pourquoi il ne donne plus accès (R10). Un GET ne compte aucune écoute.
+ * Contrat, ligne 57 (écrans 1, 5 et 13) : la cible d'un lien, ou le 410 qui
+ * dit pourquoi il ne donne plus accès (R10). Un GET ne compte aucune écoute.
  */
 export class OuvrirPartage {
   constructor(
@@ -33,6 +39,7 @@ export class OuvrirPartage {
       readonly partages: DepotPartages;
       readonly sons: DepotSons;
       readonly versions: DepotVersions;
+      readonly projets: DepotProjets;
       readonly artistes: DepotArtistes;
       readonly horloge: Horloge;
       readonly jetons: GenerateurJetons;
@@ -40,26 +47,33 @@ export class OuvrirPartage {
   ) {}
 
   async executer(jeton: string): Promise<VuePartageOuvert> {
-    const { sons, versions, artistes, horloge } = this.dependances;
+    const { artistes, horloge } = this.dependances;
     const partage = await partageDuJeton(this.dependances, jeton);
     exigerPartageAccessible(partage, horloge.maintenant());
 
-    const [son, artiste] = await Promise.all([
-      sons.trouverParId(partage.cible.id),
+    const [cible, artiste] = await Promise.all([
+      this.cible(partage),
       artistes.trouverParCompte(partage.artisteId),
     ]);
-    // Un son supprimé emporte ses partages (cascade) : ce cas ne se produit qu'en pleine suppression.
-    if (son === null || artiste === null) throw new RessourceIntrouvable();
-    const toutes = await versions.listerDuSon(son.id);
-    const principale = principaleDe(son, toutes);
+    // Supprimer la cible emporte ses partages (cascade) : ce cas ne se produit qu'en pleine suppression.
+    if (cible === null || artiste === null) throw new RessourceIntrouvable();
+    return { partage, artiste, cible };
+  }
+
+  private async cible(partage: Partage): Promise<CibleOuverte | null> {
+    const { sons, projets } = this.dependances;
+    if (partage.cible.type === "son") {
+      const son = await sons.trouverParId(partage.cible.id);
+      if (son === null) return null;
+      return { type: "son", ...(await decrireSon(this.dependances, son)).vue };
+    }
+    const projet = await projets.trouverParId(partage.cible.id);
+    if (projet === null) return null;
+    const ids = await sonIdsDuPartage(this.dependances, partage);
     return {
-      partage,
-      artiste,
-      son,
-      dureeMs: principale.dureeMs ?? 0,
-      versions: trierVersions(toutes, son.versionPrincipaleId).filter(
-        (version) => version.statut === "pret",
-      ),
+      type: "projet",
+      projet,
+      sons: await sonsEcoutablesDuProjet(this.dependances, projet, ids),
     };
   }
 }
