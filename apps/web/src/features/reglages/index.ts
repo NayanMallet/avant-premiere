@@ -3,3 +3,4 @@ export { default as ConfirmationEmail } from "./components/ConfirmationEmail.vue
 export { default as ReglagesCompte } from "./components/ReglagesCompte.vue";
 export { default as ReglagesNotifications } from "./components/ReglagesNotifications.vue";
 export { default as ReglagesPreferences } from "./components/ReglagesPreferences.vue";
+export { default as ReglagesStockage } from "./components/ReglagesStockage.vue";

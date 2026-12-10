@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/vue";
 import { describe, expect, it } from "vitest";
 
 import { expirationDepuisJours } from "@/features/partages/format";
+import { tailleLisible } from "@/features/reglages/octets";
 import { depuisOption, versOption } from "@/features/reglages/options";
 
 import { COMPTE, monterApplication, probleme } from "./outils";
@@ -53,6 +54,14 @@ function api() {
     "GET /comptes/moi/preferences-notifications": () => ({
       statut: 200,
       corps: envois.notifications.at(-1) ?? NOTIFICATIONS,
+    }),
+    "GET /comptes/moi/stockage": () => ({
+      statut: 200,
+      corps: {
+        utiliseOctets: 2_254_857_830,
+        limiteOctets: 5 * 1024 ** 3,
+        detail: { originaux: 1_717_986_918, versions: 429_496_730, pochettes: 107_374_182 },
+      },
     }),
     "PUT /comptes/moi/preferences-notifications": async (requete) => {
       const corps = (await requete.json()) as Notifications;
@@ -121,6 +130,14 @@ describe("écran 12 : réglages", () => {
     expect(screen.queryByLabelText("Début des heures calmes")).toBeNull();
   });
 
+  it("montre la jauge de stockage et sa répartition", async () => {
+    await monterApplication("/reglages", api().routes);
+    const jauge = await screen.findByRole("meter", { name: "Espace utilisé" });
+    expect(jauge.getAttribute("aria-valuenow")).toBe("42");
+    expect(screen.getByText("Sons originaux · 1,6 Go")).toBeTruthy();
+    expect(screen.getByText(/utilisés sur 5 Go/u)).toBeTruthy();
+  });
+
   it("traduit les durées et les écoutes entre listes et préférences", () => {
     expect(versOption(null)).toBe("aucun");
     expect(depuisOption("aucun")).toBeNull();
@@ -128,6 +145,8 @@ describe("écran 12 : réglages", () => {
     expect(expirationDepuisJours(null)).toBe("jamais");
     expect(expirationDepuisJours(90)).toBe("90j");
     expect(expirationDepuisJours(12)).toBe("7j");
+    expect(tailleLisible(0)).toBe("0 octets");
+    expect(tailleLisible(327_680)).toBe("320 Ko");
   });
 });
 

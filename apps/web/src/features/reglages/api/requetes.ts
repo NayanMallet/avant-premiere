@@ -86,3 +86,13 @@ export function useConfirmerEmail() {
     onSuccess: () => cache.invalidateQueries({ queryKey: ["compte"] }),
   });
 }
+
+/** GET /comptes/moi/stockage (ligne 15) : la jauge, recalculée à chaque ouverture. */
+export function useStockage() {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: ["reglages", "stockage"],
+    queryFn: () => appeler(client.GET("/comptes/moi/stockage")),
+    staleTime: 0,
+  });
+}

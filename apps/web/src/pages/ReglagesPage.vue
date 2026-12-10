@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { useMonCompte } from "@/features/compte";
-import { ReglagesCompte, ReglagesNotifications, ReglagesPreferences } from "@/features/reglages";
+import {
+  ReglagesCompte,
+  ReglagesNotifications,
+  ReglagesPreferences,
+  ReglagesStockage,
+} from "@/features/reglages";
 
 const compte = useMonCompte();
 </script>
@@ -14,5 +19,6 @@ const compte = useMonCompte();
     <ReglagesCompte v-if="compte.data.value" :compte="compte.data.value" />
     <ReglagesPreferences />
     <ReglagesNotifications />
+    <ReglagesStockage />
   </div>
 </template>
