@@ -17,6 +17,9 @@ const cles = {
 /** Assez pour l'écran 14 d'un artiste ; au-delà, la pagination du contrat prend le relais. */
 const LIMITE = 50;
 
+/** Les votes arrivent des proches à tout moment : l'écran 14 relit toujours en s'ouvrant. */
+const TOUJOURS_RELIRE = { staleTime: 0 } as const;
+
 /** GET /sondages (ligne 68) : les sondages de l'artiste, filtrés par statut. */
 export function useSondages(filtre: MaybeRefOrGetter<FiltreSondages>) {
   const client = utiliserClientApi();
@@ -31,6 +34,7 @@ export function useSondages(filtre: MaybeRefOrGetter<FiltreSondages>) {
       );
     },
     placeholderData: keepPreviousData,
+    ...TOUJOURS_RELIRE,
   });
 }
 
@@ -50,6 +54,7 @@ export function useResultats(id: MaybeRefOrGetter<string>) {
     queryKey: computed(() => cles.resultats(toValue(id))),
     queryFn: () =>
       appeler(client.GET("/sondages/{id}/resultats", { params: { path: { id: toValue(id) } } })),
+    ...TOUJOURS_RELIRE,
   });
 }
 

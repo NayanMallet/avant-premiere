@@ -51,6 +51,8 @@ export function useCommentaires(sonId: MaybeRefOrGetter<string>, actif: MaybeRef
         }),
       ),
     enabled: computed(() => toValue(actif)),
+    // Les avis des autres arrivent à tout moment : relus à chaque retour sur la page.
+    staleTime: 0,
   });
 }
 
@@ -88,6 +90,7 @@ export function useResultats(id: MaybeRefOrGetter<string>, actif: MaybeRefOrGett
     queryFn: () =>
       appeler(client.GET("/sondages/{id}/resultats", { params: { path: { id: toValue(id) } } })),
     enabled: computed(() => toValue(actif)),
+    staleTime: 0,
   });
 }
 
