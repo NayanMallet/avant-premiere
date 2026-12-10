@@ -267,4 +267,46 @@ describe("Écran 10 : créer un projet et ranger ses sons", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Projets" })).toBeDefined();
     expect(supprime).toBe(true);
   });
+
+  it("partage le projet entier depuis son tableau de bord", async () => {
+    const corps: unknown[] = [];
+    await monterApplication(
+      `/projets/${ID_PROJET}`,
+      api(
+        { projet: PROJET, sons: [ligne(MINUIT, "Minuit", "retenu", 1)] },
+        {
+          "GET /partages": () => ({
+            statut: 200,
+            corps: { elements: [], pagination: { page: 1, limit: 50, total: 0 } },
+          }),
+          "POST /partages": async (requete) => {
+            corps.push(await requete.json());
+            return {
+              statut: 201,
+              corps: {
+                jeton: "Pr9fQ2vR7tLm4NaB8cWz3Q",
+                url: "https://avant-premiere.test/p/Pr9fQ2vR7tLm4NaB8cWz3Q",
+                cible: { type: "projet", id: ID_PROJET },
+                sondageId: null,
+                expireLe: null,
+                ecoutesMax: 50,
+                ecoutesUtilisees: 0,
+                commentairesAutorises: true,
+                anonymatAutorise: true,
+                aveugle: true,
+                statut: "actif",
+              },
+            };
+          },
+        },
+      ),
+    );
+
+    const section = await screen.findByRole("region", { name: "Partager le projet" });
+    await fireEvent.click(within(section).getByRole("button", { name: "Créer le lien" }));
+    expect(
+      await within(section).findByRole("textbox", { name: "Lien de partage créé" }),
+    ).toBeDefined();
+    expect(corps).toEqual([expect.objectContaining({ cible: { type: "projet", id: ID_PROJET } })]);
+  });
 });

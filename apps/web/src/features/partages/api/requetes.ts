@@ -4,25 +4,27 @@ import { computed, toValue } from "vue";
 import { utiliserClientApi } from "@/shared/api/client";
 import { appeler } from "@/shared/api/probleme";
 
-import type { CreationPartage } from "../types";
+import type { CibleLien, CreationPartage } from "../types";
 import type { MaybeRefOrGetter } from "vue";
 
 const clesPartages = {
   tout: ["partages"] as const,
-  duSon: (sonId: string) => [...clesPartages.tout, "son", sonId] as const,
+  de: (cible: CibleLien) => [...clesPartages.tout, cible.type, cible.id] as const,
 };
 
-/** GET /partages?cible_type=son&cible_id= (ligne 56) : les liens d'un son. */
-export function usePartagesDuSon(sonId: MaybeRefOrGetter<string>) {
+/** GET /partages?cible_type=&cible_id= (ligne 56) : les liens d'un son ou d'un projet. */
+export function usePartagesDe(cible: MaybeRefOrGetter<CibleLien>) {
   const client = utiliserClientApi();
   return useQuery({
-    queryKey: computed(() => clesPartages.duSon(toValue(sonId))),
-    queryFn: () =>
-      appeler(
+    queryKey: computed(() => clesPartages.de(toValue(cible))),
+    queryFn: () => {
+      const { type, id } = toValue(cible);
+      return appeler(
         client.GET("/partages", {
-          params: { query: { cible_type: "son", cible_id: toValue(sonId), limit: 50 } },
+          params: { query: { cible_type: type, cible_id: id, limit: 50 } },
         }),
-      ),
+      );
+    },
   });
 }
 

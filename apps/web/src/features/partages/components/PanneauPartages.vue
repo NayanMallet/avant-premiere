@@ -9,7 +9,7 @@ import Interrupteur from "@/shared/ui/Interrupteur.vue";
 
 import {
   useCreerPartage,
-  usePartagesDuSon,
+  usePartagesDe,
   useRevoquerPartage,
   useSondagesOuverts,
 } from "../api/requetes";
@@ -18,15 +18,16 @@ import { dateExpiration, EXPIRATIONS, LIBELLES_STATUT, urlPartage } from "../for
 import CopierLien from "./CopierLien.vue";
 
 import type { Expiration } from "../format";
-import type { Partage } from "../types";
+import type { CibleLien, Partage } from "../types";
 
 /**
- * Écran 4 pour un son : créer un lien privé, avec ou sans sondage joint
- * (jalon M4), le copier, le désactiver. Les projets se partageront au jalon M5.
+ * Écran 4 pour un son ou un projet entier : créer un lien privé, avec ou sans
+ * sondage joint (jalon M4), le copier, le désactiver.
  */
-const props = defineProps<{ sonId: string; titre: string; pret: boolean }>();
+const props = defineProps<{ cible: CibleLien; titre: string; pret: boolean }>();
 
-const partages = usePartagesDuSon(() => props.sonId);
+const partages = usePartagesDe(() => props.cible);
+const nature = computed(() => (props.cible.type === "son" ? "son" : "projet"));
 const creer = useCreerPartage();
 const revoquer = useRevoquerPartage();
 
@@ -51,7 +52,7 @@ async function creerLien(): Promise<void> {
   erreur.value = undefined;
   try {
     cree.value = await creer.mutateAsync({
-      cible: { type: "son", id: props.sonId },
+      cible: { type: props.cible.type, id: props.cible.id },
       expireLe: dateExpiration(expiration.value),
       ecoutesMax: illimitees.value ? null : ecoutesMax.value,
       commentairesAutorises: commentaires.value,
@@ -69,7 +70,7 @@ async function creerLien(): Promise<void> {
 async function desactiver(jeton: string): Promise<void> {
   try {
     await revoquer.mutateAsync(jeton);
-    annoncer("Lien désactivé : il ne donne plus accès au son.");
+    annoncer(`Lien désactivé : il ne donne plus accès au ${nature.value}.`);
   } catch (probleme) {
     erreur.value =
       probleme instanceof ProblemeApi ? probleme.message : "La désactivation a échoué.";
@@ -87,7 +88,11 @@ const classePas =
     <section aria-labelledby="titre-nouveau-partage" class="flex flex-col gap-4">
       <h2 id="titre-nouveau-partage" class="m-0 text-xl font-extrabold">Créer un lien</h2>
       <p v-if="!pret" class="m-0 text-sm font-bold text-primary-text">
-        Ce son est encore en traitement : tu pourras le partager dès qu’il sera prêt.
+        {{
+          cible.type === "son"
+            ? "Ce son est encore en traitement : tu pourras le partager dès qu’il sera prêt."
+            : "Aucun son de ce projet n’est prêt à écouter : ajoute ou retiens-en un d’abord."
+        }}
       </p>
 
       <form
@@ -225,7 +230,9 @@ const classePas =
     </section>
 
     <section aria-labelledby="titre-liens-existants" class="flex flex-col gap-3">
-      <h2 id="titre-liens-existants" class="m-0 text-xl font-extrabold">Liens de ce son</h2>
+      <h2 id="titre-liens-existants" class="m-0 text-xl font-extrabold">
+        Liens de ce {{ nature }}
+      </h2>
       <p v-if="partages.isPending.value" class="m-0 text-sm text-muted-foreground">Chargement…</p>
       <p v-else-if="(partages.data.value?.elements.length ?? 0) === 0" class="m-0 text-sm">
         Aucun lien pour l’instant.
