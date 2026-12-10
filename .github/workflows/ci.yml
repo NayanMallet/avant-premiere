@@ -1,4 +1,5 @@
-# Intégration continue : chaque PR et chaque poussée sur main passent pnpm verify.
+# Intégration continue : chaque PR et chaque poussée sur main passent pnpm verify,
+# les tests d'intégration sur un vrai PostgreSQL et la construction des images.
 # Les actions tierces sont épinglées par SHA (la version est en commentaire) :
 # Renovate les met à jour, une étiquette déplacée ne peut rien injecter.
 name: CI
@@ -72,6 +73,39 @@ jobs:
           path: "**/coverage/"
           if-no-files-found: ignore
           retention-days: 14
+
+  integration:
+    name: intégration (PostgreSQL réel)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Testcontainers démarre un PostgreSQL 18 jetable par fichier de test.
+      - name: Dépôts Drizzle et migrations sur PostgreSQL
+        run: pnpm --filter @avant-premiere/infra test:integration
+
+  images:
+    name: images Docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Image de l'API
+        run: docker build --file apps/api/Dockerfile --tag avant-premiere/api:ci .
+
+      - name: Image du web
+        run: docker build --file apps/web/Dockerfile --tag avant-premiere/web:ci .
 
   commits:
     name: commits (Conventional Commits)

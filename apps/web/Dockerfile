@@ -1,0 +1,21 @@
+# syntax=docker/dockerfile:1
+# Image du front : fichiers statiques servis par nginx, qui relaie /v1 vers l'API.
+# Construire depuis la racine du dépôt :
+#   docker build -f apps/web/Dockerfile -t avant-premiere/web .
+
+# L'image officielle 26.15 n'est pas encore publiée : 26.x épinglée par empreinte (Renovate).
+FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS construction
+RUN npm install --global pnpm@12.28.0 && npm cache clean --force
+WORKDIR /app
+COPY pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm fetch
+COPY . .
+RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
+    pnpm install --offline --frozen-lockfile --ignore-scripts --filter "@avant-premiere/web..."
+# Le typage est vérifié en CI (vue-tsc) ; ici, seulement le bundle.
+RUN pnpm --filter @avant-premiere/web exec vite build
+
+FROM nginxinc/nginx-unprivileged:1.29-alpine AS execution
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=construction /app/apps/web/dist /usr/share/nginx/html
+EXPOSE 8080

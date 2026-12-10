@@ -1,0 +1,12 @@
+{
+  "extends": "@avant-premiere/tooling/tsconfig/node.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist/tsc",
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "allowJs": true
+  },
+  "include": ["src", "test", "*.config.ts"],
+  "references": [{ "path": "../core" }]
+}

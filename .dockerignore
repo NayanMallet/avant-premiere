@@ -1,0 +1,14 @@
+# Contexte de construction des images : le dépôt sans ce qui se régénère.
+**/node_modules
+**/dist
+**/coverage
+**/.turbo
+**/*.tsbuildinfo
+.git
+.husky
+.eslintcache
+.env
+.env.*
+!.env.example
+docs
+deploy

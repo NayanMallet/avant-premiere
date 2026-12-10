@@ -1,0 +1,151 @@
+import { randomUUID } from "node:crypto";
+
+import cookie from "@fastify/cookie";
+import cors from "@fastify/cors";
+import helmet from "@fastify/helmet";
+import rateLimit from "@fastify/rate-limit";
+import Fastify from "fastify";
+
+import { compilateurValidation } from "./contrat/validateur.js";
+import { enregistrerIdentification } from "./http/identite.js";
+import { envoyerProbleme, ErreurHttp, gererErreur } from "./http/problemes.js";
+import { cheminConnu } from "./http/routes-contrat.js";
+import { enregistrerGardes } from "./http/securite.js";
+import { routesComptes } from "./routes/comptes.js";
+import { routesInvites } from "./routes/invites.js";
+import { routesSessions } from "./routes/sessions.js";
+import { routesSupervision } from "./routes/supervision.js";
+
+import type { CasDUsage, Sondes } from "./cas-d-usage.js";
+import type { SchemasOperation } from "./contrat/contrat.js";
+import type { IdOperation } from "./contrat/types.js";
+import type { ContexteRoutes, Limite, RegistreMethodes } from "./http/contexte.js";
+import type { FastifyInstance, FastifyServerOptions } from "fastify";
+
+const PREFIXE_VERSION = "/v1";
+/** Un corps JSON de l'API tient en quelques kilo-octets (OWASP API4). */
+const TAILLE_CORPS_MAX_OCTETS = 16 * 1024;
+
+export interface LimitesDebit {
+  /** Toutes les routes, par adresse IP. */
+  readonly globale: Limite;
+  /** Limites renforcées (OWASP API2 et API6) : inscription, connexion, liens, invités. */
+  readonly renforcees: Readonly<Partial<Record<IdOperation, Limite>>>;
+}
+
+export const LIMITES_PAR_DEFAUT: LimitesDebit = {
+  globale: { max: 300, fenetreMs: 60_000 },
+  renforcees: {
+    creerCompte: { max: 5, fenetreMs: 60_000 },
+    ouvrirSession: { max: 10, fenetreMs: 60_000 },
+    demanderLienConnexion: { max: 5, fenetreMs: 60_000 },
+    utiliserLienConnexion: { max: 10, fenetreMs: 60_000 },
+    creerInvite: { max: 20, fenetreMs: 60_000 },
+  },
+};
+
+export interface OptionsApplication {
+  readonly casDUsage: CasDUsage;
+  readonly sondes: Sondes;
+  readonly contrat: ReadonlyMap<string, SchemasOperation>;
+  readonly originesAutorisees: readonly string[];
+  readonly limites?: LimitesDebit;
+  readonly journal?: FastifyServerOptions["logger"];
+  /** Derrière un proxy inverse : l'adresse du client vient de X-Forwarded-For. */
+  readonly derriereProxy?: boolean;
+}
+
+/** Données personnelles et secrets jamais écrits dans les journaux. */
+export const CHAMPS_MASQUES = [
+  "req.headers.cookie",
+  "req.headers.authorization",
+  'res.headers["set-cookie"]',
+];
+
+async function enregistrerPlugins(
+  application: FastifyInstance,
+  options: OptionsApplication,
+): Promise<void> {
+  const limites = options.limites ?? LIMITES_PAR_DEFAUT;
+  await application.register(helmet);
+  await application.register(cors, {
+    origin: [...options.originesAutorisees],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
+    exposedHeaders: [
+      "Location",
+      "RateLimit-Limit",
+      "RateLimit-Remaining",
+      "RateLimit-Reset",
+      "Retry-After",
+    ],
+  });
+  await application.register(cookie);
+  await application.register(rateLimit, {
+    max: limites.globale.max,
+    timeWindow: limites.globale.fenetreMs,
+    // En-têtes RateLimit-* du brouillon IETF, ceux que décrit le contrat.
+    enableDraftSpec: true,
+    errorResponseBuilder: (_requete, contexte) =>
+      new ErreurHttp("trop-de-requetes", `Trop de requêtes. Réessaie dans ${contexte.after}.`),
+  });
+}
+
+/**
+ * Construit l'application Fastify à partir de cas d'usage déjà câblés : la
+ * même fonction sert en production (racine de composition) et en test (faux
+ * en mémoire).
+ */
+export async function construireApplication(options: OptionsApplication): Promise<FastifyInstance> {
+  const application = Fastify({
+    logger: options.journal ?? false,
+    genReqId: () => randomUUID(),
+    bodyLimit: TAILLE_CORPS_MAX_OCTETS,
+    trustProxy: options.derriereProxy ?? false,
+    // Les chemins du contrat sont sensibles à la casse et sans barre finale.
+    routerOptions: { ignoreTrailingSlash: false, caseSensitive: true },
+  });
+  application.setValidatorCompiler(compilateurValidation());
+  // L'API ne lit que du JSON : un corps text/plain répond 415, il n'est pas lu.
+  application.removeContentTypeParser("text/plain");
+  application.setErrorHandler(gererErreur);
+
+  await enregistrerPlugins(application, options);
+  enregistrerGardes(application, options.originesAutorisees);
+
+  const registre: RegistreMethodes = new Map();
+  application.setNotFoundHandler((requete, reponse) => {
+    const chemin = cheminConnu(registre, requete.url.slice(PREFIXE_VERSION.length));
+    if (requete.url.startsWith(PREFIXE_VERSION) && chemin !== undefined) {
+      const permises = [...(registre.get(chemin) ?? [])].join(", ");
+      return envoyerProbleme(reponse, {
+        slug: "methode-non-autorisee",
+        detail: `Méthodes permises sur ce chemin : ${permises}.`,
+        entetes: { allow: permises },
+      });
+    }
+    return envoyerProbleme(reponse, {
+      slug: "ressource-introuvable",
+      detail: "Cette ressource n'existe pas ou n'est pas accessible.",
+    });
+  });
+
+  await application.register(
+    (version, _options, termine) => {
+      enregistrerIdentification(version, options.casDUsage);
+      const contexte: ContexteRoutes = {
+        contrat: options.contrat,
+        registre,
+        prefixe: PREFIXE_VERSION,
+        limitesRenforcees: (options.limites ?? LIMITES_PAR_DEFAUT).renforcees,
+      };
+      routesComptes(version, options.casDUsage, contexte);
+      routesSessions(version, options.casDUsage, contexte);
+      routesInvites(version, options.casDUsage, contexte);
+      routesSupervision(version, options.sondes, contexte);
+      termine();
+    },
+    { prefix: PREFIXE_VERSION },
+  );
+  return application;
+}

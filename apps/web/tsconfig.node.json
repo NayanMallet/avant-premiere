@@ -1,0 +1,11 @@
+{
+  "extends": "@avant-premiere/tooling/tsconfig/node.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist/tsc/node",
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "allowJs": true
+  },
+  "include": ["vite.config.ts", "vitest.config.ts"]
+}

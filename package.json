@@ -12,6 +12,8 @@
   },
   "scripts": {
     "prepare": "husky",
+    "dev": "turbo run dev --filter=@avant-premiere/api --filter=@avant-premiere/web",
+    "migrer": "pnpm --filter @avant-premiere/api migrer",
     "build": "turbo run build",
     "generate": "turbo run generate",
     "typecheck": "turbo run typecheck",

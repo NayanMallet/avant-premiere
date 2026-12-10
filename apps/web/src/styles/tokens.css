@@ -1,0 +1,60 @@
+/*
+ * Jetons de design extraits de la maquette (écrans *.dc.html) : thème sombre
+ * par défaut, thème clair sur [data-theme="clair"]. Les noms suivent ceux de
+ * shadcn-vue pour que ses composants s'y branchent sans retouche.
+ */
+:root,
+[data-theme="sombre"] {
+  --background: #0b0b10;
+  --foreground: #f5f5f7;
+  /* Texte secondaire (--fg2 de la maquette). */
+  --foreground-2: #d4d4d8;
+  --muted-foreground: #a1a1aa;
+  --card: rgb(255 255 255 / 0.045);
+  --border: rgb(255 255 255 / 0.08);
+  --input: rgb(255 255 255 / 0.16);
+  /* Fonds des champs et boutons secondaires (--fill, --fill2). */
+  --muted: rgb(255 255 255 / 0.07);
+  --muted-2: rgb(255 255 255 / 0.12);
+  --inverse: #f5f5f7;
+  --inverse-foreground: #0b0b10;
+  /* Accent orange : texte sombre dessus (contraste 10,6:1). */
+  --primary: #ffb35c;
+  --primary-foreground: #1a1206;
+  /* Liens et messages d'aide sur fond sombre. */
+  --primary-text: #ffc27a;
+  --primary-soft: rgb(255 179 92 / 0.14);
+  --success-text: #7ee2b8;
+  --success-soft: rgb(126 226 184 / 0.14);
+  --success-line: rgb(126 226 184 / 0.38);
+  --ring: #ffffff;
+  --disabled: #52525b;
+  --glow-1: rgb(255 170 90 / 0.16);
+  --glow-2: rgb(110 80 200 / 0.22);
+  --radius: 12px;
+  color-scheme: dark;
+}
+
+[data-theme="clair"] {
+  --background: #f6f5f8;
+  --foreground: #141418;
+  --foreground-2: #3f3f46;
+  --muted-foreground: #5e5e68;
+  --card: rgb(255 255 255 / 0.82);
+  --border: rgb(20 20 40 / 0.09);
+  --input: rgb(20 20 40 / 0.18);
+  --muted: rgb(20 20 40 / 0.05);
+  --muted-2: rgb(20 20 40 / 0.09);
+  --inverse: #141418;
+  --inverse-foreground: #ffffff;
+  --primary-text: #9a4a00;
+  --primary-soft: rgb(255 150 40 / 0.16);
+  --success-text: #0e7a4d;
+  --success-soft: rgb(16 150 100 / 0.12);
+  --success-line: rgb(16 150 100 / 0.36);
+  --ring: #141418;
+  --disabled: #b4b4bc;
+  --glow-1: rgb(255 170 90 / 0.22);
+  --glow-2: rgb(130 110 240 / 0.16);
+  color-scheme: light;
+}

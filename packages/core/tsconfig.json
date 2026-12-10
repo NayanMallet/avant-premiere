@@ -1,0 +1,14 @@
+{
+  "extends": "@avant-premiere/tooling/tsconfig/base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist/tsc",
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    // Les presets de packages/tooling sont en JavaScript typé par JSDoc.
+    "allowJs": true,
+    // Aucun type Node.js : le domaine ne connaît ni process, ni fs, ni crypto.
+    "types": []
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

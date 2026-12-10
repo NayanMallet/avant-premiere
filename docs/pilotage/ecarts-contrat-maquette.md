@@ -40,7 +40,20 @@ test de conformité.
 - **Version principale** créée par `POST /sons` : libellé par défaut, à renommer
   par `PATCH /versions/{id}` (le contrat ne prévoit pas de champ pour le choisir).
 
-## 3. Cohérences vérifiées (pas d'écart)
+## 3. Choix faits en M1 (comptes et sessions)
+
+| #   | Écart                                                                                                     | Choix retenu                                                                                                                                                         |
+| --- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M1a | Écran 15 bis : « 8 caractères minimum ». Contrat (`MotDePasse`) : 12 à 128.                               | Le contrat l'emporte : 12 caractères, règle cochée au fil de la saisie.                                                                                              |
+| M1b | Écran 15 : « Mot de passe oublié ? ». Le contrat n'a pas de réinitialisation, seulement le lien (3 et 4). | Le lien renvoie vers la demande d'un lien de connexion (15 min, usage unique) ; le nouveau mot de passe se choisit ensuite dans les réglages (`PATCH /comptes/moi`). |
+| M1c | Inscription : aucune confirmation de l'adresse e-mail.                                                    | Le contrat n'a pas d'opération de confirmation en V1 : l'inscription enchaîne `POST /comptes` puis `POST /sessions`.                                                 |
+| M1d | Q6 (nom d'artiste) en attente.                                                                            | Le nom d'artiste est envoyé comme `prenom` ; les erreurs sur `prenom` s'affichent sur le champ « Nom d'artiste ».                                                    |
+| M1e | Ligne 21 : un partage dont les écoutes sont épuisées.                                                     | `POST /invites` l'accepte : l'invité peut relire ses commentaires ; seule l'écoute sera refusée (410 en M4).                                                         |
+| M1f | Table `partages` du schéma.                                                                               | Minimale en M1 (jeton, réglages d'accès) ; complétée en M4. Le nom de scène est lu dans `comptes.prenom` en attendant Q6.                                            |
+| M1g | Ligne 3 : `POST /sessions/liens` répond toujours 202, que l'adresse existe ou non.                        | L'e-mail part avant la réponse : le temps de réponse peut trahir une adresse connue. Limite de 5 demandes par minute ; la file d'envoi (M3) supprimera l'écart.      |
+| M1h | Journaux : l'adresse IP du client est écrite (limites de débit, enquêtes).                                | Gardée en M1 ; durée de conservation et pseudonymisation traitées avec le RGPD en M8.                                                                                |
+
+## 4. Cohérences vérifiées (pas d'écart)
 
 - Les ressources privées sans 401 dans la table répondent 404 à un anonyme :
   c'est la règle « 404 jamais 403 », pas un oubli.
