@@ -146,6 +146,10 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      WEB_URL: http://localhost:${WEB_PORT:-8080}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      EMAIL_EXPEDITEUR: ${EMAIL_EXPEDITEUR}
       S3_ENDPOINT: http://stockage:9000
       S3_REGION: ${S3_REGION:-us-east-1}
       S3_BUCKET: ${S3_BUCKET}
