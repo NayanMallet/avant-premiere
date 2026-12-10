@@ -18,6 +18,12 @@ const FORMAT_HEURE = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
 });
 
+const FORMAT_JOUR = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  timeZone: "Europe/Paris",
+});
+
 function echapperHtml(texte: string): string {
   return texte
     .replaceAll("&", "&amp;")
@@ -72,6 +78,28 @@ export function redigerConfirmationEmail(message: MessageLienConnexion): {
   return { sujet: "Confirme ta nouvelle adresse sur Avant-première", texte, html };
 }
 
+/** Ligne 17 : l'archive est prête ; le lien ouvre les réglages, qui la signent à la demande. */
+export function redigerExportPret(message: MessageLienConnexion): {
+  sujet: string;
+  texte: string;
+  html: string;
+} {
+  const jour = FORMAT_JOUR.format(message.expireLe);
+  const texte = [
+    `Bonjour ${message.prenom},`,
+    "",
+    "L'archive de tes données Avant-première est prête. Pour la télécharger :",
+    message.url,
+    "",
+    `Elle reste disponible jusqu'au ${jour}, puis elle est effacée.`,
+  ].join("\n");
+  const html = `<p>Bonjour ${echapperHtml(message.prenom)},</p>
+<p>L'archive de tes données Avant-première est prête.</p>
+<p><a href="${echapperHtml(message.url)}">Télécharger mes données</a></p>
+<p>Elle reste disponible jusqu'au ${jour}, puis elle est effacée.</p>`;
+  return { sujet: "Tes données Avant-première sont prêtes", texte, html };
+}
+
 /** E-mails par SMTP : Mailpit en local, le relais du fournisseur en production. */
 export class MessagerieSmtp implements Messagerie {
   constructor(
@@ -90,6 +118,10 @@ export class MessagerieSmtp implements Messagerie {
 
   async envoyerConfirmationEmail(message: MessageLienConnexion): Promise<void> {
     await this.envoyer(message.destinataire, redigerConfirmationEmail(message));
+  }
+
+  async envoyerExportPret(message: MessageLienConnexion): Promise<void> {
+    await this.envoyer(message.destinataire, redigerExportPret(message));
   }
 
   private async envoyer(

@@ -3,6 +3,7 @@ import { DepotCommentairesDrizzle } from "./commentaires.js";
 import { DepotComptesDrizzle } from "./comptes.js";
 import { DepotConfirmationsEmailDrizzle } from "./confirmations-email.js";
 import { DepotEcoutesDrizzle, DepotSegmentsDrizzle } from "./ecoutes.js";
+import { DepotExportsDrizzle } from "./exports.js";
 import { DepotInvitesDrizzle } from "./invites.js";
 import { DepotLiensConnexionDrizzle } from "./liens-connexion.js";
 import { DepotDemandesLienDrizzle, DepotPartagesDrizzle } from "./partages.js";
@@ -38,6 +39,7 @@ export function depotsDrizzle(executeur: Executeur): Depots {
     projets: new DepotProjetsDrizzle(executeur),
     statistiques: new DepotStatistiquesDrizzle(executeur),
     preferences: new DepotPreferencesDrizzle(executeur),
+    exports: new DepotExportsDrizzle(executeur),
   };
 }
 

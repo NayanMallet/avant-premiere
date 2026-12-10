@@ -10,6 +10,7 @@ import { JetonsCrypto } from "./jetons.js";
 import {
   MessagerieSmtp,
   redigerConfirmationEmail,
+  redigerExportPret,
   redigerLienConnexion,
 } from "./messagerie-smtp.js";
 
@@ -129,6 +130,7 @@ describe("e-mail de connexion", () => {
     );
 
     await messagerie.envoyerLienConnexion(message);
+    await messagerie.envoyerExportPret(message);
     await messagerie.envoyerConfirmationEmail({ ...message, destinataire: "neuve@example.com" });
 
     expect(envoi).toHaveBeenCalledWith(
@@ -152,6 +154,17 @@ describe("e-mail de connexion", () => {
     expect(html).toContain("Léa &lt;script&gt;");
   });
 
+  it("annonce l'archive prête avec sa date d'expiration", () => {
+    const { sujet, texte, html } = redigerExportPret({
+      ...message,
+      url: "https://web.test/reglages?export=x_1",
+      expireLe: new Date("2026-12-17T09:00:00Z"),
+    });
+    expect(sujet).toBe("Tes données Avant-première sont prêtes");
+    expect(texte).toContain("17 décembre");
+    expect(html).toContain("https://web.test/reglages?export=x_1");
+  });
+
   it("échappe le prénom dans la version HTML", () => {
     expect(redigerLienConnexion(message).html).toContain("Léa &lt;script&gt;");
   });
@@ -167,6 +180,9 @@ describe("adresses web et horloge", () => {
     );
     expect(adressesWeb("http://localhost:5173").lienPartage("Xk9f")).toBe(
       "http://localhost:5173/p/Xk9f",
+    );
+    expect(adressesWeb("http://localhost:5173").exportDonnees("x_1")).toBe(
+      "http://localhost:5173/reglages?export=x_1",
     );
   });
 

@@ -195,6 +195,29 @@ export const preferences = pgTable("preferences", {
   notifications: jsonb().$type<PreferencesNotifications>(),
 });
 
+/**
+ * Exports de données (lignes 17 et 18). Un seul export en préparation par
+ * compte : l'index unique partiel tranche aussi deux demandes simultanées.
+ */
+export const exports = pgTable(
+  "exports",
+  {
+    id: text().primaryKey(),
+    compteId: text()
+      .notNull()
+      .references(() => comptes.id, { onDelete: "cascade" }),
+    demandeLe: date().notNull(),
+    preteLe: date(),
+    expireLe: date(),
+  },
+  (table) => [
+    index("exports_compte_id_index").on(table.compteId),
+    uniqueIndex("exports_un_en_preparation")
+      .on(table.compteId)
+      .where(sql`${table.preteLe} is null`),
+  ],
+);
+
 const VISIBILITES = ["privee", "publique", "programmee"] as const;
 const STATUTS = ["attente_audio", "en_traitement", "pret", "echec"] as const;
 

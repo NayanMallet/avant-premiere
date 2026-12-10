@@ -7,5 +7,6 @@ export function adressesWeb(urlBase: string): AdressesWeb {
     lienConnexion: (jeton) => `${base}/connexion/lien/${encodeURIComponent(jeton)}`,
     confirmationEmail: (jeton) => `${base}/confirmer-email/${encodeURIComponent(jeton)}`,
     lienPartage: (jeton) => `${base}/p/${encodeURIComponent(jeton)}`,
+    exportDonnees: (id) => `${base}/reglages?export=${encodeURIComponent(id)}`,
   };
 }

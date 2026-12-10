@@ -3,6 +3,7 @@ export { connecterBase, migrer } from "./base/client.js";
 export type { Base, ConnexionBase, OptionsBase } from "./base/client.js";
 export { depotsDrizzle, UniteDeTravailDrizzle } from "./depots/unite-de-travail.js";
 export { adressesWeb } from "./services/adresses-web.js";
+export { ArchiveurZip } from "./services/archiveur-zip.js";
 export {
   AnalyseurFfprobe,
   OutilAudioIntrouvable,

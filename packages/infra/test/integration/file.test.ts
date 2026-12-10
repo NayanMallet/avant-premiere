@@ -1,4 +1,4 @@
-import { TACHES, TACHES_PLANIFIEES } from "@avant-premiere/core";
+import { TACHE_EXPORT, TACHES, TACHES_PLANIFIEES } from "@avant-premiere/core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { fileDeTachesPgBoss } from "../../src/services/file-pg-boss.js";
@@ -40,9 +40,18 @@ describe("file de tâches pg-boss", () => {
     ]);
   });
 
-  it("planifie l'effacement nocturne des comptes échus (R17)", async () => {
-    const { nom, cron } = TACHES_PLANIFIEES.effacerComptesEchus;
-    const planifications = await file.boss.getSchedules(nom);
-    expect(planifications).toMatchObject([{ name: nom, cron, timezone: "UTC" }]);
+  it("publie la préparation d'un export dans sa propre file", async () => {
+    await file.publierExport({ exportId: "x_00000000000000000000000001" });
+    const taches = await file.boss.fetch<{ exportId: string }>(TACHE_EXPORT, { batchSize: 10 });
+    expect(taches.map((tache) => tache.data)).toEqual([
+      { exportId: "x_00000000000000000000000001" },
+    ]);
+  });
+
+  it("planifie l'effacement nocturne des comptes échus et des exports expirés", async () => {
+    for (const { nom, cron } of Object.values(TACHES_PLANIFIEES)) {
+      const planifications = await file.boss.getSchedules(nom);
+      expect(planifications).toMatchObject([{ name: nom, cron, timezone: "UTC" }]);
+    }
   });
 });
