@@ -132,3 +132,111 @@ export class ValeursInvalides extends ErreurMetier {
     return new ValeursInvalides([{ pointeur, detail }]);
   }
 }
+
+/** Une ressource visible, mais une action réservée (rôle ou propriété : OWASP API5). */
+export class AccesRefuse extends ErreurMetier {
+  readonly slug = "acces-refuse";
+
+  constructor(detail = "Cette action ne t'est pas permise.") {
+    super(detail);
+  }
+}
+
+/** Une adresse de page (slug) déjà prise par une autre ressource. */
+export class AdresseDejaPrise extends ErreurMetier {
+  readonly slug = "adresse-deja-prise";
+
+  constructor(adresse: string) {
+    super(`L'adresse « ${adresse} » est déjà prise.`);
+  }
+}
+
+/** Un paramètre de requête (filtre, tri, pagination) refusé. */
+export class FiltreInvalide extends ErreurMetier {
+  readonly slug = "filtre-invalide";
+}
+
+/** Rendre public ou partager un son dont l'audio n'est pas encore prêt. */
+export class SonPasPret extends ErreurMetier {
+  readonly slug = "son-pas-pret";
+
+  constructor() {
+    super("Ce son est encore en traitement : attends que sa version principale soit prête.");
+  }
+}
+
+/** R7 : le fichier d'une version déjà écoutée ne se remplace pas. */
+export class AudioDejaEcoute extends ErreurMetier {
+  readonly slug = "audio-deja-ecoute";
+
+  constructor() {
+    super("Cette version a déjà été écoutée : ajoute plutôt une nouvelle version.");
+  }
+}
+
+/** Un son garde toujours au moins une version. */
+export class DerniereVersion extends ErreurMetier {
+  readonly slug = "derniere-version";
+
+  constructor() {
+    super("C'est la seule version de ce son : supprime plutôt le son.");
+  }
+}
+
+export class VersionPrincipale extends ErreurMetier {
+  readonly slug = "version-principale";
+
+  constructor() {
+    super("C'est la version principale : choisis-en une autre avant de la supprimer.");
+  }
+}
+
+export class FichierTropLourd extends ErreurMetier {
+  readonly slug = "fichier-trop-lourd";
+
+  constructor(readonly tailleMaxOctets: number) {
+    super(`Le fichier dépasse ${String(Math.round(tailleMaxOctets / (1024 * 1024)))} Mo.`);
+  }
+}
+
+export class FormatAudioNonSupporte extends ErreurMetier {
+  readonly slug = "format-audio-non-supporte";
+
+  constructor() {
+    super("Envoie un fichier WAV, MP3, FLAC ou AIFF.");
+  }
+}
+
+export class FormatImageNonSupporte extends ErreurMetier {
+  readonly slug = "format-image-non-supporte";
+
+  constructor() {
+    super("Envoie une image JPEG ou PNG.");
+  }
+}
+
+/** R5 : les versions d'un son ont la même durée, à une seconde près. */
+export class DureeIncompatible extends ErreurMetier {
+  readonly slug = "duree-incompatible";
+
+  constructor(
+    readonly dureeMs: number,
+    readonly dureeAttendueMs: number,
+  ) {
+    super(
+      `Ce fichier dure ${formaterDuree(dureeMs)}, la version principale ${formaterDuree(dureeAttendueMs)} : ` +
+        "les versions d'un son doivent avoir la même durée, à une seconde près.",
+    );
+  }
+}
+
+const MS_PAR_SECONDE = 1000;
+const SECONDES_PAR_MINUTE = 60;
+
+/** 192 400 ms → « 3:12 ». */
+export function formaterDuree(dureeMs: number): string {
+  const secondes = Math.floor(dureeMs / MS_PAR_SECONDE);
+  const minutes = Math.floor(secondes / SECONDES_PAR_MINUTE);
+  const reste = secondes % SECONDES_PAR_MINUTE;
+  return `${String(minutes)}:${String(reste).padStart(2, "0")}`;
+}
