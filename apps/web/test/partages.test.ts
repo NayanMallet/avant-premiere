@@ -97,7 +97,7 @@ describe("Écran 4 : partager un son par lien privé", () => {
 
     await fireEvent.click(screen.getByRole("radio", { name: "Jamais" }));
     await fireEvent.click(screen.getByRole("checkbox", { name: "Écoutes illimitées" }));
-    await fireEvent.click(screen.getByRole("checkbox", { name: /Commentaires autorisés/u }));
+    await fireEvent.click(screen.getByRole("switch", { name: "Commentaires autorisés" }));
     const sondage = screen.getByRole("combobox", { name: "Sondage joint" });
     await within(sondage).findByRole("option", { name: "Quel mix préfères-tu ?" });
     await fireEvent.update(sondage, ID_SONDAGE);
