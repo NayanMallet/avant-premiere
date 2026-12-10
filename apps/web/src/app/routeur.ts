@@ -25,7 +25,6 @@ export function creerRouteur(
   const routeur = createRouter({
     history: historique,
     routes: [
-      { path: "/", redirect: "/studio", meta: { titre: "Avant-première" } },
       {
         path: "/connexion",
         component: () => import("@/pages/ConnexionPage.vue"),
@@ -38,9 +37,41 @@ export function creerRouteur(
         meta: { titre: "Connexion par lien" },
       },
       {
-        path: "/studio",
-        component: () => import("@/pages/StudioPage.vue"),
+        path: "/",
+        redirect: "/studio",
+        component: () => import("@/app/CadreStudio.vue"),
         meta: { titre: "Studio", connexionRequise: true },
+        children: [
+          {
+            path: "studio",
+            component: () => import("@/pages/StudioPage.vue"),
+            meta: { titre: "Studio", connexionRequise: true },
+          },
+          {
+            path: "sons",
+            component: () => import("@/pages/SonsPage.vue"),
+            meta: { titre: "Sons", connexionRequise: true },
+          },
+          {
+            path: "sons/:id",
+            component: () => import("@/pages/ModifierSonPage.vue"),
+            props: true,
+            meta: { titre: "Modifier le son", connexionRequise: true },
+          },
+          {
+            path: "importer",
+            component: () => import("@/pages/ImporterPage.vue"),
+            meta: { titre: "Importer", connexionRequise: true },
+          },
+          {
+            path: "importer/infos",
+            component: () => import("@/pages/ImporterInfosPage.vue"),
+            props: (route) => ({
+              sons: typeof route.query.sons === "string" ? route.query.sons : "",
+            }),
+            meta: { titre: "Infos des sons", connexionRequise: true },
+          },
+        ],
       },
       {
         path: "/:chemin(.*)*",
