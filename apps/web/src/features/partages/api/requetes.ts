@@ -51,3 +51,13 @@ export function useRevoquerPartage() {
     onSuccess: () => cache.invalidateQueries({ queryKey: clesPartages.tout }),
   });
 }
+
+/** GET /sondages?statut=ouvert (ligne 68) : les sondages qu'un lien peut emporter. */
+export function useSondagesOuverts() {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: ["partages", "sondages-ouverts"] as const,
+    queryFn: () =>
+      appeler(client.GET("/sondages", { params: { query: { statut: "ouvert", limit: 50 } } })),
+  });
+}
