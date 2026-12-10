@@ -1,0 +1,132 @@
+import { fireEvent, screen, waitFor } from "@testing-library/vue";
+import { describe, expect, it } from "vitest";
+
+import { expirationDepuisJours } from "@/features/partages/format";
+import { depuisOption, versOption } from "@/features/reglages/options";
+
+import { COMPTE, monterApplication } from "./outils";
+
+import type { ApiSimulee } from "./outils";
+import type { components } from "@avant-premiere/contract";
+
+type Preferences = components["schemas"]["Preferences"];
+type Notifications = components["schemas"]["PreferencesNotifications"];
+
+const PREFERENCES: Preferences = {
+  nouveauxSons: {
+    visibilite: "privee",
+    commentairesAutorises: true,
+    votesAutorises: true,
+    telechargementAutorise: false,
+    qualiteStudio: true,
+    genre: null,
+  },
+  partages: { expirationJours: 7, ecoutesMax: 50, anonymatAutorise: true, aveugle: true },
+};
+
+const AUCUN = { email: false, telephone: false };
+const NOTIFICATIONS: Notifications = {
+  evenements: {
+    nouveauCommentaire: { email: true, telephone: false },
+    nouveauVote: AUCUN,
+    demandeDeLien: { email: true, telephone: false },
+    premiereEcoute: AUCUN,
+    lienBientotExpire: { email: true, telephone: false },
+    resumeHebdomadaire: { email: true, telephone: false },
+  },
+  heuresCalmes: { debut: "22:00", fin: "08:00" },
+};
+
+function api() {
+  const envois = { preferences: [] as Preferences[], notifications: [] as Notifications[] };
+  const routes: ApiSimulee = {
+    "GET /comptes/moi": () => ({ statut: 200, corps: COMPTE }),
+    "GET /comptes/moi/preferences": () => ({
+      statut: 200,
+      corps: envois.preferences.at(-1) ?? PREFERENCES,
+    }),
+    "PUT /comptes/moi/preferences": async (requete) => {
+      const corps = (await requete.json()) as Preferences;
+      envois.preferences.push(corps);
+      return { statut: 200, corps };
+    },
+    "GET /comptes/moi/preferences-notifications": () => ({
+      statut: 200,
+      corps: envois.notifications.at(-1) ?? NOTIFICATIONS,
+    }),
+    "PUT /comptes/moi/preferences-notifications": async (requete) => {
+      const corps = (await requete.json()) as Notifications;
+      envois.notifications.push(corps);
+      return { statut: 200, corps };
+    },
+  };
+  return { routes, envois };
+}
+
+describe("écran 12 : réglages", () => {
+  it("enregistre chaque changement tout de suite, l'objet entier", async () => {
+    const { routes, envois } = api();
+    await monterApplication("/reglages", routes);
+
+    const telechargement = await screen.findByRole("switch", { name: "Téléchargement" });
+    expect(telechargement.getAttribute("aria-checked")).toBe("false");
+    await fireEvent.click(telechargement);
+    await waitFor(() => {
+      expect(envois.preferences).toHaveLength(1);
+    });
+    expect(envois.preferences[0]?.nouveauxSons).toMatchObject({
+      telechargementAutorise: true,
+      commentairesAutorises: true,
+    });
+
+    await fireEvent.update(screen.getByLabelText("Expiration des liens"), "aucun");
+    await waitFor(() => {
+      expect(envois.preferences).toHaveLength(2);
+    });
+    expect(envois.preferences[1]?.partages).toMatchObject({
+      expirationJours: null,
+      ecoutesMax: 50,
+    });
+    expect(envois.preferences[1]?.nouveauxSons.telechargementAutorise).toBe(true);
+
+    await fireEvent.update(screen.getByLabelText("Genre par défaut"), "rap");
+    await waitFor(() => {
+      expect(envois.preferences.at(-1)?.nouveauxSons.genre).toBe("rap");
+    });
+  });
+
+  it("règle les notifications par canal et les heures calmes", async () => {
+    const { routes, envois } = api();
+    await monterApplication("/reglages", routes);
+
+    await fireEvent.click(await screen.findByLabelText("Nouveau vote, sur le téléphone"));
+    await waitFor(() => {
+      expect(envois.notifications.at(-1)?.evenements.nouveauVote).toEqual({
+        email: false,
+        telephone: true,
+      });
+    });
+
+    await fireEvent.change(screen.getByLabelText("Début des heures calmes"), {
+      target: { value: "23:30" },
+    });
+    await waitFor(() => {
+      expect(envois.notifications.at(-1)?.heuresCalmes).toEqual({ debut: "23:30", fin: "08:00" });
+    });
+
+    await fireEvent.click(screen.getByRole("switch", { name: "Heures calmes" }));
+    await waitFor(() => {
+      expect(envois.notifications.at(-1)?.heuresCalmes).toBeNull();
+    });
+    expect(screen.queryByLabelText("Début des heures calmes")).toBeNull();
+  });
+
+  it("traduit les durées et les écoutes entre listes et préférences", () => {
+    expect(versOption(null)).toBe("aucun");
+    expect(depuisOption("aucun")).toBeNull();
+    expect(depuisOption("30")).toBe(30);
+    expect(expirationDepuisJours(null)).toBe("jamais");
+    expect(expirationDepuisJours(90)).toBe("90j");
+    expect(expirationDepuisJours(12)).toBe("7j");
+  });
+});

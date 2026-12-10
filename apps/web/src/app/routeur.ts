@@ -88,6 +88,11 @@ const ROUTES_STUDIO: RouteRecordRaw[] = [
     component: () => import("@/pages/SondagesPage.vue"),
     meta: { titre: "Sondages", connexionRequise: true },
   },
+  {
+    path: "reglages",
+    component: () => import("@/pages/ReglagesPage.vue"),
+    meta: { titre: "Réglages", connexionRequise: true },
+  },
 ];
 
 /** Routes de l'application ; chaque page est chargée à la demande (découpage par route). */
