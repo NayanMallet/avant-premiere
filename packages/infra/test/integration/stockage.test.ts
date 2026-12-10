@@ -57,6 +57,13 @@ describe("stockage S3 (RustFS)", () => {
     );
     await s3.deposerOctets("sons/so_30/c", new Uint8Array([1]), "application/octet-stream");
 
+    const mesures = await s3.mesurer("sons/so_3/");
+    expect(mesures.map((objet) => objet.cle).sort()).toEqual([
+      "sons/so_3/a",
+      "sons/so_3/versions/v_9/b",
+    ]);
+    await expect(s3.mesurer("sons/so_inconnu/")).resolves.toEqual([]);
+
     await s3.supprimerDossier("sons/so_3/");
 
     await expect(s3.telecharger("sons/so_3/a")).rejects.toThrow();

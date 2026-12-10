@@ -50,6 +50,14 @@ export class DepotProjetsDrizzle implements DepotProjets {
     return ligne === undefined ? null : versProjet(ligne);
   }
 
+  async listerIds(artisteId: IdCompte): Promise<readonly IdProjet[]> {
+    const lignes = await this.executeur
+      .select({ id: projets.id })
+      .from(projets)
+      .where(eq(projets.artisteId, artisteId));
+    return lignes.map((ligne) => ligne.id as IdProjet);
+  }
+
   async enregistrer(projet: Projet): Promise<void> {
     const { id, ...colonnes } = projet;
     await this.executeur.update(projets).set(colonnes).where(eq(projets.id, id));

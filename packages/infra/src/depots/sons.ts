@@ -89,6 +89,14 @@ export class DepotSonsDrizzle implements DepotSons {
     return lignes.map(versSon);
   }
 
+  async listerIds(artisteId: IdCompte): Promise<readonly IdSon[]> {
+    const lignes = await this.executeur
+      .select({ id: sons.id })
+      .from(sons)
+      .where(eq(sons.artisteId, artisteId));
+    return lignes.map((ligne) => ligne.id as IdSon);
+  }
+
   async lister(artisteId: IdCompte, filtres: FiltresSons, page: Page): Promise<PageDe<ResumeSon>> {
     const principale = this.executeur
       .select({

@@ -274,6 +274,12 @@ describe("dépôt des projets", () => {
     const trouves = await depots.sons.listerParIds(nayan.id, [mien.id, sien.id]);
     expect(trouves.map((s) => s.id)).toEqual([mien.id]);
     expect(await depots.sons.listerParIds(nayan.id, [])).toEqual([]);
+    expect(await depots.sons.listerIds(nayan.id)).toEqual([mien.id]);
+
+    const ep = projet(nayan.id);
+    await depots.projets.ajouter(ep);
+    await depots.projets.ajouter(projet(autre.id));
+    expect(await depots.projets.listerIds(nayan.id)).toEqual([ep.id]);
   });
 
   it("refuse une liste où deux sons occupent la même place", async () => {
