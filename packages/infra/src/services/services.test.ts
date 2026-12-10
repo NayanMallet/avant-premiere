@@ -2,6 +2,7 @@ import { createTransport } from "nodemailer";
 import { describe, expect, it, vi } from "vitest";
 
 import { adressesWeb } from "./adresses-web.js";
+import { ChiffreurAesGcm } from "./chiffreur-jetons.js";
 import { HacheurArgon2, PARAMETRES_ARGON2 } from "./hacheur-argon2.js";
 import { HorlogeSysteme } from "./horloge.js";
 import { IdentifiantsTypeId } from "./identifiants.js";
@@ -9,6 +10,38 @@ import { JetonsCrypto } from "./jetons.js";
 import { MessagerieSmtp, redigerLienConnexion } from "./messagerie-smtp.js";
 
 import type { MotDePasse } from "@avant-premiere/core";
+
+describe("chiffrement des jetons de partage", () => {
+  const cle = Buffer.alloc(32, 7).toString("base64");
+  const chiffreur = new ChiffreurAesGcm(cle);
+
+  it("retrouve le jeton, sans jamais le laisser lisible dans la copie", () => {
+    const copie = chiffreur.chiffrer("Xk9fQ2vR7tLm4NaB8cWz3Q");
+    expect(copie).not.toContain("Xk9fQ2vR7tLm4NaB8cWz3Q");
+    expect(copie.startsWith("v1.")).toBe(true);
+    expect(chiffreur.dechiffrer(copie)).toBe("Xk9fQ2vR7tLm4NaB8cWz3Q");
+  });
+
+  it("tire un nonce neuf à chaque chiffrement", () => {
+    expect(chiffreur.chiffrer("a")).not.toBe(chiffreur.chiffrer("a"));
+  });
+
+  it("refuse une copie modifiée, ou chiffrée avec une autre clé", () => {
+    const copie = chiffreur.chiffrer("jeton");
+    const [version, nonce, etiquette, chiffre] = copie.split(".");
+    const premier = chiffre?.startsWith("A") === true ? "B" : "A";
+    const altere = [version, nonce, etiquette, `${premier}${chiffre?.slice(1) ?? ""}`].join(".");
+    expect(() => chiffreur.dechiffrer(altere)).toThrow();
+    expect(() =>
+      new ChiffreurAesGcm(Buffer.alloc(32, 8).toString("base64")).dechiffrer(copie),
+    ).toThrow();
+    expect(() => chiffreur.dechiffrer("n'importe quoi")).toThrow("illisible");
+  });
+
+  it("exige une clé de 32 octets", () => {
+    expect(() => new ChiffreurAesGcm("Y291cnRl")).toThrow("32 octets");
+  });
+});
 
 describe("jetons", () => {
   const jetons = new JetonsCrypto();
@@ -110,6 +143,9 @@ describe("adresses web et horloge", () => {
   it("construit l'adresse du lien de connexion sans double barre", () => {
     expect(adressesWeb("http://localhost:5173/").lienConnexion("a-b_c")).toBe(
       "http://localhost:5173/connexion/lien/a-b_c",
+    );
+    expect(adressesWeb("http://localhost:5173").lienPartage("Xk9f")).toBe(
+      "http://localhost:5173/p/Xk9f",
     );
   });
 
