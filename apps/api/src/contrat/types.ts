@@ -23,3 +23,10 @@ export type ParametresChemin<Op extends IdOperation> = operations[Op] extends {
 }
   ? Parametres
   : never;
+
+/** Paramètres de requête d'une opération (`?page`, `?tri`…). */
+export type ParametresRequete<Op extends IdOperation> = operations[Op] extends {
+  parameters: { query?: infer Parametres };
+}
+  ? NonNullable<Parametres>
+  : never;

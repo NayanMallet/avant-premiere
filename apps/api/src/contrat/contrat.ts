@@ -12,6 +12,8 @@ export interface SchemasOperation {
   readonly chemin: string;
   readonly corps?: SchemaJson;
   readonly parametres?: SchemaJson;
+  /** Paramètres de requête (`?page`, `?tri`…) : un paramètre inconnu est refusé (422). */
+  readonly requete?: SchemaJson;
   /** Schéma du corps de chaque réponse 2xx qui en a un. */
   readonly reponses: Readonly<Record<string, SchemaJson>>;
   readonly version: "V1" | "V2";
@@ -74,6 +76,17 @@ function schemaParametres(parametres: readonly Parametre[] | undefined): SchemaJ
   };
 }
 
+function schemaRequete(parametres: readonly Parametre[] | undefined): SchemaJson | undefined {
+  const requete = (parametres ?? []).filter((parametre) => parametre.in === "query");
+  if (requete.length === 0) return undefined;
+  return {
+    type: "object",
+    required: requete.filter((parametre) => parametre.required === true).map((p) => p.name),
+    properties: Object.fromEntries(requete.map((parametre) => [parametre.name, parametre.schema])),
+    additionalProperties: false,
+  };
+}
+
 function schemasReponses(operation: Operation): Record<string, SchemaJson> {
   return Object.fromEntries(
     Object.entries(operation.responses)
@@ -116,6 +129,7 @@ export function chargerContrat(
           "parametres",
           schemaParametres([...parametresCommuns, ...(operation.parameters ?? [])]),
         ),
+        ...definiSi("requete", schemaRequete(operation.parameters)),
         reponses: schemasReponses(operation),
         version: brute["x-version"],
       });
