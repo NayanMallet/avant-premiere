@@ -15,9 +15,9 @@ Cible:
       $ref: "#/TypeCible"
     id:
       type: string
-      description: Identifiant du son, du projet ou du sondage.
-      minLength: 29
-      maxLength: 40
+      description: Identifiant du son, du projet ou du sondage (28 caractères pour un projet « p_ »).
+      minLength: 28
+      maxLength: 29
       pattern: ^(so|p|sd)_[0-7][0-9a-hjkmnp-tv-z]{25}$
   additionalProperties: false
 StatutPartage:
