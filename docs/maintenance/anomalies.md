@@ -169,3 +169,22 @@
   `0c6a2fc`).
 - **Non-régression** : le parcours e2e (axe bloquant) et `apps/web/test/avis.test.ts`.
 - **Statut** : corrigée.
+
+### A-007 : connexion au repos coupée par PostgreSQL, erreur non gérée
+
+- **Détectée** le 10 décembre 2026 (jalon M6) par la CI : le job d'intégration
+  passe ses 94 tests mais échoue sur une erreur non gérée `57P01`
+  (« terminating connection due to administrator command ») à l'arrêt du
+  conteneur de `partages.test.ts`.
+- **Cause** : le pool `pg` émet `error` quand le serveur coupe une connexion
+  au repos ; aucun écouteur n'était posé, donc Node lève une exception non
+  gérée. En production, un redémarrage de PostgreSQL aurait arrêté l'API et le
+  worker.
+- **Gravité** : majeure (arrêt du service sur un incident de base pourtant
+  récupérable).
+- **Correctif** : le pool écoute `error` ; `pg` écarte la connexion et en
+  ouvre une neuve à la requête suivante (commit `a2c597d`).
+- **Non-régression** : `packages/infra/test/integration/connexion.test.ts`
+  arrête le serveur sous des connexions au repos ; reproduit l'erreur avant le
+  correctif, vert après.
+- **Statut** : corrigée.
