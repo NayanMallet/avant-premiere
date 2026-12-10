@@ -63,6 +63,19 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **deploy** : Transmettre la clé de chiffrement des jetons à l'API
 - **partages** : Onglet Partages de l'écran 4 dans la fiche d'un son
 - **ecoutes** : Lecteur d'un lien partagé et écran 13
+- **core** : Domaine des commentaires et des sondages, accès d'un proche
+- **commentaires** : Commenter un instant, lister et retirer
+- **sondages** : Créer, voter, changer son vote, résultats et clôture
+- **infra** : Migrer les tables des commentaires, sondages, options et votes
+- **infra** : Dépôts des commentaires, des sondages et des votes
+- **sondages** : Donner le statut et la visibilité des résultats aux routes
+- **api** : Routes des commentaires et des sondages
+- **web** : Ouvrir sous le lecteur une place pour les avis
+- **web** : Ton avis, commentaires horodatés et sondage sur l'écran 1
+- **web** : Écran 14, les sondages de l'artiste
+- **partages** : Joindre un sondage ouvert à un lien
+- **web** : Rapprocher le lecteur de l'écran 1 de la maquette
+- **web** : Ajouter le chevron du menu des versions
 
 ### Corrections
 
@@ -74,11 +87,16 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **api** : Refuse de démarrer sans ffprobe
 - **worker** : Refuse de démarrer sans ffmpeg ni ffprobe
 - **api** : Convertir les paramètres de chemin numériques
+- **web** : Ne pas signaler une lecture interrompue par un changement de version
+- **web** : Corriger les écarts d'accessibilité relevés par axe sur les avis
+- **web** : Relire votes et commentaires à chaque ouverture
 
 ### Remaniements
 
 - **api** : Sortir le contexte des routes pour casser un cycle de types
 - Retirer les exports et la dépendance que knip signale inutilisés
+- **web** : Partager le format des positions entre fonctionnalités
+- **core** : Garder interne la recherche des partages d'un proche
 
 ### Documentation
 
@@ -114,6 +132,11 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Écarts tranchés et scénarios de recette du jalon M3
 - Fiche d'anomalie A-004 et confirmation de A-003
 - Matrice des compétences et README à jour pour M3
+- Mettre à jour le journal des modifications pour M3
+- **adr** : Accès d'un proche aux avis et votes uniques (0016, 0017)
+- Écarts M4, question Q10 et recette des avis
+- Matrice des compétences et fiches d'anomalie à la fin de M4
+- État du dépôt au jalon M4
 
 ### Tests
 
@@ -121,6 +144,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : Parcourir la connexion, l'inscription et le lien de connexion
 - **web** : Parcourir le compte et les sons dans Chromium avec une passe axe
 - **ecoutes** : Parcours e2e du partage par lien, avec axe
+- **sondages** : Parcours e2e des commentaires et des sondages, avec axe
 
 ### Intégration continue
 

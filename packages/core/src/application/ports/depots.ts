@@ -1,4 +1,5 @@
 import type { ProfilArtiste } from "../../domain/artistes/artiste.js";
+import type { Commentaire } from "../../domain/commentaires/commentaire.js";
 import type { Compte } from "../../domain/comptes/compte.js";
 import type { Ecoute, Segment } from "../../domain/ecoutes/ecoute.js";
 import type { Invite } from "../../domain/invites/invite.js";
@@ -6,16 +7,20 @@ import type { DemandeLien } from "../../domain/partages/demande-lien.js";
 import type { Partage, TypeCible } from "../../domain/partages/partage.js";
 import type { LienConnexion } from "../../domain/sessions/lien-connexion.js";
 import type { Session } from "../../domain/sessions/session.js";
+import type { Sondage, StatutSondage, Vote } from "../../domain/sondages/sondage.js";
 import type { Son, TriSons, Visibilite } from "../../domain/sons/son.js";
 import type { Email } from "../../domain/valeurs/email.js";
 import type {
+  IdCommentaire,
   IdCompte,
   IdEcoute,
   IdInvite,
+  IdOption,
   IdPartage,
   IdProjet,
   IdSession,
   IdSon,
+  IdSondage,
   IdVersion,
 } from "../../domain/valeurs/identifiants.js";
 import type { Slug } from "../../domain/valeurs/slug.js";
@@ -84,6 +89,11 @@ export interface DepotPartages {
    * conditionnelle : deux proches ne dépassent jamais ensemble `ecoutesMax`.
    */
   consommerEcoute(id: IdPartage): Promise<boolean>;
+  /**
+   * Les partages par lesquels ce compte a ouvert au moins une écoute : c'est
+   * ainsi qu'un auditeur connecté retrouve son accès à un son ou à un sondage.
+   */
+  ecoutesParCompte(compteId: IdCompte): Promise<readonly Partage[]>;
 }
 
 export interface DepotDemandesLien {
@@ -105,6 +115,75 @@ export type ResultatSegment =
 export interface DepotSegments {
   /** Insère le segment s'il est nouveau, sans « vérifier puis insérer » (R13). */
   ajouterSiNouveau(segment: Segment): Promise<ResultatSegment>;
+}
+
+/** Qui a donné un avis : un compte ou un invité, jamais les deux. */
+export interface Votant {
+  readonly compteId: IdCompte | null;
+  readonly inviteId: IdInvite | null;
+}
+
+/**
+ * Les commentaires qu'une personne peut lire : tous pour l'artiste ; pour un
+ * proche, ceux de son partage et ceux de l'artiste ; sur un son public sans
+ * partage, ceux laissés hors partage.
+ */
+export type PorteeCommentaires =
+  | { readonly type: "tout" }
+  | { readonly type: "partage"; readonly partageId: IdPartage; readonly artisteId: IdCompte }
+  | { readonly type: "public" };
+
+export interface FiltresCommentaires {
+  readonly versionId?: IdVersion;
+  readonly depuisMs?: number;
+  readonly jusquAMs?: number;
+  /** Curseur : les commentaires strictement après ce point (position, puis identifiant). */
+  readonly apres?: { readonly positionMs: number; readonly id: IdCommentaire };
+}
+
+export interface DepotCommentaires {
+  ajouter(commentaire: Commentaire): Promise<void>;
+  trouverParId(id: IdCommentaire): Promise<Commentaire | null>;
+  supprimer(id: IdCommentaire): Promise<void>;
+  /** Triés par position puis par identifiant ; `limit` éléments au plus. */
+  lister(
+    sonId: IdSon,
+    portee: PorteeCommentaires,
+    filtres: FiltresCommentaires,
+    limit: number,
+  ): Promise<readonly Commentaire[]>;
+  /** R4 : a-t-il déjà commenté ce son ? */
+  aCommente(sonId: IdSon, votant: Votant): Promise<boolean>;
+}
+
+/** Une ligne de l'écran 14 : le sondage et son nombre de votants. */
+export interface ResumeSondage {
+  readonly sondage: Sondage;
+  readonly votants: number;
+}
+
+export interface DepotSondages {
+  ajouter(sondage: Sondage): Promise<void>;
+  trouverParId(id: IdSondage): Promise<Sondage | null>;
+  /** Les sondages d'un artiste, les plus récents d'abord ; `maintenant` décide de « clos ». */
+  lister(
+    artisteId: IdCompte,
+    statut: StatutSondage | undefined,
+    maintenant: Date,
+    page: Page,
+  ): Promise<PageDe<ResumeSondage>>;
+  /** Écriture conditionnelle : faux s'il était déjà clos à la main (ligne 74). */
+  clore(id: IdSondage, closLe: Date): Promise<boolean>;
+}
+
+export interface DepotVotes {
+  /** @throws DejaVote si ce votant a déjà voté (R1, unicité en base). */
+  ajouter(vote: Vote): Promise<void>;
+  trouver(sondageId: IdSondage, votant: Votant): Promise<Vote | null>;
+  /** Remplace l'option du vote existant (ligne 72). */
+  changer(vote: Vote): Promise<void>;
+  /** Le nombre de votes par option ; une option sans vote est absente. */
+  compter(sondageId: IdSondage): Promise<ReadonlyMap<IdOption, number>>;
 }
 
 export interface DepotArtistes {
@@ -167,6 +246,9 @@ export interface Depots {
   readonly artistes: DepotArtistes;
   readonly sons: DepotSons;
   readonly versions: DepotVersions;
+  readonly commentaires: DepotCommentaires;
+  readonly sondages: DepotSondages;
+  readonly votes: DepotVotes;
 }
 
 /**

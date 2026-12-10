@@ -1,4 +1,14 @@
 import {
+  ChangerVote,
+  CloreSondage,
+  CommenterSon,
+  CreerSondage,
+  LireResultats,
+  LireSondage,
+  ListerCommentaires,
+  ListerSondages,
+  SupprimerCommentaire,
+  Voter,
   ChangerVersionEcoute,
   CreerPartage,
   DemanderNouveauLien,
@@ -54,6 +64,7 @@ import {
 } from "./services.js";
 
 import type {
+  Invite,
   Partage,
   Compte,
   CompteConnecte,
@@ -99,6 +110,9 @@ export class Monde {
     artistes: this.depots.artistes,
     sons: this.depots.sons,
     versions: this.depots.versions,
+    commentaires: this.depots.commentaires,
+    sondages: this.depots.sondages,
+    votes: this.depots.votes,
     stockage: this.stockage,
     reception: this.reception,
     analyseur: this.analyseur,
@@ -147,6 +161,16 @@ export class Monde {
     lireEcoute: new LireEcoute(this.dependances),
     changerVersionEcoute: new ChangerVersionEcoute(this.dependances),
     enregistrerSegment: new EnregistrerSegment(this.dependances),
+    commenterSon: new CommenterSon(this.dependances),
+    listerCommentaires: new ListerCommentaires(this.dependances),
+    supprimerCommentaire: new SupprimerCommentaire(this.dependances),
+    creerSondage: new CreerSondage(this.dependances),
+    listerSondages: new ListerSondages(this.dependances),
+    lireSondage: new LireSondage(this.dependances),
+    voter: new Voter(this.dependances),
+    changerVote: new ChangerVote(this.dependances),
+    lireResultats: new LireResultats(this.dependances),
+    cloreSondage: new CloreSondage(this.dependances),
   };
 
   /** Les tâches du worker, câblées comme dans sa racine de composition. */
@@ -234,6 +258,25 @@ export class Monde {
     };
     this.depots.versions.lignes.set(id, version);
     return Promise.resolve(version);
+  }
+
+  /** Un invité arrivé par ce partage, avec l'identité qui le représente. */
+  async invite(
+    partageId: Partage["id"],
+    surcharges: Partial<Invite> = {},
+  ): Promise<{ invite: Invite; identite: Identite }> {
+    const invite: Invite = {
+      id: this.ids.generer("invite"),
+      empreinteJeton: `invite-${String(this.depots.invites.lignes.size)}`,
+      partageId,
+      prenom: "Léa" as Prenom,
+      anonyme: false,
+      compteId: null,
+      creeLe: this.horloge.maintenant(),
+      ...surcharges,
+    };
+    await this.depots.invites.ajouter(invite);
+    return { invite, identite: { compte: null, invite: { id: invite.id } } };
   }
 
   /** Un partage ; renvoie son jeton en clair, comme le présenterait le lien. */

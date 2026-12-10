@@ -1,0 +1,1663 @@
+{
+  "id": "765c4d10-571f-43ac-8db0-ea24d1e05ab2",
+  "prevId": "f0741305-be4d-4cd3-95b2-fcff1852d6ba",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.artistes": {
+      "name": "artistes",
+      "schema": "",
+      "columns": {
+        "compte_id": {
+          "name": "compte_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nom_scene": {
+          "name": "nom_scene",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "artistes_compte_id_comptes_id_fk": {
+          "name": "artistes_compte_id_comptes_id_fk",
+          "tableFrom": "artistes",
+          "tableTo": "comptes",
+          "columnsFrom": ["compte_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "artistes_slug_unique": {
+          "name": "artistes_slug_unique",
+          "nullsNotDistinct": false,
+          "columns": ["slug"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.commentaires": {
+      "name": "commentaires",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "son_id": {
+          "name": "son_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_id": {
+          "name": "version_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partage_id": {
+          "name": "partage_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "compte_id": {
+          "name": "compte_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "invite_id": {
+          "name": "invite_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "auteur_prenom": {
+          "name": "auteur_prenom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "auteur_anonyme": {
+          "name": "auteur_anonyme",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position_ms": {
+          "name": "position_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "texte": {
+          "name": "texte",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "commentaires_son_id_position_index": {
+          "name": "commentaires_son_id_position_index",
+          "columns": [
+            {
+              "expression": "son_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position_ms",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "commentaires_son_id_sons_id_fk": {
+          "name": "commentaires_son_id_sons_id_fk",
+          "tableFrom": "commentaires",
+          "tableTo": "sons",
+          "columnsFrom": ["son_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "commentaires_partage_id_partages_id_fk": {
+          "name": "commentaires_partage_id_partages_id_fk",
+          "tableFrom": "commentaires",
+          "tableTo": "partages",
+          "columnsFrom": ["partage_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "commentaires_compte_id_comptes_id_fk": {
+          "name": "commentaires_compte_id_comptes_id_fk",
+          "tableFrom": "commentaires",
+          "tableTo": "comptes",
+          "columnsFrom": ["compte_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "commentaires_invite_id_invites_id_fk": {
+          "name": "commentaires_invite_id_invites_id_fk",
+          "tableFrom": "commentaires",
+          "tableTo": "invites",
+          "columnsFrom": ["invite_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "commentaires_une_identite": {
+          "name": "commentaires_une_identite",
+          "value": "num_nonnulls(\"commentaires\".\"compte_id\", \"commentaires\".\"invite_id\") = 1"
+        },
+        "commentaires_position_positive": {
+          "name": "commentaires_position_positive",
+          "value": "\"commentaires\".\"position_ms\" >= 0"
+        },
+        "commentaires_anonyme_sans_prenom": {
+          "name": "commentaires_anonyme_sans_prenom",
+          "value": "not \"commentaires\".\"auteur_anonyme\" or \"commentaires\".\"auteur_prenom\" is null"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.comptes": {
+      "name": "comptes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prenom": {
+          "name": "prenom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "langue": {
+          "name": "langue",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mot_de_passe_hache": {
+          "name": "mot_de_passe_hache",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "suppression_prevue_le": {
+          "name": "suppression_prevue_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "comptes_email_unique": {
+          "name": "comptes_email_unique",
+          "nullsNotDistinct": false,
+          "columns": ["email"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "comptes_role_valide": {
+          "name": "comptes_role_valide",
+          "value": "\"comptes\".\"role\" in ('artiste', 'auditeur')"
+        },
+        "comptes_langue_valide": {
+          "name": "comptes_langue_valide",
+          "value": "\"comptes\".\"langue\" in ('fr', 'en', 'es')"
+        },
+        "comptes_mot_de_passe_selon_role": {
+          "name": "comptes_mot_de_passe_selon_role",
+          "value": "(\"comptes\".\"role\" = 'artiste') = (\"comptes\".\"mot_de_passe_hache\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.demandes_lien": {
+      "name": "demandes_lien",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "partage_id": {
+          "name": "partage_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prenom": {
+          "name": "prenom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "demandee_le": {
+          "name": "demandee_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "demandes_lien_partage_id_index": {
+          "name": "demandes_lien_partage_id_index",
+          "columns": [
+            {
+              "expression": "partage_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "demandee_le",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "demandes_lien_partage_id_partages_id_fk": {
+          "name": "demandes_lien_partage_id_partages_id_fk",
+          "tableFrom": "demandes_lien",
+          "tableTo": "partages",
+          "columnsFrom": ["partage_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ecoutes": {
+      "name": "ecoutes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "son_id": {
+          "name": "son_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_id": {
+          "name": "version_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partage_id": {
+          "name": "partage_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "compte_id": {
+          "name": "compte_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "invite_id": {
+          "name": "invite_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "position_ms": {
+          "name": "position_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "segment_suivant": {
+          "name": "segment_suivant",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "ouverte_le": {
+          "name": "ouverte_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "ecoutes_son_id_index": {
+          "name": "ecoutes_son_id_index",
+          "columns": [
+            {
+              "expression": "son_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ecoutes_partage_id_index": {
+          "name": "ecoutes_partage_id_index",
+          "columns": [
+            {
+              "expression": "partage_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ecoutes_son_id_sons_id_fk": {
+          "name": "ecoutes_son_id_sons_id_fk",
+          "tableFrom": "ecoutes",
+          "tableTo": "sons",
+          "columnsFrom": ["son_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ecoutes_partage_id_partages_id_fk": {
+          "name": "ecoutes_partage_id_partages_id_fk",
+          "tableFrom": "ecoutes",
+          "tableTo": "partages",
+          "columnsFrom": ["partage_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ecoutes_compte_id_comptes_id_fk": {
+          "name": "ecoutes_compte_id_comptes_id_fk",
+          "tableFrom": "ecoutes",
+          "tableTo": "comptes",
+          "columnsFrom": ["compte_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ecoutes_invite_id_invites_id_fk": {
+          "name": "ecoutes_invite_id_invites_id_fk",
+          "tableFrom": "ecoutes",
+          "tableTo": "invites",
+          "columnsFrom": ["invite_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ecoutes_une_identite": {
+          "name": "ecoutes_une_identite",
+          "value": "num_nonnulls(\"ecoutes\".\"compte_id\", \"ecoutes\".\"invite_id\") = 1"
+        },
+        "ecoutes_position_positive": {
+          "name": "ecoutes_position_positive",
+          "value": "\"ecoutes\".\"position_ms\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.invites": {
+      "name": "invites",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "empreinte_jeton": {
+          "name": "empreinte_jeton",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partage_id": {
+          "name": "partage_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prenom": {
+          "name": "prenom",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "anonyme": {
+          "name": "anonyme",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "compte_id": {
+          "name": "compte_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "invites_compte_id_index": {
+          "name": "invites_compte_id_index",
+          "columns": [
+            {
+              "expression": "compte_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "invites_partage_id_partages_id_fk": {
+          "name": "invites_partage_id_partages_id_fk",
+          "tableFrom": "invites",
+          "tableTo": "partages",
+          "columnsFrom": ["partage_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "invites_compte_id_comptes_id_fk": {
+          "name": "invites_compte_id_comptes_id_fk",
+          "tableFrom": "invites",
+          "tableTo": "comptes",
+          "columnsFrom": ["compte_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "invites_empreinte_jeton_unique": {
+          "name": "invites_empreinte_jeton_unique",
+          "nullsNotDistinct": false,
+          "columns": ["empreinte_jeton"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.liens_connexion": {
+      "name": "liens_connexion",
+      "schema": "",
+      "columns": {
+        "empreinte_jeton": {
+          "name": "empreinte_jeton",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "compte_id": {
+          "name": "compte_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expire_le": {
+          "name": "expire_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "utilise_le": {
+          "name": "utilise_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "liens_connexion_compte_id_index": {
+          "name": "liens_connexion_compte_id_index",
+          "columns": [
+            {
+              "expression": "compte_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "liens_connexion_compte_id_comptes_id_fk": {
+          "name": "liens_connexion_compte_id_comptes_id_fk",
+          "tableFrom": "liens_connexion",
+          "tableTo": "comptes",
+          "columnsFrom": ["compte_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.options_sondage": {
+      "name": "options_sondage",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "sondage_id": {
+          "name": "sondage_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "libelle": {
+          "name": "libelle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_id": {
+          "name": "version_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "son_id": {
+          "name": "son_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "debut_ms": {
+          "name": "debut_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fin_ms": {
+          "name": "fin_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "options_sondage_sondage_id_sondages_id_fk": {
+          "name": "options_sondage_sondage_id_sondages_id_fk",
+          "tableFrom": "options_sondage",
+          "tableTo": "sondages",
+          "columnsFrom": ["sondage_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "options_sondage_position_unique": {
+          "name": "options_sondage_position_unique",
+          "nullsNotDistinct": false,
+          "columns": ["sondage_id", "position"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "options_sondage_cible_valide": {
+          "name": "options_sondage_cible_valide",
+          "value": "(\"options_sondage\".\"version_id\" is not null and \"options_sondage\".\"son_id\" is null)\n        or (\"options_sondage\".\"version_id\" is null and \"options_sondage\".\"son_id\" is not null\n          and \"options_sondage\".\"debut_ms\" >= 0 and \"options_sondage\".\"fin_ms\" > \"options_sondage\".\"debut_ms\")"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.partages": {
+      "name": "partages",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "artiste_id": {
+          "name": "artiste_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "empreinte_jeton": {
+          "name": "empreinte_jeton",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jeton_chiffre": {
+          "name": "jeton_chiffre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cible_type": {
+          "name": "cible_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "son_id": {
+          "name": "son_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sondage_id": {
+          "name": "sondage_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expire_le": {
+          "name": "expire_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revoque_le": {
+          "name": "revoque_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "motif_revocation": {
+          "name": "motif_revocation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ecoutes_max": {
+          "name": "ecoutes_max",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ecoutes_utilisees": {
+          "name": "ecoutes_utilisees",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "commentaires_autorises": {
+          "name": "commentaires_autorises",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "anonymat_autorise": {
+          "name": "anonymat_autorise",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "aveugle": {
+          "name": "aveugle",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "partages_artiste_id_cree_le_index": {
+          "name": "partages_artiste_id_cree_le_index",
+          "columns": [
+            {
+              "expression": "artiste_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "cree_le",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "partages_son_id_index": {
+          "name": "partages_son_id_index",
+          "columns": [
+            {
+              "expression": "son_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "partages_artiste_id_comptes_id_fk": {
+          "name": "partages_artiste_id_comptes_id_fk",
+          "tableFrom": "partages",
+          "tableTo": "comptes",
+          "columnsFrom": ["artiste_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "partages_son_id_sons_id_fk": {
+          "name": "partages_son_id_sons_id_fk",
+          "tableFrom": "partages",
+          "tableTo": "sons",
+          "columnsFrom": ["son_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "partages_sondage_id_sondages_id_fk": {
+          "name": "partages_sondage_id_sondages_id_fk",
+          "tableFrom": "partages",
+          "tableTo": "sondages",
+          "columnsFrom": ["sondage_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "partages_empreinte_jeton_unique": {
+          "name": "partages_empreinte_jeton_unique",
+          "nullsNotDistinct": false,
+          "columns": ["empreinte_jeton"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "partages_cible_type_valide": {
+          "name": "partages_cible_type_valide",
+          "value": "\"partages\".\"cible_type\" in ('son', 'projet', 'sondage')"
+        },
+        "partages_son_si_cible_son": {
+          "name": "partages_son_si_cible_son",
+          "value": "\"partages\".\"cible_type\" <> 'son' or \"partages\".\"son_id\" is not null"
+        },
+        "partages_ecoutes_bornees": {
+          "name": "partages_ecoutes_bornees",
+          "value": "\"partages\".\"ecoutes_max\" is null or \"partages\".\"ecoutes_utilisees\" <= \"partages\".\"ecoutes_max\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.segments_ecoute": {
+      "name": "segments_ecoute",
+      "schema": "",
+      "columns": {
+        "ecoute_id": {
+          "name": "ecoute_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_id": {
+          "name": "version_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "passages": {
+          "name": "passages",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position_ms": {
+          "name": "position_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "recu_le": {
+          "name": "recu_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "segments_ecoute_ecoute_id_ecoutes_id_fk": {
+          "name": "segments_ecoute_ecoute_id_ecoutes_id_fk",
+          "tableFrom": "segments_ecoute",
+          "tableTo": "ecoutes",
+          "columnsFrom": ["ecoute_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "segments_ecoute_ecoute_id_numero_pk": {
+          "name": "segments_ecoute_ecoute_id_numero_pk",
+          "columns": ["ecoute_id", "numero"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "segments_ecoute_numero_positif": {
+          "name": "segments_ecoute_numero_positif",
+          "value": "\"segments_ecoute\".\"numero\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.sessions": {
+      "name": "sessions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "compte_id": {
+          "name": "compte_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "empreinte_jeton": {
+          "name": "empreinte_jeton",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expire_le": {
+          "name": "expire_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "sessions_compte_id_index": {
+          "name": "sessions_compte_id_index",
+          "columns": [
+            {
+              "expression": "compte_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sessions_compte_id_comptes_id_fk": {
+          "name": "sessions_compte_id_comptes_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "comptes",
+          "columnsFrom": ["compte_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sessions_empreinte_jeton_unique": {
+          "name": "sessions_empreinte_jeton_unique",
+          "nullsNotDistinct": false,
+          "columns": ["empreinte_jeton"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sondages": {
+      "name": "sondages",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "artiste_id": {
+          "name": "artiste_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "question": {
+          "name": "question",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aveugle": {
+          "name": "aveugle",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cloture_le": {
+          "name": "cloture_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "clos_le": {
+          "name": "clos_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resultats_visibles": {
+          "name": "resultats_visibles",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "sondages_artiste_id_cree_le_index": {
+          "name": "sondages_artiste_id_cree_le_index",
+          "columns": [
+            {
+              "expression": "artiste_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "cree_le",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sondages_artiste_id_comptes_id_fk": {
+          "name": "sondages_artiste_id_comptes_id_fk",
+          "tableFrom": "sondages",
+          "tableTo": "comptes",
+          "columnsFrom": ["artiste_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "sondages_resultats_visibles_valide": {
+          "name": "sondages_resultats_visibles_valide",
+          "value": "\"sondages\".\"resultats_visibles\" in ('artiste', 'apres_vote')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.sons": {
+      "name": "sons",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "artiste_id": {
+          "name": "artiste_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titre": {
+          "name": "titre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visibilite": {
+          "name": "visibilite",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "publie_le": {
+          "name": "publie_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "genre": {
+          "name": "genre",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tags": {
+          "name": "tags",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "artistes": {
+          "name": "artistes",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "sections": {
+          "name": "sections",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "commentaires_autorises": {
+          "name": "commentaires_autorises",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "votes_autorises": {
+          "name": "votes_autorises",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telechargement_autorise": {
+          "name": "telechargement_autorise",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tempo": {
+          "name": "tempo",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tonalite": {
+          "name": "tonalite",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "enregistre_le": {
+          "name": "enregistre_le",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "credits": {
+          "name": "credits",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "paroles": {
+          "name": "paroles",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pochette_cle": {
+          "name": "pochette_cle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_principale_id": {
+          "name": "version_principale_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cree_le": {
+          "name": "cree_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "sons_artiste_id_cree_le_index": {
+          "name": "sons_artiste_id_cree_le_index",
+          "columns": [
+            {
+              "expression": "artiste_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "cree_le",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sons_artiste_id_comptes_id_fk": {
+          "name": "sons_artiste_id_comptes_id_fk",
+          "tableFrom": "sons",
+          "tableTo": "comptes",
+          "columnsFrom": ["artiste_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sons_artiste_slug_unique": {
+          "name": "sons_artiste_slug_unique",
+          "nullsNotDistinct": false,
+          "columns": ["artiste_id", "slug"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "sons_visibilite_valide": {
+          "name": "sons_visibilite_valide",
+          "value": "\"sons\".\"visibilite\" in ('privee', 'publique', 'programmee')"
+        },
+        "sons_slug_si_public": {
+          "name": "sons_slug_si_public",
+          "value": "\"sons\".\"slug\" is null or \"sons\".\"visibilite\" <> 'privee'"
+        },
+        "sons_date_si_programme": {
+          "name": "sons_date_si_programme",
+          "value": "\"sons\".\"visibilite\" <> 'programmee' or \"sons\".\"publie_le\" is not null"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.versions": {
+      "name": "versions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "son_id": {
+          "name": "son_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "libelle": {
+          "name": "libelle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "statut": {
+          "name": "statut",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "duree_ms": {
+          "name": "duree_ms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cle_original": {
+          "name": "cle_original",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cle_ecoute": {
+          "name": "cle_ecoute",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cle_forme_onde": {
+          "name": "cle_forme_onde",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "message_echec": {
+          "name": "message_echec",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ecoutee_le": {
+          "name": "ecoutee_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ajoutee_le": {
+          "name": "ajoutee_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "versions_son_id_index": {
+          "name": "versions_son_id_index",
+          "columns": [
+            {
+              "expression": "son_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "versions_son_id_sons_id_fk": {
+          "name": "versions_son_id_sons_id_fk",
+          "tableFrom": "versions",
+          "tableTo": "sons",
+          "columnsFrom": ["son_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "versions_statut_valide": {
+          "name": "versions_statut_valide",
+          "value": "\"versions\".\"statut\" in ('attente_audio', 'en_traitement', 'pret', 'echec')"
+        },
+        "versions_duree_positive": {
+          "name": "versions_duree_positive",
+          "value": "\"versions\".\"duree_ms\" is null or \"versions\".\"duree_ms\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.votes": {
+      "name": "votes",
+      "schema": "",
+      "columns": {
+        "sondage_id": {
+          "name": "sondage_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "option_id": {
+          "name": "option_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "compte_id": {
+          "name": "compte_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "invite_id": {
+          "name": "invite_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vote_le": {
+          "name": "vote_le",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "votes_un_par_compte": {
+          "name": "votes_un_par_compte",
+          "columns": [
+            {
+              "expression": "sondage_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "compte_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"votes\".\"compte_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "votes_un_par_invite": {
+          "name": "votes_un_par_invite",
+          "columns": [
+            {
+              "expression": "sondage_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "invite_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"votes\".\"invite_id\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "votes_sondage_id_sondages_id_fk": {
+          "name": "votes_sondage_id_sondages_id_fk",
+          "tableFrom": "votes",
+          "tableTo": "sondages",
+          "columnsFrom": ["sondage_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "votes_option_id_options_sondage_id_fk": {
+          "name": "votes_option_id_options_sondage_id_fk",
+          "tableFrom": "votes",
+          "tableTo": "options_sondage",
+          "columnsFrom": ["option_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "votes_compte_id_comptes_id_fk": {
+          "name": "votes_compte_id_comptes_id_fk",
+          "tableFrom": "votes",
+          "tableTo": "comptes",
+          "columnsFrom": ["compte_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "votes_invite_id_invites_id_fk": {
+          "name": "votes_invite_id_invites_id_fk",
+          "tableFrom": "votes",
+          "tableTo": "invites",
+          "columnsFrom": ["invite_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "votes_une_identite": {
+          "name": "votes_une_identite",
+          "value": "num_nonnulls(\"votes\".\"compte_id\", \"votes\".\"invite_id\") = 1"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

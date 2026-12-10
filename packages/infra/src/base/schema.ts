@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 import type { Passage, Section } from "@avant-premiere/core";
@@ -89,8 +90,8 @@ export const partages = pgTable(
     cibleType: text({ enum: TYPES_CIBLE }).notNull(),
     /** Supprimer un son supprime ses partages (ligne 33). */
     sonId: text().references(() => sons.id, { onDelete: "cascade" }),
-    /** Les sondages arrivent avec le jalon M4 : pas encore de clé étrangère. */
-    sondageId: text(),
+    /** Le sondage proposé avec le son (M4) ; le retirer laisse le partage vivant. */
+    sondageId: text().references(() => sondages.id, { onDelete: "set null" }),
     expireLe: date(),
     revoqueLe: date(),
     motifRevocation: text(),
@@ -287,6 +288,122 @@ export const segmentsEcoute = pgTable(
   ],
 );
 
+const VISIBILITES_RESULTATS = ["artiste", "apres_vote"] as const;
+
+/** Sondages (écran 14) : supprimés avec le compte de l'artiste. */
+export const sondages = pgTable(
+  "sondages",
+  {
+    id: text().primaryKey(),
+    artisteId: text()
+      .notNull()
+      .references(() => comptes.id, { onDelete: "cascade" }),
+    question: text().notNull(),
+    aveugle: boolean().notNull(),
+    clotureLe: date(),
+    closLe: date(),
+    resultatsVisibles: text({ enum: VISIBILITES_RESULTATS }).notNull(),
+    creeLe: date().notNull(),
+  },
+  (table) => [
+    index("sondages_artiste_id_cree_le_index").on(table.artisteId, table.creeLe),
+    check(
+      "sondages_resultats_visibles_valide",
+      sql`${table.resultatsVisibles} in ('artiste', 'apres_vote')`,
+    ),
+  ],
+);
+
+/**
+ * Options d'un sondage : une version, ou un extrait d'un son. Comme pour les
+ * écoutes, pas de clé étrangère vers la version ou le son : un sondage clos
+ * garde ses résultats même si un mix est retiré ensuite.
+ */
+export const optionsSondage = pgTable(
+  "options_sondage",
+  {
+    id: text().primaryKey(),
+    sondageId: text()
+      .notNull()
+      .references(() => sondages.id, { onDelete: "cascade" }),
+    position: integer().notNull(),
+    libelle: text().notNull(),
+    versionId: text(),
+    sonId: text(),
+    debutMs: integer(),
+    finMs: integer(),
+  },
+  (table) => [
+    unique("options_sondage_position_unique").on(table.sondageId, table.position),
+    check(
+      "options_sondage_cible_valide",
+      sql`(${table.versionId} is not null and ${table.sonId} is null)
+        or (${table.versionId} is null and ${table.sonId} is not null
+          and ${table.debutMs} >= 0 and ${table.finMs} > ${table.debutMs})`,
+    ),
+  ],
+);
+
+/**
+ * Votes (R1) : un seul par compte, ou par invité, et par sondage. Deux index
+ * uniques partiels plutôt qu'une vérification préalable.
+ */
+export const votes = pgTable(
+  "votes",
+  {
+    sondageId: text()
+      .notNull()
+      .references(() => sondages.id, { onDelete: "cascade" }),
+    optionId: text()
+      .notNull()
+      .references(() => optionsSondage.id, { onDelete: "cascade" }),
+    compteId: text().references(() => comptes.id, { onDelete: "cascade" }),
+    inviteId: text().references(() => invites.id, { onDelete: "cascade" }),
+    voteLe: date().notNull(),
+  },
+  (table) => [
+    uniqueIndex("votes_un_par_compte")
+      .on(table.sondageId, table.compteId)
+      .where(sql`${table.compteId} is not null`),
+    uniqueIndex("votes_un_par_invite")
+      .on(table.sondageId, table.inviteId)
+      .where(sql`${table.inviteId} is not null`),
+    check("votes_une_identite", sql`num_nonnulls(${table.compteId}, ${table.inviteId}) = 1`),
+  ],
+);
+
+/**
+ * Commentaires horodatés (ligne 65). L'auteur affiché est figé à l'écriture ;
+ * la version n'a pas de clé étrangère, comme pour les écoutes.
+ */
+export const commentaires = pgTable(
+  "commentaires",
+  {
+    id: text().primaryKey(),
+    sonId: text()
+      .notNull()
+      .references(() => sons.id, { onDelete: "cascade" }),
+    versionId: text().notNull(),
+    partageId: text().references(() => partages.id, { onDelete: "cascade" }),
+    compteId: text().references(() => comptes.id, { onDelete: "cascade" }),
+    inviteId: text().references(() => invites.id, { onDelete: "cascade" }),
+    auteurPrenom: text(),
+    auteurAnonyme: boolean().notNull(),
+    positionMs: integer().notNull(),
+    texte: text().notNull(),
+    creeLe: date().notNull(),
+  },
+  (table) => [
+    index("commentaires_son_id_position_index").on(table.sonId, table.positionMs, table.id),
+    check("commentaires_une_identite", sql`num_nonnulls(${table.compteId}, ${table.inviteId}) = 1`),
+    check("commentaires_position_positive", sql`${table.positionMs} >= 0`),
+    check(
+      "commentaires_anonyme_sans_prenom",
+      sql`not ${table.auteurAnonyme} or ${table.auteurPrenom} is null`,
+    ),
+  ],
+);
+
 export const schema = {
   comptes,
   sessions,
@@ -299,4 +416,8 @@ export const schema = {
   demandesLien,
   ecoutes,
   segmentsEcoute,
+  sondages,
+  optionsSondage,
+  votes,
+  commentaires,
 };

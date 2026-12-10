@@ -2,8 +2,9 @@ import { fireEvent, screen, waitFor } from "@testing-library/vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FileSegments } from "@/features/ecoute/segments";
-import { formaterPosition, positionParlee, SuiviPassages } from "@/features/ecoute/suivi";
+import { SuiviPassages } from "@/features/ecoute/suivi";
 import { ProblemeApi } from "@/shared/api/probleme";
+import { formaterPosition, lirePosition, positionParlee } from "@/shared/lib/temps";
 
 import { monterApplication, probleme } from "./outils";
 
@@ -81,13 +82,41 @@ describe("Écran 1 : écouter un son partagé", () => {
       await screen.findByRole("heading", { level: 1, name: "Minuit sur la Garonne" }),
     ).toBeDefined();
     expect(screen.getByText("Nayan")).toBeDefined();
-    expect(screen.getByRole("radio", { name: "Mix 1 · basse ronde" })).toHaveProperty(
-      "checked",
-      true,
-    );
+    expect(screen.getByRole("combobox", { name: "Version" })).toHaveProperty("value", MIX1);
     expect(screen.getByRole("button", { name: "Écouter" })).toBeDefined();
     expect(screen.getByRole("slider", { name: "Position dans le son" })).toBeDefined();
     expect(document.title).toBe("Écoute · Avant-première");
+  });
+
+  it("ne signale pas une lecture interrompue par un changement de source", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockRejectedValueOnce(
+      new DOMException("Interrompu par un nouveau chargement.", "AbortError"),
+    );
+    await monterApplication(`/p/${JETON}`, {
+      "GET /partages/Xk9fQ2vR7tLm4NaB8cWz3Q": () => ({ statut: 200, corps: PARTAGE }),
+      "POST /ecoutes": () => ({ statut: 201, corps: ecoute(MIX1) }),
+    });
+    await fireEvent.click(await screen.findByRole("button", { name: "Écouter" }));
+
+    await waitFor(() => {
+      expect(lecteurAudio().src).toBe(`https://stockage.test/${MIX1}.m4a`);
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("avance et recule de 10 secondes, sans sortir du son", async () => {
+    await monterApplication(`/p/${JETON}`, {
+      "GET /partages/Xk9fQ2vR7tLm4NaB8cWz3Q": () => ({ statut: 200, corps: PARTAGE }),
+      "POST /ecoutes": () => ({ statut: 201, corps: ecoute(MIX1) }),
+    });
+    await fireEvent.click(await screen.findByRole("button", { name: "Écouter" }));
+    await screen.findByRole("button", { name: "Pause" });
+
+    await fireEvent.click(screen.getByRole("button", { name: "Avancer de 10 secondes" }));
+    expect(lecteurAudio().currentTime).toBe(10);
+    await fireEvent.click(screen.getByRole("button", { name: "Reculer de 10 secondes" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Reculer de 10 secondes" }));
+    expect(lecteurAudio().currentTime).toBe(0);
   });
 
   it("devient invité au premier « Écouter », ouvre l'écoute et lit l'URL signée", async () => {
@@ -136,7 +165,7 @@ describe("Écran 1 : écouter un son partagé", () => {
     await screen.findByRole("button", { name: "Pause" });
     lecteurAudio().currentTime = 72;
 
-    await fireEvent.click(screen.getByRole("radio", { name: "Mix 2 · voix en avant" }));
+    await fireEvent.update(screen.getByRole("combobox", { name: "Version" }), MIX2);
 
     await waitFor(() => {
       expect(lecteurAudio().src).toBe(`https://stockage.test/${MIX2}.m4a`);
@@ -277,5 +306,12 @@ describe("suivi des passages et file des segments", () => {
     expect(formaterPosition(72_000)).toBe("1:12");
     expect(positionParlee(72_000)).toBe("1 min 12 s");
     expect(positionParlee(5000)).toBe("5 s");
+  });
+
+  it("lit une position saisie au format m:ss", () => {
+    expect(lirePosition("1:12")).toBe(72_000);
+    expect(lirePosition(" 0:05 ")).toBe(5000);
+    expect(lirePosition("1:75")).toBeUndefined();
+    expect(lirePosition("72")).toBeUndefined();
   });
 });

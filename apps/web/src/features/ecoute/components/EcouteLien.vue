@@ -7,10 +7,11 @@ import { useLien } from "../api/requetes";
 import LecteurEcoute from "./LecteurEcoute.vue";
 import LienIndisponible from "./LienIndisponible.vue";
 
-import type { SlugIndisponible } from "../types";
+import type { PorteeAvis, SlugIndisponible } from "../types";
 
 /** Ce qu'ouvre un lien de partage : le lecteur (écran 1) ou l'écran 13. */
 const props = defineProps<{ jeton: string }>();
+defineSlots<{ avis?: (portee: PorteeAvis) => unknown }>();
 const lien = useLien(() => props.jeton);
 /** Un 410 reçu en pleine écoute (lien révoqué entre-temps) remplace le lecteur. */
 const coupe = ref<SlugIndisponible>();
@@ -56,7 +57,11 @@ function surIndisponible(slug: string): void {
     :partage="lien.data.value.partage"
     :son="son"
     @indisponible="surIndisponible"
-  />
+  >
+    <template #avis="portee">
+      <slot name="avis" v-bind="{ ...portee, jeton, partage: lien.data.value.partage, son }" />
+    </template>
+  </LecteurEcoute>
 
   <section v-else class="flex flex-col gap-4" aria-labelledby="titre-inconnu">
     <h1 id="titre-inconnu" class="m-0 text-[30px] leading-9 font-extrabold tracking-[-0.035em]">

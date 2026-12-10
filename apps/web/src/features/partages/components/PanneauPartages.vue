@@ -5,7 +5,12 @@ import { ProblemeApi } from "@/shared/api/probleme";
 import { annoncer } from "@/shared/ui/annonce";
 import { Button } from "@/shared/ui/button";
 
-import { useCreerPartage, usePartagesDuSon, useRevoquerPartage } from "../api/requetes";
+import {
+  useCreerPartage,
+  usePartagesDuSon,
+  useRevoquerPartage,
+  useSondagesOuverts,
+} from "../api/requetes";
 import { dateExpiration, EXPIRATIONS, LIBELLES_STATUT, urlPartage } from "../format";
 
 import CopierLien from "./CopierLien.vue";
@@ -14,8 +19,8 @@ import type { Expiration } from "../format";
 import type { Partage } from "../types";
 
 /**
- * Écran 4 pour un son : créer un lien privé, le copier, le désactiver. Projets
- * et sondages se partageront aux jalons M4 et M5.
+ * Écran 4 pour un son : créer un lien privé, avec ou sans sondage joint
+ * (jalon M4), le copier, le désactiver. Les projets se partageront au jalon M5.
  */
 const props = defineProps<{ sonId: string; titre: string; pret: boolean }>();
 
@@ -29,6 +34,8 @@ const illimitees = ref(false);
 const commentaires = ref(true);
 const anonymat = ref(true);
 const aveugle = ref(true);
+const sondageId = ref("");
+const sondages = useSondagesOuverts();
 const cree = ref<Partage>();
 const erreur = ref<string>();
 
@@ -48,6 +55,7 @@ async function creerLien(): Promise<void> {
       commentairesAutorises: commentaires.value,
       anonymatAutorise: anonymat.value,
       aveugle: aveugle.value,
+      ...(sondageId.value === "" ? {} : { sondageId: sondageId.value }),
     });
     annoncer("Lien de partage créé.");
   } catch (probleme) {
@@ -154,6 +162,28 @@ const classePastille =
             </span>
           </label>
         </fieldset>
+
+        <div>
+          <label for="sondage-partage" class="mb-1.5 block text-sm font-bold">Sondage joint</label>
+          <select
+            id="sondage-partage"
+            v-model="sondageId"
+            aria-describedby="sondage-partage-aide"
+            class="h-12 w-full rounded-md border border-input bg-muted px-3.5 text-base text-foreground"
+          >
+            <option value="">Aucun sondage</option>
+            <option
+              v-for="sondage in sondages.data.value?.elements ?? []"
+              :key="sondage.id"
+              :value="sondage.id"
+            >
+              {{ sondage.question }}
+            </option>
+          </select>
+          <p id="sondage-partage-aide" class="mt-1.5 mb-0 text-xs text-muted-foreground">
+            Tes proches voteront depuis la page d’écoute. Crée un sondage dans « Sondages ».
+          </p>
+        </div>
 
         <p class="m-0 text-sm text-muted-foreground">{{ resume }}</p>
         <div>

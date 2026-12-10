@@ -15,6 +15,7 @@ const LIENS = [
   { vers: "/studio", libelle: "Accueil" },
   { vers: "/sons", libelle: "Sons" },
   { vers: "/importer", libelle: "Importer" },
+  { vers: "/sondages", libelle: "Sondages" },
 ] as const;
 
 async function seDeconnecter(): Promise<void> {

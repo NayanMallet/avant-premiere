@@ -58,7 +58,15 @@ export function presenterPartageOuvert(vue: VuePartageOuvert): CorpsReponse<"ouv
     aveugle: partage.aveugle,
     anonymatAutorise: partage.anonymatAutorise,
     commentairesAutorises: partage.commentairesAutorises,
-    liens: { ecouter: { href: "/v1/ecoutes", methode: "POST" } },
+    liens: {
+      ecouter: { href: "/v1/ecoutes", methode: "POST" },
+      ...(partage.commentairesAutorises && son.commentairesAutorises
+        ? { commentaires: { href: `/v1/sons/${son.id}/commentaires` } }
+        : {}),
+      ...(partage.sondageId === null
+        ? {}
+        : { sondage: { href: `/v1/sondages/${partage.sondageId}` } }),
+    },
   };
 }
 

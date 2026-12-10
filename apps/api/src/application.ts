@@ -12,11 +12,13 @@ import { enregistrerIdentification } from "./http/identite.js";
 import { envoyerProbleme, ErreurHttp, gererErreur } from "./http/problemes.js";
 import { cheminConnu } from "./http/routes-contrat.js";
 import { enregistrerGardes } from "./http/securite.js";
+import { routesCommentaires } from "./routes/commentaires.js";
 import { routesComptes } from "./routes/comptes.js";
 import { routesEcoutes } from "./routes/ecoutes.js";
 import { routesInvites } from "./routes/invites.js";
 import { routesPartages } from "./routes/partages.js";
 import { routesSessions } from "./routes/sessions.js";
+import { routesSondages } from "./routes/sondages.js";
 import { routesPochettes, routesSons } from "./routes/sons.js";
 import { routesSupervision } from "./routes/supervision.js";
 import { routesAudio, routesVersions } from "./routes/versions.js";
@@ -48,6 +50,8 @@ export const LIMITES_PAR_DEFAUT: LimitesDebit = {
     creerInvite: { max: 20, fenetreMs: 60_000 },
     // Un formulaire public qui écrit en base : borné comme l'inscription (OWASP API4).
     demanderNouveauLien: { max: 5, fenetreMs: 60_000 },
+    // Écrit en base au nom d'un invité sans compte : assez pour réagir, pas pour inonder.
+    commenterSon: { max: 30, fenetreMs: 60_000 },
   },
 };
 
@@ -153,6 +157,8 @@ export async function construireApplication(options: OptionsApplication): Promis
       routesVersions(version, options.casDUsage, contexte);
       routesPartages(version, options.casDUsage, contexte);
       routesEcoutes(version, options.casDUsage, contexte);
+      routesCommentaires(version, options.casDUsage, contexte);
+      routesSondages(version, options.casDUsage, contexte);
       routesSupervision(version, options.sondes, contexte);
       // Fichiers audio et images : corps bruts, lus en flux par le cas d'usage.
       void version.register((binaire, _optionsBinaire, fin) => {

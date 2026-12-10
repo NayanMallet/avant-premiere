@@ -11,14 +11,16 @@ Projet fil rouge du module « Web Services · Concevoir une API REST »
 
 ## État
 
-**Jalon M3** : partage par lien privé et écoute. L'artiste crée un lien pour un
-son (expiration, nombre d'écoutes, commentaires, anonymat, avis à l'aveugle),
-le copie et le désactive. Un proche l'ouvre sans compte, écoute, change de
-version au même instant ; chaque écoute est comptée une fois et les passages
-joués sont envoyés par segments idempotents. Un lien expiré, désactivé ou
-épuisé mène à l'écran 13 et à la demande d'un nouveau lien. Écrans 1, 4 et 13.
+**Jalon M4** : commentaires horodatés et sondages. Sous le lecteur, un proche
+choisit d'apparaître sous son prénom ou en anonyme, commente l'instant écouté
+et retrouve les commentaires triés par moment ; à l'aveugle, il ne voit ceux
+des autres qu'après avoir donné son avis. L'artiste crée un sondage entre deux
+à quatre versions ou extraits (écran 14), le joint à un lien, lit les
+résultats et le clôt ; un proche vote une fois et peut changer d'avis. Le
+lecteur de l'écran 1 suit désormais la maquette. Écrans 1 et 14.
 
-M2 a livré l'import des sons et de leurs versions, le stockage S3 et le
+M3 a livré le partage par lien privé, l'écoute comptée et l'écran 13 ;
+M2, l'import des sons et de leurs versions, le stockage S3 et le
 worker de conversion ; M1, les comptes, les sessions et les invités ; M0, le dépôt,
 l'outillage et le contrat OpenAPI 3.1 complet ([plan](docs/pilotage/plan.md)).
 

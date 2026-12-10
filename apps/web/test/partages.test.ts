@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/vue";
+import { fireEvent, screen, waitFor, within } from "@testing-library/vue";
 import { describe, expect, it } from "vitest";
 
 import { COMPTE, monterApplication } from "./outils";
@@ -11,6 +11,7 @@ type PartageResume = components["schemas"]["PartageResume"];
 const ID_SON = "so_01m9fhpmnxen99ac0d589mj9z0";
 const ID_VERSION = "v_01m9fhpmnxen99ac0qmjxvr9d6";
 const JETON = "Xk9fQ2vR7tLm4NaB8cWz3Q";
+const ID_SONDAGE = "sd_01m9fhpmnxen99ac0qmjxvr9f1";
 
 const SON = {
   id: ID_SON,
@@ -40,6 +41,15 @@ function api(partages: () => PartageResume[], surcharges: ApiSimulee = {}): ApiS
     "GET /comptes/moi": () => ({ statut: 200, corps: COMPTE }),
     [`GET /sons/${ID_SON}`]: () => ({ statut: 200, corps: SON }),
     [`GET /sons/${ID_SON}/versions`]: () => ({ statut: 200, corps: { elements: [] } }),
+    "GET /sondages": () => ({
+      statut: 200,
+      corps: {
+        elements: [
+          { id: ID_SONDAGE, question: "Quel mix préfères-tu ?", statut: "ouvert", votants: 0 },
+        ],
+        pagination: { page: 1, limit: 50, total: 1 },
+      },
+    }),
     "GET /partages": () => ({
       statut: 200,
       corps: { elements: partages(), pagination: { page: 1, limit: 50, total: 1 } },
@@ -88,6 +98,9 @@ describe("Écran 4 : partager un son par lien privé", () => {
     await fireEvent.click(screen.getByRole("radio", { name: "Jamais" }));
     await fireEvent.click(screen.getByRole("checkbox", { name: "Écoutes illimitées" }));
     await fireEvent.click(screen.getByRole("checkbox", { name: /Commentaires autorisés/u }));
+    const sondage = screen.getByRole("combobox", { name: "Sondage joint" });
+    await within(sondage).findByRole("option", { name: "Quel mix préfères-tu ?" });
+    await fireEvent.update(sondage, ID_SONDAGE);
     await fireEvent.click(screen.getByRole("button", { name: "Créer le lien" }));
 
     await screen.findByText("Ton lien est prêt");
@@ -99,6 +112,7 @@ describe("Écran 4 : partager un son par lien privé", () => {
         commentairesAutorises: false,
         anonymatAutorise: true,
         aveugle: true,
+        sondageId: ID_SONDAGE,
       },
     ]);
     expect(await screen.findByText("Actif")).toBeDefined();

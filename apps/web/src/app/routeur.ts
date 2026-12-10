@@ -24,6 +24,44 @@ const ROUTE_ECOUTE: RouteRecordRaw = {
   meta: { titre: "Écoute" },
 };
 
+/** Les pages de l'artiste, dans le cadre du studio (navigation principale). */
+const ROUTES_STUDIO: RouteRecordRaw[] = [
+  {
+    path: "studio",
+    component: () => import("@/pages/StudioPage.vue"),
+    meta: { titre: "Studio", connexionRequise: true },
+  },
+  {
+    path: "sons",
+    component: () => import("@/pages/SonsPage.vue"),
+    meta: { titre: "Sons", connexionRequise: true },
+  },
+  {
+    path: "sons/:id",
+    component: () => import("@/pages/ModifierSonPage.vue"),
+    props: true,
+    meta: { titre: "Modifier le son", connexionRequise: true },
+  },
+  {
+    path: "importer",
+    component: () => import("@/pages/ImporterPage.vue"),
+    meta: { titre: "Importer", connexionRequise: true },
+  },
+  {
+    path: "importer/infos",
+    component: () => import("@/pages/ImporterInfosPage.vue"),
+    props: (route) => ({
+      sons: typeof route.query.sons === "string" ? route.query.sons : "",
+    }),
+    meta: { titre: "Infos des sons", connexionRequise: true },
+  },
+  {
+    path: "sondages",
+    component: () => import("@/pages/SondagesPage.vue"),
+    meta: { titre: "Sondages", connexionRequise: true },
+  },
+];
+
 /** Routes de l'application ; chaque page est chargée à la demande (découpage par route). */
 export function creerRouteur(
   client: ClientApi,
@@ -50,37 +88,7 @@ export function creerRouteur(
         redirect: "/studio",
         component: () => import("@/app/CadreStudio.vue"),
         meta: { titre: "Studio", connexionRequise: true },
-        children: [
-          {
-            path: "studio",
-            component: () => import("@/pages/StudioPage.vue"),
-            meta: { titre: "Studio", connexionRequise: true },
-          },
-          {
-            path: "sons",
-            component: () => import("@/pages/SonsPage.vue"),
-            meta: { titre: "Sons", connexionRequise: true },
-          },
-          {
-            path: "sons/:id",
-            component: () => import("@/pages/ModifierSonPage.vue"),
-            props: true,
-            meta: { titre: "Modifier le son", connexionRequise: true },
-          },
-          {
-            path: "importer",
-            component: () => import("@/pages/ImporterPage.vue"),
-            meta: { titre: "Importer", connexionRequise: true },
-          },
-          {
-            path: "importer/infos",
-            component: () => import("@/pages/ImporterInfosPage.vue"),
-            props: (route) => ({
-              sons: typeof route.query.sons === "string" ? route.query.sons : "",
-            }),
-            meta: { titre: "Infos des sons", connexionRequise: true },
-          },
-        ],
+        children: ROUTES_STUDIO,
       },
       {
         path: "/:chemin(.*)*",

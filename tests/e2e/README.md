@@ -10,6 +10,7 @@ violation fait échouer le parcours.
 | `compte.spec.ts`  | 15, 15 bis, studio | inscription, déconnexion, reconnexion ; axe en thème sombre et clair  |
 | `sons.spec.ts`    | 6, 7, 8, 9         | import d'un WAV, conversion par le worker, infos, seconde version, R5 |
 | `partage.spec.ts` | 4, 1, 13           | lien privé, écoute en invité, changement de version, désactivation    |
+| `avis.spec.ts`    | 14, 4, 1           | sondage, commentaire horodaté, avis à l'aveugle, vote, clôture        |
 
 ## Lancer en local
 
