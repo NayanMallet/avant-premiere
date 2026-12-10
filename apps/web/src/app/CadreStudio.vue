@@ -14,6 +14,7 @@ const deconnexion = useDeconnexion();
 
 const LIENS = [
   { vers: "/studio", libelle: "Accueil", icone: "accueil" },
+  { vers: "/projets", libelle: "Projets", icone: "projets" },
   { vers: "/sons", libelle: "Sons", icone: "sons" },
   { vers: "/importer", libelle: "Importer", icone: "importer" },
   { vers: "/sondages", libelle: "Sondages", icone: "sondages" },

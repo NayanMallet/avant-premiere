@@ -19,6 +19,10 @@ const TRACES = {
   plus: ["M12 5v14", "M5 12h14"],
   moins: ["M5 12h14"],
   statistiques: ["M3 3v18h18", "m7 14 4-4 3 3 5-6"],
+  projets: [
+    "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+    "M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  ],
 } as const;
 
 type NomIcone = keyof typeof TRACES;
