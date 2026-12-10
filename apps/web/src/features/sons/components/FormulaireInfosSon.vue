@@ -6,6 +6,7 @@ import { annoncer } from "@/shared/ui/annonce";
 import { Button } from "@/shared/ui/button";
 import ChampFormulaire from "@/shared/ui/ChampFormulaire.vue";
 import { Input } from "@/shared/ui/input";
+import Interrupteur from "@/shared/ui/Interrupteur.vue";
 
 import { useModifierSon } from "../api/requetes";
 import { LIBELLES_GENRE, LIBELLES_VISIBILITE } from "../format";
@@ -96,19 +97,21 @@ const classeSelect =
       </template>
     </ChampFormulaire>
 
-    <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
-      <legend class="mb-2 text-sm font-bold">Visibilité</legend>
+    <fieldset
+      class="m-0 flex min-w-0 flex-col gap-1 rounded-2xl border border-border bg-card p-1.5"
+    >
+      <legend class="mb-1.5 text-[13px] font-bold text-foreground-2">Visibilité</legend>
       <label
         v-for="[valeur, visibilite] in VISIBILITES"
         :key="valeur"
-        class="flex cursor-pointer items-start gap-3 rounded-2xl border border-input bg-muted p-3 has-checked:border-primary"
+        class="flex min-h-[58px] cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-transparent px-3 py-2 has-checked:border-primary has-checked:bg-primary-soft"
       >
         <input
           v-model="valeurs.visibilite"
           type="radio"
           :name="`${prefixe}-visibilite`"
           :value="valeur"
-          class="mt-1 size-4 accent-primary"
+          class="size-5 shrink-0 accent-primary"
         />
         <span>
           <span class="block font-bold">{{ visibilite.libelle }}</span>
@@ -143,28 +146,30 @@ const classeSelect =
       </template>
     </ChampFormulaire>
 
-    <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
-      <legend class="mb-2 text-sm font-bold">Ce que tes proches peuvent faire</legend>
-      <label class="flex min-h-11 items-center gap-3">
-        <input
+    <fieldset class="m-0 min-w-0 border-0 p-0">
+      <legend class="mb-1.5 text-[13px] font-bold text-foreground-2">
+        Ce que tes proches peuvent faire
+      </legend>
+      <div class="flex flex-col gap-0.5 rounded-2xl border border-border bg-card p-1.5">
+        <Interrupteur
+          :id="`${prefixe}-commentaires`"
           v-model="valeurs.commentairesAutorises"
-          type="checkbox"
-          class="size-4 accent-primary"
+          libelle="Commenter le son"
+          detail="Des commentaires horodatés, à un instant précis."
         />
-        Commenter le son
-      </label>
-      <label class="flex min-h-11 items-center gap-3">
-        <input v-model="valeurs.votesAutorises" type="checkbox" class="size-4 accent-primary" />
-        Voter dans les sondages
-      </label>
-      <label class="flex min-h-11 items-center gap-3">
-        <input
+        <Interrupteur
+          :id="`${prefixe}-votes`"
+          v-model="valeurs.votesAutorises"
+          libelle="Voter dans les sondages"
+          detail="Tes sondages s’affichent sous le lecteur."
+        />
+        <Interrupteur
+          :id="`${prefixe}-telechargement`"
           v-model="valeurs.telechargementAutorise"
-          type="checkbox"
-          class="size-4 accent-primary"
+          libelle="Télécharger le fichier"
+          detail="Désactivé par défaut : l’inédit reste chez toi."
         />
-        Télécharger le fichier
-      </label>
+      </div>
     </fieldset>
 
     <details class="rounded-2xl border border-border bg-card p-4" :open="detailsOuverts">

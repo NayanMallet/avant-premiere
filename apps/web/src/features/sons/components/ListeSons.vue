@@ -3,7 +3,9 @@ import { computed, ref, watch } from "vue";
 import { RouterLink } from "vue-router";
 
 import { Button } from "@/shared/ui/button";
+import Icone from "@/shared/ui/Icone.vue";
 import { Input } from "@/shared/ui/input";
+import Pochette from "@/shared/ui/Pochette.vue";
 
 import { useSons } from "../api/requetes";
 import { formaterDuree, LIBELLES_VISIBILITE } from "../format";
@@ -148,36 +150,52 @@ const filtreActif = computed(() => visibilite.value !== undefined || q.value !==
       <li v-for="son in elements" :key="son.id">
         <article
           :aria-labelledby="`son-${son.id}`"
-          class="flex flex-wrap items-center gap-4 rounded-[20px] border border-border bg-card p-4"
+          class="flex gap-5 rounded-[20px] border border-border bg-card p-4"
         >
-          <div class="min-w-0 flex-1">
-            <h2
-              :id="`son-${son.id}`"
-              class="m-0 truncate text-[19px] leading-6 font-extrabold tracking-[-0.02em]"
-            >
-              {{ son.titre }}
-            </h2>
-            <p
-              class="mt-1 mb-0 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground"
-            >
+          <Pochette
+            :graine="son.id"
+            class="size-24 rounded-[14px] shadow-[0_14px_30px_-14px_rgba(0,0,0,0.5)] sm:size-32"
+          />
+          <div class="flex min-w-0 flex-auto flex-col gap-3">
+            <div class="flex items-start gap-3">
+              <div class="min-w-0 flex-auto">
+                <p class="m-0 text-[13px] leading-[18px] text-muted-foreground">
+                  <span class="font-bold text-primary-text">Son</span>
+                  ·
+                  <span class="tabular-nums"
+                    ><span class="sr-only">Durée :</span>{{ formaterDuree(son.dureeMs) }}</span
+                  >
+                </p>
+                <h2
+                  :id="`son-${son.id}`"
+                  class="m-0 truncate text-[19px] leading-6 font-extrabold tracking-[-0.02em]"
+                >
+                  {{ son.titre }}
+                </h2>
+              </div>
+              <RouterLink
+                :to="`/sons/${son.id}`"
+                :aria-label="`Modifier « ${son.titre} »`"
+                class="inline-flex min-h-11 shrink-0 items-center rounded-[22px] border border-input bg-muted px-4 text-sm font-bold text-foreground no-underline hover:bg-muted-2"
+              >
+                Modifier
+              </RouterLink>
+            </div>
+            <p class="m-0 flex flex-wrap items-center gap-1.5">
               <BadgeStatut :statut="son.statut" />
               <span
-                class="inline-flex h-[22px] items-center rounded-[11px] bg-muted-2 px-2 text-[11px] font-bold text-foreground-2"
-                >{{ LIBELLES_VISIBILITE[son.visibilite].libelle }}</span
+                v-if="son.versions > 1"
+                class="inline-flex h-[22px] items-center rounded-[11px] bg-primary-soft px-2 text-[11px] font-extrabold text-primary-text"
+                >{{ son.versions }} versions</span
               >
-              <span class="tabular-nums">
-                <span class="sr-only">Durée :</span>{{ formaterDuree(son.dureeMs) }}
-              </span>
-              <span>· {{ son.versions }} {{ son.versions > 1 ? "versions" : "version" }}</span>
+              <span
+                class="inline-flex h-[22px] items-center gap-1 rounded-[11px] bg-muted-2 px-2 text-[11px] font-bold text-foreground-2"
+              >
+                <Icone v-if="son.visibilite === 'privee'" nom="cadenas" :taille="11" />
+                {{ LIBELLES_VISIBILITE[son.visibilite].libelle }}</span
+              >
             </p>
           </div>
-          <RouterLink
-            :to="`/sons/${son.id}`"
-            :aria-label="`Modifier « ${son.titre} »`"
-            class="inline-flex min-h-11 items-center rounded-[22px] border border-input bg-muted px-4 text-sm font-bold text-foreground no-underline hover:bg-muted-2"
-          >
-            Modifier
-          </RouterLink>
         </article>
       </li>
     </ul>

@@ -4,6 +4,8 @@ import { computed, ref } from "vue";
 import { ProblemeApi } from "@/shared/api/probleme";
 import { annoncer } from "@/shared/ui/annonce";
 import { Button } from "@/shared/ui/button";
+import Icone from "@/shared/ui/Icone.vue";
+import Interrupteur from "@/shared/ui/Interrupteur.vue";
 
 import {
   useCreerPartage,
@@ -74,24 +76,33 @@ async function desactiver(jeton: string): Promise<void> {
   }
 }
 
-const classeCase = "size-5 shrink-0 accent-primary";
 const classePastille =
-  "min-h-11 rounded-[22px] border px-4 text-sm font-bold has-[:checked]:border-primary has-[:checked]:bg-primary-soft";
+  "min-h-11 rounded-[22px] border px-4 text-sm font-bold has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-ring";
+const classePas =
+  "grid size-11 place-items-center rounded-full text-foreground hover:bg-muted disabled:opacity-40";
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
     <section aria-labelledby="titre-nouveau-partage" class="flex flex-col gap-4">
       <h2 id="titre-nouveau-partage" class="m-0 text-xl font-extrabold">Créer un lien</h2>
-      <p class="m-0 text-sm text-foreground-2">
-        Un lien de partage est toujours privé : seules les personnes qui l’ont reçu peuvent écouter
-        « {{ titre }} ».
-      </p>
       <p v-if="!pret" class="m-0 text-sm font-bold text-primary-text">
         Ce son est encore en traitement : tu pourras le partager dès qu’il sera prêt.
       </p>
 
-      <form v-else class="flex flex-col gap-5" @submit.prevent="creerLien">
+      <form
+        v-else
+        class="flex flex-col gap-6 rounded-[22px] border border-border bg-card p-5 sm:p-6"
+        @submit.prevent="creerLien"
+      >
+        <p class="m-0 flex items-start gap-3 rounded-2xl bg-primary-soft p-4 text-sm">
+          <Icone nom="cadenas" class="mt-0.5 shrink-0 text-primary-text" />
+          <span>
+            Un lien de partage est toujours privé : seules les personnes qui l’ont reçu peuvent
+            écouter « {{ titre }} ».
+          </span>
+        </p>
+
         <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
           <legend class="mb-2 text-sm font-bold">Date d’expiration</legend>
           <div class="flex flex-wrap gap-2">
@@ -99,14 +110,14 @@ const classePastille =
               v-for="choix in EXPIRATIONS"
               :key="choix.valeur"
               :class="classePastille"
-              class="inline-flex cursor-pointer items-center gap-2 border-input"
+              class="relative inline-flex cursor-pointer items-center border-input"
             >
               <input
                 v-model="expiration"
                 type="radio"
                 name="expiration"
                 :value="choix.valeur"
-                :class="classeCase"
+                class="absolute inset-0 cursor-pointer opacity-0"
               />
               {{ choix.libelle }}
             </label>
@@ -116,51 +127,66 @@ const classePastille =
         <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
           <legend class="mb-2 text-sm font-bold">Nombre d’écoutes maximum</legend>
           <div class="flex flex-wrap items-center gap-4">
-            <label class="flex items-center gap-2 text-sm">
-              <span>Écoutes</span>
-              <input
-                v-model.number="ecoutesMax"
-                type="number"
-                min="1"
-                max="10000"
+            <div class="inline-flex items-center gap-1 rounded-[22px] border border-input p-1">
+              <button
+                type="button"
+                aria-label="Retirer 5 écoutes"
+                :disabled="illimitees || ecoutesMax <= 5"
+                :class="classePas"
+                @click="ecoutesMax = Math.max(1, ecoutesMax - 5)"
+              >
+                <Icone nom="moins" />
+              </button>
+              <label class="flex items-center">
+                <span class="sr-only">Écoutes</span>
+                <input
+                  v-model.number="ecoutesMax"
+                  type="number"
+                  min="1"
+                  max="10000"
+                  :disabled="illimitees"
+                  class="h-11 w-20 border-0 bg-transparent text-center text-lg font-extrabold tabular-nums"
+                />
+              </label>
+              <button
+                type="button"
+                aria-label="Ajouter 5 écoutes"
                 :disabled="illimitees"
-                class="min-h-11 w-28 rounded-[14px] border border-input bg-muted px-3 tabular-nums"
-              />
-            </label>
+                :class="classePas"
+                @click="ecoutesMax = Math.min(10000, ecoutesMax + 5)"
+              >
+                <Icone nom="plus" />
+              </button>
+            </div>
             <label class="flex items-center gap-2 text-sm">
-              <input v-model="illimitees" type="checkbox" :class="classeCase" />
+              <input v-model="illimitees" type="checkbox" class="size-5 shrink-0 accent-primary" />
               Écoutes illimitées
             </label>
           </div>
         </fieldset>
 
-        <fieldset class="m-0 flex flex-col gap-3 border-0 p-0">
+        <fieldset class="m-0 flex flex-col border-0 p-0">
           <legend class="mb-2 text-sm font-bold">Interactions</legend>
-          <label class="flex items-start gap-3 text-sm">
-            <input v-model="commentaires" type="checkbox" :class="classeCase" />
-            <span>
-              <strong>Commentaires autorisés</strong><br />
-              <span class="text-muted-foreground">Horodatés, à un instant précis.</span>
-            </span>
-          </label>
-          <label class="flex items-start gap-3 text-sm">
-            <input v-model="anonymat" type="checkbox" :class="classeCase" />
-            <span>
-              <strong>Autoriser l’anonymat</strong><br />
-              <span class="text-muted-foreground">
-                Tes proches choisissent d’apparaître sous leur prénom ou en anonyme.
-              </span>
-            </span>
-          </label>
-          <label class="flex items-start gap-3 text-sm">
-            <input v-model="aveugle" type="checkbox" :class="classeCase" />
-            <span>
-              <strong>Avis à l’aveugle</strong><br />
-              <span class="text-muted-foreground">
-                Chacun voit les avis des autres après avoir donné le sien.
-              </span>
-            </span>
-          </label>
+          <div class="divide-y divide-border rounded-2xl border border-border">
+            <Interrupteur
+              id="partage-commentaires"
+              v-model="commentaires"
+              libelle="Commentaires autorisés"
+              detail="Horodatés, à un instant précis."
+            />
+            <Interrupteur
+              id="partage-anonymat"
+              v-model="anonymat"
+              libelle="Autoriser l’anonymat"
+              detail="Tes proches choisissent d’apparaître sous leur prénom ou en anonyme."
+            />
+            <Interrupteur
+              id="partage-aveugle"
+              v-model="aveugle"
+              libelle="Avis à l’aveugle"
+              detail="Chacun voit les avis des autres après avoir donné le sien."
+            />
+          </div>
         </fieldset>
 
         <div>
