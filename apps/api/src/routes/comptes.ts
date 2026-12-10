@@ -19,7 +19,7 @@ function presenterCompte(compte: Compte): CorpsReponse<"lireMonCompte", 200> {
   };
 }
 
-/** Lignes 1, 6 et 7 du contrat. */
+/** Lignes 1, 6, 7 et 11 à 14 du contrat. */
 export function routesComptes(
   application: FastifyInstance,
   casDUsage: CasDUsage,
@@ -42,5 +42,23 @@ export function routesComptes(
   routeDuContrat(application, contexte, "modifierMonCompte", async (requete) => {
     const corps = requete.body as CorpsRequete<"modifierMonCompte">;
     return presenterCompte(await casDUsage.modifierMonCompte.executer(requete.identite, corps));
+  });
+
+  routeDuContrat(application, contexte, "lirePreferences", async (requete) => {
+    return casDUsage.lirePreferences.executer(requete.identite);
+  });
+
+  routeDuContrat(application, contexte, "remplacerPreferences", async (requete) => {
+    const corps = requete.body as CorpsRequete<"remplacerPreferences">;
+    return casDUsage.remplacerPreferences.executer(requete.identite, corps);
+  });
+
+  routeDuContrat(application, contexte, "lirePreferencesNotifications", async (requete) => {
+    return casDUsage.lirePreferencesNotifications.executer(requete.identite);
+  });
+
+  routeDuContrat(application, contexte, "remplacerPreferencesNotifications", async (requete) => {
+    const corps = requete.body as CorpsRequete<"remplacerPreferencesNotifications">;
+    return casDUsage.remplacerPreferencesNotifications.executer(requete.identite, corps);
   });
 }

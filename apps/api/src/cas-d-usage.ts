@@ -53,8 +53,12 @@ import type {
   FermerSession,
   Identifier,
   LireMonCompte,
+  LirePreferences,
+  LirePreferencesNotifications,
   ModifierMonCompte,
   ModifierMonInvite,
+  RemplacerPreferences,
+  RemplacerPreferencesNotifications,
   OuvrirSession,
   UtiliserLienConnexion,
 } from "@avant-premiere/core";
@@ -64,6 +68,10 @@ export interface CasDUsage {
   readonly creerCompte: CreerCompte;
   readonly lireMonCompte: LireMonCompte;
   readonly modifierMonCompte: ModifierMonCompte;
+  readonly lirePreferences: LirePreferences;
+  readonly remplacerPreferences: RemplacerPreferences;
+  readonly lirePreferencesNotifications: LirePreferencesNotifications;
+  readonly remplacerPreferencesNotifications: RemplacerPreferencesNotifications;
   readonly ouvrirSession: OuvrirSession;
   readonly fermerSession: FermerSession;
   readonly demanderLienConnexion: DemanderLienConnexion;
