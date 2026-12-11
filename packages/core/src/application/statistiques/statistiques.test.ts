@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { Monde } from "../../../test/fakes/index.js";
 import { AccesRefuse, FiltreInvalide, RessourceIntrouvable } from "../../domain/erreurs.js";
+import { ANONYME } from "../identite.js";
 
 import type { Compte, Identite, IdProjet, IdVersion, Son, Version } from "../../index.js";
 
@@ -153,6 +154,16 @@ describe("ligne 75 : les statistiques d'un son", () => {
     const autre = await monde.artiste({ email: "autre@example.com" as never });
     await expect(
       monde.casDUsage.lireStatistiquesSon.executer(monde.connecte(autre), son.id, filtres),
+    ).rejects.toThrow(RessourceIntrouvable);
+    // Sans session : 404, la ligne 70 n'a pas de 401 (M7).
+    await expect(
+      monde.casDUsage.lireStatistiquesSon.executer(ANONYME, son.id, filtres),
+    ).rejects.toThrow(RessourceIntrouvable);
+    await expect(monde.casDUsage.comparerVersions.executer(ANONYME, son.id, null)).rejects.toThrow(
+      RessourceIntrouvable,
+    );
+    await expect(
+      monde.casDUsage.comparerVersions.executer(monde.connecte(auditeur), son.id, null),
     ).rejects.toThrow(RessourceIntrouvable);
   });
 });
