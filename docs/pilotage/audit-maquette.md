@@ -18,6 +18,7 @@ de contrat.
 | Pas de recadrage ni de zoom à l'import d'une image                                | ✅   |
 | Écran Bibliothèque absent (Q11)                                                   | ✅   |
 | Statistiques loin de la maquette                                                  | ✅   |
+| Les liens désactivés ou expirés restent dans la liste (ligne 87, ADR 0027)        | ✅   |
 
 ## Cadre commun du studio (tous les écrans ordinateur)
 
@@ -41,9 +42,9 @@ de contrat.
 | 6 · Sons                      | pochettes ✅ ; EP et albums dans la liste avec leurs sons ; regroupement par mois ; forme d'onde et pic ; chiffres (écoutes, commentaires, écoute complète) ; filtres Tout, Sons, EP, Albums                                                                                                     | ✅   |
 | 9 · Modifier un son           | écran plein sans menu, barre du haut ; onglet Versions : écoute comparée                                                                                                                                                                                                                         | ⬜   |
 | 10 · Créer un EP              | pochette ✅ ; écran plein, bibliothèque à droite avec pochettes et lecture ; visibilité en cartes ; barre d'enregistrement en bas                                                                                                                                                                | 🟡   |
-| 11 · Profil                   | chiffres réservés à l'artiste ; « Partagé avec tes proches » ; vue « Léa, invitée »                                                                                                                                                                                                              | ⬜   |
+| 11 · Profil                   | chiffres réservés à l'artiste ✅ ; « Partagé avec tes proches » ✅ ; vue « Léa, invitée »                                                                                                                                                                                                        | 🟡   |
 | 12 · Réglages                 | sommaire à gauche ; jauge de stockage en couleurs ; section « Bientôt »                                                                                                                                                                                                                          | ✅   |
-| 14 · Sondages                 | son concerné et « résultats après le vote » ; date de clôture ; bouton Statistiques                                                                                                                                                                                                              | ⬜   |
+| 14 · Sondages                 | son concerné et « résultats après le vote » ✅ ; date de clôture ; bouton Statistiques ✅                                                                                                                                                                                                        | 🟡   |
 | 16 · Invité qui revient       | branché sur l'ouverture du lien (`suivi`, écart M7a) : bon retour, reprendre, garde tes sons, tes écoutes, voir tout le projet                                                                                                                                                                   | ✅   |
 
 Les écrans 4, 7, 8, 13, 15 et 15 bis sont alignés depuis la PR 9.
