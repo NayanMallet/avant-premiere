@@ -27,6 +27,7 @@
     "contrat:a-jour": "pnpm --filter @avant-premiere/contract bundle && git diff --exit-code -- packages/contract/openapi.yaml",
     "knip": "knip",
     "fuzz": "sh tests/fuzz/fuzzer.sh",
+    "charge": "node tests/charge/preparer.mjs > tests/charge/graine.json && k6 run tests/charge/ecoute.js",
     "changelog": "git-cliff --output CHANGELOG.md",
     "verify": "pnpm format:check && pnpm generate && pnpm lint && pnpm typecheck && pnpm archi && pnpm contrat:lint && pnpm contrat:a-jour && pnpm knip && pnpm test"
   },
