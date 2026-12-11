@@ -547,6 +547,7 @@ projets-id-classement:
     x-version: V1
     x-ligne-contrat: 51
     parameters:
+      - $ref: ../components/parameters.yaml#/IfNoneMatch
       - name: critere
         in: query
         required: false
@@ -590,6 +591,8 @@ projets-id-classement:
                   reecoutes: 41
                   votes: 19
               calculeLe: "2026-12-09T10:45:00+01:00"
+      "304":
+        $ref: ../components/responses/cache.yaml#/NonModifie
       "404":
         $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
       "406":
@@ -615,6 +618,7 @@ projets-id-statistiques:
     x-version: V1
     x-ligne-contrat: 52
     parameters:
+      - $ref: ../components/parameters.yaml#/IfNoneMatch
       - name: depuis
         in: query
         required: false
@@ -658,6 +662,8 @@ projets-id-statistiques:
               auditeursAnonymes: 9
               tauxEcouteComplete: 0.69
               votes: 76
+      "304":
+        $ref: ../components/responses/cache.yaml#/NonModifie
       "404":
         $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
       "406":

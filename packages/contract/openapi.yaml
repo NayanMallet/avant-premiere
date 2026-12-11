@@ -3473,6 +3473,7 @@ paths:
       x-version: V1
       x-ligne-contrat: 51
       parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
         - name: critere
           in: query
           required: false
@@ -3516,6 +3517,8 @@ paths:
                     reecoutes: 41
                     votes: 19
                 calculeLe: '2026-12-09T10:45:00+01:00'
+        '304':
+          $ref: '#/components/responses/NonModifie'
         '404':
           $ref: '#/components/responses/RessourceIntrouvable'
         '406':
@@ -3541,6 +3544,7 @@ paths:
       x-version: V1
       x-ligne-contrat: 52
       parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
         - name: depuis
           in: query
           required: false
@@ -3584,6 +3588,8 @@ paths:
                 auditeursAnonymes: 9
                 tauxEcouteComplete: 0.69
                 votes: 76
+        '304':
+          $ref: '#/components/responses/NonModifie'
         '404':
           $ref: '#/components/responses/RessourceIntrouvable'
         '406':
@@ -5439,6 +5445,7 @@ paths:
         - R11
         - R21
       parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
         - name: version_id
           in: query
           required: false
@@ -5511,6 +5518,8 @@ paths:
                   finMs: 87000
                   lectures: 31
                 assezDeDonnees: true
+        '304':
+          $ref: '#/components/responses/NonModifie'
         '403':
           $ref: '#/components/responses/AccesRefuse'
         '404':
@@ -5547,6 +5556,7 @@ paths:
         - R11
         - R21
       parameters:
+        - $ref: '#/components/parameters/IfNoneMatch'
         - name: versions
           in: query
           required: false
@@ -5595,6 +5605,8 @@ paths:
                     votes: 5
                     tauxEcouteComplete: 0.79
                     reecoutes: 21
+        '304':
+          $ref: '#/components/responses/NonModifie'
         '404':
           $ref: '#/components/responses/RessourceIntrouvable'
         '406':
@@ -7239,6 +7251,21 @@ components:
           examples:
             service-indisponible:
               $ref: '#/components/examples/ServiceIndisponible'
+    NonModifie:
+      description: 'Non modifié : l''ETag envoyé dans If-None-Match correspond encore ; le navigateur réutilise sa copie.'
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+        Cache-Control:
+          $ref: '#/components/headers/CacheControl'
+        Access-Control-Allow-Origin:
+          $ref: '#/components/headers/AccessControlAllowOrigin'
+        RateLimit-Limit:
+          $ref: '#/components/headers/RateLimitLimit'
+        RateLimit-Remaining:
+          $ref: '#/components/headers/RateLimitRemaining'
+        RateLimit-Reset:
+          $ref: '#/components/headers/RateLimitReset'
   schemas:
     Email:
       type: string
@@ -11474,6 +11501,15 @@ components:
       description: Identifiant du projet.
       schema:
         $ref: '#/components/schemas/IdProjet'
+    IfNoneMatch:
+      name: If-None-Match
+      in: header
+      required: false
+      description: ETag d'une réponse précédente ; s'il correspond encore, la réponse est 304 sans corps (écart M9a).
+      schema:
+        type: string
+        maxLength: 100
+        pattern: ^[^\x00-\x1F\x7F]*$
     JetonPartageChemin:
       name: jeton
       in: path

@@ -1,0 +1,16 @@
+# Réponses des GET conditionnels (M9, écart M9a).
+NonModifie:
+  description: "Non modifié : l'ETag envoyé dans If-None-Match correspond encore ; le navigateur réutilise sa copie."
+  headers:
+    ETag:
+      $ref: ../headers.yaml#/ETag
+    Cache-Control:
+      $ref: ../headers.yaml#/CacheControl
+    Access-Control-Allow-Origin:
+      $ref: ../headers.yaml#/AccessControlAllowOrigin
+    RateLimit-Limit:
+      $ref: ../headers.yaml#/RateLimitLimit
+    RateLimit-Remaining:
+      $ref: ../headers.yaml#/RateLimitRemaining
+    RateLimit-Reset:
+      $ref: ../headers.yaml#/RateLimitReset
