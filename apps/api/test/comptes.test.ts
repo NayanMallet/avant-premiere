@@ -84,6 +84,17 @@ describe("POST /v1/comptes (ligne 1)", () => {
     verifierContrat("creerCompte", reponse);
   });
 
+  it("422 : au plus 50 erreurs, comme le contrat (M7)", async () => {
+    const champs = Object.fromEntries(
+      Array.from({ length: 80 }, (_, index) => [`champ${String(index)}`, 1]),
+    );
+    const reponse = await inscrire({ ...ARTISTE, role: "artiste", ...champs });
+
+    expect(reponse.statusCode).toBe(422);
+    expect(reponse.json<{ errors: unknown[] }>().errors).toHaveLength(50);
+    verifierContrat("creerCompte", reponse);
+  });
+
   it("422 valeurs-invalides : un champ hors contrat est refusé, pas ignoré (API3)", async () => {
     const reponse = await inscrire({ ...ARTISTE, role: "artiste", estAdmin: true });
 

@@ -9,6 +9,7 @@ import type { FastifyError, FastifyReply, FastifyRequest } from "fastify";
 
 const TYPE_PROBLEMES = "https://api.avant-premiere.example/problemes/";
 const TYPE_PROBLEME_JSON = "application/problem+json; charset=utf-8";
+const ERREURS_MAX = 50;
 
 interface Probleme {
   readonly type: string;
@@ -57,7 +58,8 @@ function construire(probleme: ProblemeAEnvoyer, instance: string): Probleme {
     ...(probleme.champs === undefined
       ? {}
       : {
-          errors: probleme.champs.map((champ) => ({
+          // Au plus 50 erreurs, comme le contrat (ProblemeValidation.errors).
+          errors: probleme.champs.slice(0, ERREURS_MAX).map((champ) => ({
             pointer: `#${champ.pointeur}`,
             detail: champ.detail,
           })),
