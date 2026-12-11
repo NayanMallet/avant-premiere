@@ -77,9 +77,11 @@ function choisirEcoutes(evenement: Event): void {
 
 const classeCarte = "flex flex-col gap-5 rounded-[22px] border border-border bg-card p-5 sm:p-6";
 const classeChamp =
-  "h-12 w-full max-w-sm rounded-md border border-input bg-muted px-3.5 text-base text-foreground";
+  "h-12 w-full rounded-md border border-input bg-muted px-3.5 text-base text-foreground sm:w-60";
+const classeLigne =
+  "flex flex-col gap-3 border-t border-border py-4 first-of-type:border-0 sm:flex-row sm:items-center sm:justify-between";
 const classePastille =
-  "relative inline-flex min-h-11 cursor-pointer items-center rounded-[22px] border border-input px-4 text-sm font-bold has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-ring";
+  "relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[22px] border border-input px-4 text-sm font-bold has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:outline-2 has-focus-visible:outline-ring";
 </script>
 
 <template>
@@ -95,8 +97,13 @@ const classePastille =
           Appliqué à chaque import. Tu peux toujours changer son par son.
         </p>
       </div>
-      <fieldset class="m-0 flex flex-col gap-2 border-0 p-0">
-        <legend class="mb-2 text-sm font-bold">Visibilité par défaut</legend>
+      <fieldset :class="['m-0 min-w-0 border-0 p-0', classeLigne]">
+        <legend class="float-left text-sm font-bold">
+          Visibilité par défaut
+          <span class="block text-xs font-normal text-muted-foreground"
+            >Ce que tu choisis ici est présélectionné à l’import.</span
+          >
+        </legend>
         <div class="flex flex-wrap gap-2">
           <label v-for="option in VISIBILITES" :key="option.valeur" :class="classePastille">
             <input
@@ -113,8 +120,13 @@ const classePastille =
           </label>
         </div>
       </fieldset>
-      <div>
-        <label for="genre-defaut" class="mb-1.5 block text-sm font-bold">Genre par défaut</label>
+      <div :class="classeLigne">
+        <div>
+          <label for="genre-defaut" class="block text-sm font-bold">Genre par défaut</label>
+          <p id="genre-defaut-aide" class="m-0 text-xs text-muted-foreground">
+            Prérempli dans le formulaire d’import.
+          </p>
+        </div>
         <select
           id="genre-defaut"
           :class="classeChamp"
@@ -127,9 +139,6 @@ const classePastille =
             {{ libelle }}
           </option>
         </select>
-        <p id="genre-defaut-aide" class="mt-1.5 mb-0 text-xs text-muted-foreground">
-          Prérempli dans le formulaire d’import.
-        </p>
       </div>
       <div class="divide-y divide-border rounded-2xl border border-border">
         <Interrupteur
@@ -176,11 +185,16 @@ const classePastille =
           Les réglages par défaut de chaque nouveau lien. Tu peux les ajuster en créant le lien.
         </p>
       </div>
-      <div class="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label for="expiration-defaut" class="mb-1.5 block text-sm font-bold">
-            Expiration des liens
-          </label>
+      <div>
+        <div :class="classeLigne">
+          <div>
+            <label for="expiration-defaut" class="block text-sm font-bold">
+              Expiration des liens
+            </label>
+            <p class="m-0 text-xs text-muted-foreground">
+              Après cette durée, le lien ne s’ouvre plus.
+            </p>
+          </div>
           <select
             id="expiration-defaut"
             :class="classeChamp"
@@ -196,10 +210,13 @@ const classePastille =
             </option>
           </select>
         </div>
-        <div>
-          <label for="ecoutes-defaut" class="mb-1.5 block text-sm font-bold">
-            Écoutes par lien
-          </label>
+        <div :class="classeLigne">
+          <div>
+            <label for="ecoutes-defaut" class="block text-sm font-bold">Écoutes par lien</label>
+            <p class="m-0 text-xs text-muted-foreground">
+              Au-delà de ce nombre d’écoutes, le lien ne s’ouvre plus.
+            </p>
+          </div>
           <select
             id="ecoutes-defaut"
             :class="classeChamp"
