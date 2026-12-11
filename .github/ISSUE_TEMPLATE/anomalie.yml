@@ -1,0 +1,51 @@
+# Fiche d'anomalie après la mise en production (docs/maintenance/anomalies.md).
+name: Anomalie
+description: Un défaut constaté sur Avant-première, à reproduire sans son auteur.
+title: "A-XXX : "
+labels: [anomalie]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ne collez ni mot de passe, ni lien de partage complet (`/p/…`), ni adresse e-mail :
+        l'identifiant `instance` d'une erreur suffit pour retrouver la requête dans les journaux.
+  - type: dropdown
+    id: gravite
+    attributes:
+      label: Gravité
+      options:
+        - Bloquante (perte ou fuite de données, faille, service indisponible)
+        - Majeure (fonctionnalité du contrat sans contournement)
+        - Mineure (contournement possible, écart d'accessibilité)
+        - Cosmétique (texte, alignement)
+    validations:
+      required: true
+  - type: input
+    id: environnement
+    attributes:
+      label: Environnement
+      description: Version (pied de page ou étiquette git), navigateur, système.
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: "1. …\n2. …"
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Résultat attendu et résultat obtenu
+    validations:
+      required: true
+  - type: input
+    id: instance
+    attributes:
+      label: Identifiant de l'erreur (champ instance), si une erreur s'est affichée
+  - type: textarea
+    id: analyse
+    attributes:
+      label: Analyse, correctif et test de non-régression
+      description: Rempli par la personne qui corrige.
