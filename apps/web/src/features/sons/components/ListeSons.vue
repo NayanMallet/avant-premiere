@@ -154,6 +154,7 @@ const filtreActif = computed(() => visibilite.value !== undefined || q.value !==
         >
           <Pochette
             :graine="son.id"
+            :url="son.pochetteUrl"
             class="size-24 rounded-[14px] shadow-[0_14px_30px_-14px_rgba(0,0,0,0.5)] sm:size-32"
           />
           <div class="flex min-w-0 flex-auto flex-col gap-3">

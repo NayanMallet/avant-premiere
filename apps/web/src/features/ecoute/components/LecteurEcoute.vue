@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 
+import Pochette from "@/shared/ui/Pochette.vue";
+
 import { useLecteur } from "../lecteur";
 
 import FrisePlayer from "./FrisePlayer.vue";
@@ -78,15 +80,8 @@ const portee = computed<PorteeLecteur>(() => ({
     <div class="flex justify-center">
       <div
         class="relative size-60 overflow-hidden rounded-[20px] shadow-[0_34px_60px_-24px_rgba(255,150,70,0.55)]"
-        :style="{
-          background:
-            'radial-gradient(circle at 68% 30%, #FFD493 0 12%, rgba(255,212,147,0) 12.6%), radial-gradient(130% 55% at 60% 100%, rgba(240,150,80,0.9) 0%, rgba(240,150,80,0) 62%), linear-gradient(172deg, #11143A 0%, #2B2364 46%, #66387A 70%, #D9824F 100%)',
-        }"
       >
-        <span
-          aria-hidden="true"
-          class="absolute top-[63%] right-0 left-0 h-0.5 bg-[rgba(255,220,170,0.55)]"
-        />
+        <Pochette :graine="son.id" :url="son.pochetteUrl" class="absolute inset-0" />
         <span
           class="absolute top-2.5 left-2.5 inline-flex h-[26px] items-center rounded-[13px] bg-[rgba(11,11,16,0.62)] px-2.5 text-xs font-bold text-[#FFD9A8] backdrop-blur-[10px]"
         >

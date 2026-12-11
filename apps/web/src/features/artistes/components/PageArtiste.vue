@@ -106,7 +106,11 @@ const moi = computed(() => props.pointDeVue === "moi");
       >
         <h2 id="titre-sortie" class="m-0 text-xl font-extrabold">Prochaine sortie</h2>
         <div v-if="sortie" class="flex items-center gap-4.5">
-          <Pochette :graine="sortie.projetId" class="size-[120px] shrink-0 rounded-[14px]" />
+          <Pochette
+            :graine="sortie.projetId"
+            :url="sortie.pochetteUrl"
+            class="size-[120px] shrink-0 rounded-[14px]"
+          />
           <div class="min-w-0">
             <p class="m-0 text-2xl font-extrabold">{{ sortie.titre }}</p>
             <p class="m-0 mt-0.5 text-sm text-foreground-2">
@@ -135,7 +139,11 @@ const moi = computed(() => props.pointDeVue === "moi");
         </div>
         <ul v-if="sons.length > 0" class="m-0 flex list-none flex-col gap-1 p-0">
           <li v-for="son in sons" :key="son.id" class="flex min-h-16 items-center gap-3 py-1">
-            <Pochette :graine="son.id" class="size-[52px] shrink-0 rounded-[9px]" />
+            <Pochette
+              :graine="son.id"
+              :url="son.pochetteUrl"
+              class="size-[52px] shrink-0 rounded-[9px]"
+            />
             <span class="min-w-0 flex-auto">
               <span class="block text-[15px] font-bold">{{ son.titre }}</span>
               <span class="block text-[13px] text-muted-foreground">
