@@ -8,12 +8,7 @@ import { Button } from "@/shared/ui/button";
 import Icone from "@/shared/ui/Icone.vue";
 import Interrupteur from "@/shared/ui/Interrupteur.vue";
 
-import {
-  useCreerPartage,
-  usePartagesDe,
-  useRevoquerPartage,
-  useSondagesOuverts,
-} from "../api/requetes";
+import { useCreerPartage, usePartagesDe, useSondagesOuverts } from "../api/requetes";
 import {
   dateExpiration,
   EXPIRATIONS,
@@ -22,6 +17,7 @@ import {
   urlPartage,
 } from "../format";
 
+import ActionsLien from "./ActionsLien.vue";
 import CopierLien from "./CopierLien.vue";
 
 import type { Expiration } from "../format";
@@ -29,14 +25,13 @@ import type { CibleLien, Partage } from "../types";
 
 /**
  * Écran 4 pour un son ou un projet entier : créer un lien privé, avec ou sans
- * sondage joint (jalon M4), le copier, le désactiver.
+ * sondage joint (jalon M4), le copier, le désactiver, puis le supprimer (ligne 87).
  */
 const props = defineProps<{ cible: CibleLien; titre: string; pret: boolean }>();
 
 const partages = usePartagesDe(() => props.cible);
 const nature = computed(() => (props.cible.type === "son" ? "son" : "projet"));
 const creer = useCreerPartage();
-const revoquer = useRevoquerPartage();
 
 const expiration = ref<Expiration>("7j");
 const ecoutesMax = ref(50);
@@ -86,16 +81,6 @@ async function creerLien(): Promise<void> {
   } catch (probleme) {
     erreur.value =
       probleme instanceof ProblemeApi ? probleme.message : "La création a échoué. Réessaie.";
-  }
-}
-
-async function desactiver(jeton: string): Promise<void> {
-  try {
-    await revoquer.mutateAsync(jeton);
-    annoncer(`Lien désactivé : il ne donne plus accès au ${nature.value}.`);
-  } catch (probleme) {
-    erreur.value =
-      probleme instanceof ProblemeApi ? probleme.message : "La désactivation a échoué.";
   }
 }
 
@@ -285,15 +270,12 @@ const classePas =
             >
               Ouvrir comme un proche<span class="sr-only"> (nouvel onglet)</span>
             </a>
-            <Button
-              v-if="partage.statut === 'actif'"
-              variante="lien"
-              type="button"
-              :aria-label="`Désactiver le lien de partage ${String(index + 1)}`"
-              @click="desactiver(partage.jeton)"
-            >
-              Désactiver
-            </Button>
+            <ActionsLien
+              :jeton="partage.jeton"
+              :statut="partage.statut"
+              :nom="`le lien de partage ${String(index + 1)}`"
+              :nature="nature"
+            />
           </div>
         </li>
       </ul>

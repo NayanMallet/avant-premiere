@@ -141,4 +141,34 @@ describe("Écran 4 : partager un son par lien privé", () => {
     expect(await screen.findByText("Désactivé")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Désactiver le lien de partage 1" })).toBeNull();
   });
+
+  it("supprime un lien désactivé après confirmation, sans toucher aux liens actifs", async () => {
+    let supprime = false;
+    await monterApplication(
+      `/sons/${ID_SON}`,
+      api(() => (supprime ? [] : [resume("revoque")]), {
+        [`DELETE /partages/${JETON}`]: () => {
+          supprime = true;
+          return { statut: 204 };
+        },
+      }),
+    );
+    await ouvrirPartages();
+
+    await fireEvent.click(
+      await screen.findByRole("button", { name: "Supprimer le lien de partage 1" }),
+    );
+    const confirmation = screen.getByRole("group", { name: "Supprimer le lien de partage 1 ?" });
+    expect(within(confirmation).getByText(/ses écoutes restent/u)).toBeDefined();
+    await fireEvent.click(within(confirmation).getByRole("button", { name: "Annuler" }));
+    expect(supprime).toBe(false);
+
+    await fireEvent.click(screen.getByRole("button", { name: "Supprimer le lien de partage 1" }));
+    await fireEvent.click(screen.getByRole("button", { name: "Confirmer la suppression" }));
+
+    await waitFor(() => {
+      expect(supprime).toBe(true);
+    });
+    expect(await screen.findByText("Aucun lien pour l’instant.")).toBeDefined();
+  });
 });
