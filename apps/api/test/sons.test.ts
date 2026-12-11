@@ -124,7 +124,16 @@ describe("GET /v1/sons (ligne 30)", () => {
 
     expect(reponse.statusCode).toBe(200);
     expect(reponse.json()).toMatchObject({
-      elements: [{ titre: "Pont neuf", statut: "pret", dureeMs: 192_000, versions: 1 }],
+      elements: [
+        {
+          titre: "Pont neuf",
+          statut: "pret",
+          dureeMs: 192_000,
+          versions: 1,
+          creeLe: expect.any(String) as unknown,
+          apercu: { ecoutes: 0, commentaires: 0, pic: null, projet: null },
+        },
+      ],
       pagination: { page: 2, limit: 1, total: 2 },
     });
     verifierContrat("listerSons", reponse);
