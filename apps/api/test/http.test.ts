@@ -107,6 +107,14 @@ describe("chemins et méthodes", () => {
     expect(inconnu.statusCode).toBe(404);
   });
 
+  it("404 pour un paramètre de chemin démesuré, pas de 414 hors contrat (M7)", async () => {
+    const { application } = await creerApi();
+
+    const reponse = await application.inject({ method: "GET", url: `/v1/sons/${"s".repeat(300)}` });
+    expect(reponse.statusCode).toBe(404);
+    expect(problemeDe(reponse).type).toBe(TYPE("ressource-introuvable"));
+  });
+
   it("chaque erreur porte l'identifiant de la requête dans instance", async () => {
     const { application } = await creerApi();
 

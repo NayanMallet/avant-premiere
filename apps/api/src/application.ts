@@ -140,8 +140,10 @@ export async function construireApplication(options: OptionsApplication): Promis
     genReqId: () => randomUUID(),
     bodyLimit: TAILLE_CORPS_MAX_OCTETS,
     trustProxy: options.derriereProxy ?? false,
-    // Les chemins du contrat sont sensibles à la casse et sans barre finale.
-    routerOptions: { ignoreTrailingSlash: false, caseSensitive: true },
+    // Les chemins du contrat sont sensibles à la casse et sans barre finale. Un
+    // paramètre de chemin trop long est validé comme les autres (404), pas
+    // refusé d'un 414 absent du contrat (trouvé par le fuzzing, M7).
+    routerOptions: { ignoreTrailingSlash: false, caseSensitive: true, maxParamLength: 2048 },
   });
   application.setValidatorCompiler(compilateurValidation());
   // L'API ne lit que du JSON : un corps text/plain répond 415, il n'est pas lu.
