@@ -112,6 +112,15 @@ function depuisErreurMetier(erreur: ErreurMetier): ProblemeAEnvoyer {
   return { slug, detail: erreur.message };
 }
 
+/** Au plus cinq noms de paramètres, encodés : le détail reste court et sans contrôle. */
+function parametresRefuses(validation: NonNullable<FastifyError["validation"]>): string {
+  const noms = traduireErreursValidation(validation).map((champ) => champ.pointeur.slice(1));
+  const cites = noms.slice(0, 5).map((nom) => (nom.length > 40 ? `${nom.slice(0, 40)}…` : nom));
+  const reste =
+    noms.length > cites.length ? ` et ${String(noms.length - cites.length)} autre(s)` : "";
+  return `Paramètre refusé : ${cites.join(", ")}${reste}.`;
+}
+
 function depuisErreurFastify(erreur: FastifyError): ProblemeAEnvoyer | undefined {
   if (erreur.validation !== undefined) {
     // Un paramètre de chemin mal formé désigne une ressource qui ne peut pas exister.
@@ -122,11 +131,7 @@ function depuisErreurFastify(erreur: FastifyError): ProblemeAEnvoyer | undefined
       };
     }
     if (erreur.validationContext === "querystring") {
-      const champs = traduireErreursValidation(erreur.validation);
-      return {
-        slug: "filtre-invalide",
-        detail: `Paramètre refusé : ${champs.map((champ) => champ.pointeur.slice(1)).join(", ")}.`,
-      };
+      return { slug: "filtre-invalide", detail: parametresRefuses(erreur.validation) };
     }
     const champs = traduireErreursValidation(erreur.validation);
     return { slug: "valeurs-invalides", detail: "Corrige les champs signalés.", champs };

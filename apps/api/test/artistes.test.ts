@@ -81,6 +81,13 @@ describe("GET /v1/artistes/{slug} et ses listes (lignes 23 à 25)", () => {
     verifierContrat("listerSonsArtiste", sons);
   });
 
+  it("422 filtre-invalide : le détail ne recopie pas un nom de paramètre brut (M7)", async () => {
+    const reponse = await requete("GET", `/v1/artistes/${slug}/sons?%01x=1`, { cookie: null });
+    expect(reponse.statusCode).toBe(422);
+    expect(reponse.json<{ detail: string }>().detail).toBe("Paramètre refusé : %01x.");
+    verifierContrat("listerSonsArtiste", reponse);
+  });
+
   it("404 pour une adresse inconnue", async () => {
     const reponse = await requete("GET", "/v1/artistes/personne", { cookie: null });
     expect(reponse.statusCode).toBe(404);

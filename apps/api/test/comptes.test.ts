@@ -75,6 +75,15 @@ describe("POST /v1/comptes (ligne 1)", () => {
     verifierContrat("creerCompte", reponse);
   });
 
+  it("422 : un nom de champ envoyé ne revient jamais avec un caractère de contrôle (M7)", async () => {
+    const reponse = await inscrire({ ...ARTISTE, role: "artiste", "a\u0001/b~": 1 });
+
+    expect(reponse.statusCode).toBe(422);
+    const [erreur] = reponse.json<{ errors: { pointer: string }[] }>().errors;
+    expect(erreur?.pointer).toBe("#/a%01~1b~0");
+    verifierContrat("creerCompte", reponse);
+  });
+
   it("422 valeurs-invalides : un champ hors contrat est refusé, pas ignoré (API3)", async () => {
     const reponse = await inscrire({ ...ARTISTE, role: "artiste", estAdmin: true });
 

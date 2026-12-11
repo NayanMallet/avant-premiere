@@ -32,12 +32,34 @@ function message(erreur: ErreurAjv): string {
   return MESSAGES[erreur.keyword]?.(erreur.params) ?? "Valeur invalide.";
 }
 
+/** Longueur maximale d'un pointeur dans la réponse (`ErreurChamp.pointer`, 200 avec le #). */
+const POINTEUR_MAX = 199;
+
+/**
+ * Un segment de pointeur, sous la forme d'un fragment d'URI (RFC 6901, § 6) :
+ * un nom de champ envoyé par le client ne recopie jamais un caractère de
+ * contrôle dans la réponse (trouvé par le fuzzing, M7).
+ */
+function segment(nom: string): string {
+  return encodeURIComponent(nom.replaceAll("~", "~0").replaceAll("/", "~1"));
+}
+
+/** Le chemin d'Ajv (déjà échappé selon RFC 6901), segment par segment. */
+function chemin(instancePath: string): string {
+  const parties = instancePath.split("/").slice(1);
+  return parties
+    .map((partie) => `/${segment(partie.replaceAll("~1", "/").replaceAll("~0", "~"))}`)
+    .join("");
+}
+
 /** Le champ visé : pour « obligatoire » ou « non prévu », Ajv désigne le parent. */
 function pointeur(erreur: ErreurAjv): string {
   const champ = erreur.params.missingProperty ?? erreur.params.additionalProperty;
-  const base = erreur.instancePath;
-  if (typeof champ !== "string") return base === "" ? "/" : base;
-  return `${base}/${champ.replaceAll("~", "~0").replaceAll("/", "~1")}`;
+  const base = chemin(erreur.instancePath);
+  const complet = typeof champ === "string" ? `${base}/${segment(champ)}` : base;
+  // Un nom de champ démesuré : on désigne son parent plutôt que de couper le pointeur.
+  const retenu = complet.length > POINTEUR_MAX ? base.slice(0, POINTEUR_MAX) : complet;
+  return retenu === "" ? "/" : retenu;
 }
 
 /** Une erreur par champ (RFC 6901), sans doublon : la première raison suffit. */
