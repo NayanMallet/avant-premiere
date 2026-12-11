@@ -32,6 +32,42 @@ export class IdentifiantsInvalides extends ErreurMetier {
   }
 }
 
+/** Ligne 8 : l'ancien mot de passe ne correspond pas (pas d'indice sur le compte). */
+export class MotDePasseIncorrect extends ErreurMetier {
+  readonly slug = "mot-de-passe-incorrect";
+
+  constructor() {
+    super("Le mot de passe actuel ne correspond pas.");
+  }
+}
+
+/** R17 : il faut écrire « SUPPRIMER ». */
+export class ConfirmationInvalide extends ErreurMetier {
+  readonly slug = "confirmation-invalide";
+
+  constructor() {
+    super("Écris SUPPRIMER pour confirmer.");
+  }
+}
+
+/** R17 : une suppression est déjà programmée. */
+export class SuppressionDejaDemandee extends ErreurMetier {
+  readonly slug = "suppression-deja-demandee";
+
+  constructor() {
+    super("La suppression de ce compte est déjà programmée.");
+  }
+}
+
+/** Ligne 17 : un export est déjà en préparation. */
+export class ExportEnCours extends ErreurMetier {
+  readonly slug = "export-en-cours";
+
+  constructor() {
+    super("Un export est déjà en préparation.");
+  }
+}
+
 export class AnonymatNonAutorise extends ErreurMetier {
   readonly slug = "anonymat-non-autorise";
 

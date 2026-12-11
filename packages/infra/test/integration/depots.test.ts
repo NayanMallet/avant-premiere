@@ -1,4 +1,8 @@
-import { EmailDejaUtilise } from "@avant-premiere/core";
+import {
+  EmailDejaUtilise,
+  PREFERENCES_NOTIFICATIONS_PAR_DEFAUT,
+  PREFERENCES_PAR_DEFAUT,
+} from "@avant-premiere/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { artistes, partages, sons } from "../../src/base/schema.js";
@@ -210,6 +214,78 @@ describe("dépôts des partages et des invités", () => {
     await depots.invites.enregistrer(modifie);
     await expect(depots.invites.trouverParId(invite.id)).resolves.toEqual(modifie);
     await expect(depots.invites.trouverParEmpreinte("inconnu")).resolves.toBeNull();
+  });
+});
+
+describe("sessions et confirmations d'adresse", () => {
+  it("ferme les autres sessions du compte, pas celle-ci ni celles des autres", async () => {
+    const a = compte();
+    const b = compte({ email: "b@example.com" as Email });
+    await depots.comptes.ajouter(a);
+    await depots.comptes.ajouter(b);
+    const session = (compteId: IdCompte, n: string) => ({
+      id: ids.generer("session"),
+      compteId,
+      empreinteJeton: `empreinte-${n}`,
+      creeLe: MAINTENANT,
+      expireLe: new Date(MAINTENANT.getTime() + 86_400_000),
+    });
+    const garde = session(a.id, "1");
+    for (const s of [garde, session(a.id, "2"), session(b.id, "3")])
+      await depots.sessions.ajouter(s);
+
+    await depots.sessions.supprimerAutres(a.id, garde.id);
+
+    await expect(depots.sessions.trouverParEmpreinte("empreinte-1")).resolves.not.toBeNull();
+    await expect(depots.sessions.trouverParEmpreinte("empreinte-2")).resolves.toBeNull();
+    await expect(depots.sessions.trouverParEmpreinte("empreinte-3")).resolves.not.toBeNull();
+  });
+
+  it("R18 — une confirmation d'adresse ne sert qu'une fois", async () => {
+    const a = compte();
+    await depots.comptes.ajouter(a);
+    await depots.confirmationsEmail.ajouter({
+      empreinteJeton: "conf",
+      compteId: a.id,
+      nouvelEmail: "neuve@example.com" as Email,
+      creeLe: MAINTENANT,
+      expireLe: new Date(MAINTENANT.getTime() + 900_000),
+      utiliseLe: null,
+    });
+    await expect(depots.confirmationsEmail.trouverParEmpreinte("conf")).resolves.toMatchObject({
+      nouvelEmail: "neuve@example.com",
+    });
+    await expect(depots.confirmationsEmail.trouverParEmpreinte("autre")).resolves.toBeNull();
+    const [premier, second] = await Promise.all([
+      depots.confirmationsEmail.marquerUtilisee("conf", MAINTENANT),
+      depots.confirmationsEmail.marquerUtilisee("conf", MAINTENANT),
+    ]);
+    expect([premier, second].filter(Boolean)).toHaveLength(1);
+  });
+});
+
+describe("dépôt des préférences", () => {
+  it("crée la ligne à la première écriture, puis remplace chaque moitié à part", async () => {
+    const { id } = compte();
+    await depots.comptes.ajouter(compte({ id }));
+    await expect(depots.preferences.lire(id)).resolves.toBeNull();
+    await expect(depots.preferences.lireNotifications(id)).resolves.toBeNull();
+
+    await depots.preferences.enregistrerNotifications(id, PREFERENCES_NOTIFICATIONS_PAR_DEFAUT);
+    await expect(depots.preferences.lire(id)).resolves.toBeNull();
+
+    const reglees = {
+      ...PREFERENCES_PAR_DEFAUT,
+      partages: { ...PREFERENCES_PAR_DEFAUT.partages, ecoutesMax: null },
+    };
+    await depots.preferences.enregistrer(id, PREFERENCES_PAR_DEFAUT);
+    await depots.preferences.enregistrer(id, reglees);
+    await expect(depots.preferences.lire(id)).resolves.toEqual(reglees);
+
+    const sansHeuresCalmes = { ...PREFERENCES_NOTIFICATIONS_PAR_DEFAUT, heuresCalmes: null };
+    await depots.preferences.enregistrerNotifications(id, sansHeuresCalmes);
+    await expect(depots.preferences.lireNotifications(id)).resolves.toEqual(sansHeuresCalmes);
+    await expect(depots.preferences.lire(id)).resolves.toEqual(reglees);
   });
 });
 

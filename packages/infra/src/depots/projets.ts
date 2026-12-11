@@ -1,5 +1,5 @@
 import { decalage } from "@avant-premiere/core";
-import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ne, sql } from "drizzle-orm";
 
 import { projets, sonsDuProjet } from "../base/schema.js";
 
@@ -48,6 +48,37 @@ export class DepotProjetsDrizzle implements DepotProjets {
   async trouverParId(id: IdProjet): Promise<Projet | null> {
     const [ligne] = await this.executeur.select().from(projets).where(eq(projets.id, id));
     return ligne === undefined ? null : versProjet(ligne);
+  }
+
+  async listerIds(artisteId: IdCompte): Promise<readonly IdProjet[]> {
+    const lignes = await this.executeur
+      .select({ id: projets.id })
+      .from(projets)
+      .where(eq(projets.artisteId, artisteId));
+    return lignes.map((ligne) => ligne.id as IdProjet);
+  }
+
+  async listerPublics(
+    artisteId: IdCompte,
+    depuis: string | null,
+    page: Page,
+  ): Promise<PageDe<Projet>> {
+    const conditions = and(
+      eq(projets.artisteId, artisteId),
+      ne(projets.visibilite, "privee"),
+      depuis === null ? undefined : gte(projets.sortiePrevueLe, depuis),
+    );
+    const [lignes, [total]] = await Promise.all([
+      this.executeur
+        .select()
+        .from(projets)
+        .where(conditions)
+        .orderBy(sql`${projets.sortiePrevueLe} asc nulls last`, asc(projets.id))
+        .limit(page.limit)
+        .offset(decalage(page)),
+      this.executeur.select({ total: count() }).from(projets).where(conditions),
+    ]);
+    return { elements: lignes.map(versProjet), total: total?.total ?? 0 };
   }
 
   async enregistrer(projet: Projet): Promise<void> {

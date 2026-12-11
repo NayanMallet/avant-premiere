@@ -1,3 +1,4 @@
+import { AdresseDejaPrise } from "@avant-premiere/core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { depotsDrizzle, UniteDeTravailDrizzle } from "../../src/depots/unite-de-travail.js";
@@ -274,6 +275,12 @@ describe("dépôt des projets", () => {
     const trouves = await depots.sons.listerParIds(nayan.id, [mien.id, sien.id]);
     expect(trouves.map((s) => s.id)).toEqual([mien.id]);
     expect(await depots.sons.listerParIds(nayan.id, [])).toEqual([]);
+    expect(await depots.sons.listerIds(nayan.id)).toEqual([mien.id]);
+
+    const ep = projet(nayan.id);
+    await depots.projets.ajouter(ep);
+    await depots.projets.ajouter(projet(autre.id));
+    expect(await depots.projets.listerIds(nayan.id)).toEqual([ep.id]);
   });
 
   it("refuse une liste où deux sons occupent la même place", async () => {
@@ -288,6 +295,66 @@ describe("dépôt des projets", () => {
       ]),
     ).rejects.toThrow();
     expect(await depots.projets.listerSons(ep.id)).toEqual([]);
+  });
+});
+
+describe("page publique et profil d'artiste (lignes 23 à 28)", () => {
+  it("complète le profil, le retrouve par son adresse, refuse une adresse prise", async () => {
+    const nayan = await artiste();
+    const autre = await artiste("autre@example.com", "Autre");
+    const profil = await depots.artistes.trouverParCompte(nayan.id);
+    if (profil === null) throw new Error("Profil absent");
+    expect(profil).toMatchObject({ genres: [], liens: [], ville: null, photoCle: null });
+
+    const complet = {
+      ...profil,
+      slug: "nayan-officiel" as Slug,
+      ville: "Toulouse",
+      genres: ["rap", "pop"],
+      liens: [{ libelle: "Instagram", url: "https://instagram.com/nayan" }],
+      photoCle: `artistes/${nayan.id}/photo`,
+    };
+    await depots.artistes.enregistrer(complet);
+    expect(await depots.artistes.trouverParSlug("nayan-officiel" as Slug)).toEqual(complet);
+    expect(await depots.artistes.trouverParSlug("nayan" as Slug)).toBeNull();
+    await expect(
+      depots.artistes.enregistrer({ ...complet, slug: "autre" as Slug }),
+    ).rejects.toThrow(AdresseDejaPrise);
+    expect((await depots.artistes.trouverParCompte(autre.id))?.slug).toBe("autre");
+  });
+
+  it("ne liste que les sons publiés et prêts, puis les projets non privés par sortie", async () => {
+    const nayan = await artiste();
+    const prive = await son(nayan.id);
+    const publie = { ...(await son(nayan.id)), visibilite: "publique" as const, titre: "Brume" };
+    await depots.sons.enregistrer(publie);
+    const programme = {
+      ...(await son(nayan.id)),
+      visibilite: "programmee" as const,
+      publieLe: PLUS_TARD,
+    };
+    await depots.sons.enregistrer(programme);
+
+    const avant = await depots.sons.listerPublies(nayan.id, MAINTENANT, "-publieLe", PAGE);
+    expect(avant.elements.map((e) => e.son.id)).toEqual([publie.id]);
+    expect(avant.elements[0]).toMatchObject({ dureeMs: 192_000, publieLe: MAINTENANT });
+    const apres = await depots.sons.listerPublies(nayan.id, PLUS_TARD, "publieLe", PAGE);
+    expect(apres.elements.map((e) => e.son.id)).toEqual([publie.id, programme.id]);
+    expect(apres.total).toBe(2);
+    expect(apres.elements.map((e) => e.son.id)).not.toContain(prive.id);
+
+    const sansDate = projet(nayan.id, { visibilite: "publique", sortiePrevueLe: null });
+    const bientot = projet(nayan.id, { visibilite: "publique", sortiePrevueLe: "2027-03-27" });
+    const passe = projet(nayan.id, { visibilite: "programmee", sortiePrevueLe: "2026-01-01" });
+    await depots.projets.ajouter(sansDate);
+    await depots.projets.ajouter(bientot);
+    await depots.projets.ajouter(passe);
+    await depots.projets.ajouter(projet(nayan.id, { sortiePrevueLe: "2027-01-01" }));
+    const tous = await depots.projets.listerPublics(nayan.id, null, PAGE);
+    expect(tous.elements.map((p) => p.id)).toEqual([passe.id, bientot.id, sansDate.id]);
+    const aVenir = await depots.projets.listerPublics(nayan.id, "2026-12-11", PAGE);
+    expect(aVenir.elements.map((p) => p.id)).toEqual([bientot.id]);
+    expect(aVenir.total).toBe(1);
   });
 });
 

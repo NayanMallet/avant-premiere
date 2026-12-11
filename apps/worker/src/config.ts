@@ -1,10 +1,15 @@
 import { z } from "zod";
 
-import type { OptionsStockage } from "@avant-premiere/infra";
+import type { OptionsSmtp, OptionsStockage } from "@avant-premiere/infra";
 
 /** Configuration du worker, validée au démarrage comme celle de l'API. */
 const schemaConfig = z.object({
   DATABASE_URL: z.url(),
+  /** Le worker écrit aussi des e-mails (export prêt, ligne 17) qui citent l'application web. */
+  WEB_URL: z.url(),
+  SMTP_HOST: z.string().min(1),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65_535),
+  EMAIL_EXPEDITEUR: z.string().min(3),
   S3_ENDPOINT: z.url(),
   S3_URL_PUBLIQUE: z.url().optional(),
   S3_REGION: z.string().min(1).default("us-east-1"),
@@ -18,6 +23,8 @@ const schemaConfig = z.object({
 
 export interface ConfigWorker {
   readonly urlBase: string;
+  readonly urlWeb: string;
+  readonly smtp: OptionsSmtp;
   readonly stockage: OptionsStockage;
   readonly concurrence: number;
   readonly niveauJournal: string;
@@ -31,6 +38,12 @@ export function lireConfig(environnement: Record<string, string | undefined>): C
   const valeurs = resultat.data;
   return {
     urlBase: valeurs.DATABASE_URL,
+    urlWeb: valeurs.WEB_URL,
+    smtp: {
+      hote: valeurs.SMTP_HOST,
+      port: valeurs.SMTP_PORT,
+      expediteur: valeurs.EMAIL_EXPEDITEUR,
+    },
     stockage: {
       urlInterne: valeurs.S3_ENDPOINT,
       urlPublique: valeurs.S3_URL_PUBLIQUE ?? valeurs.S3_ENDPOINT,

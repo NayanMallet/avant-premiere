@@ -14,7 +14,13 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-import type { Passage, Section } from "@avant-premiere/core";
+import type {
+  LienExterne,
+  Passage,
+  Preferences,
+  PreferencesNotifications,
+  Section,
+} from "@avant-premiere/core";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 
 /** Toutes les dates sont stockées avec fuseau (timestamptz). */
@@ -70,6 +76,22 @@ export const liensConnexion = pgTable(
     utiliseLe: date(),
   },
   (table) => [index("liens_connexion_compte_id_index").on(table.compteId)],
+);
+
+/** Lignes 9 et 10 : la nouvelle adresse attend l'ouverture de son lien (R18). */
+export const confirmationsEmail = pgTable(
+  "confirmations_email",
+  {
+    empreinteJeton: text().primaryKey(),
+    compteId: text()
+      .notNull()
+      .references(() => comptes.id, { onDelete: "cascade" }),
+    nouvelEmail: text().notNull(),
+    creeLe: date().notNull(),
+    expireLe: date().notNull(),
+    utiliseLe: date(),
+  },
+  (table) => [index("confirmations_email_compte_id_index").on(table.compteId)],
 );
 
 const TYPES_CIBLE = ["son", "projet", "sondage"] as const;
@@ -164,7 +186,50 @@ export const artistes = pgTable("artistes", {
   slug: text().notNull().unique("artistes_slug_unique"),
   nomScene: text().notNull(),
   creeLe: date().notNull(),
+  // Écran 11 (lignes 26 à 28) : complété après l'inscription.
+  ville: text(),
+  genres: text().array().notNull().default([]),
+  bio: text(),
+  liens: jsonb().$type<readonly LienExterne[]>().notNull().default([]),
+  photoCle: text(),
+  banniereCle: text(),
 });
+
+/**
+ * Préférences d'un compte (lignes 11 à 14), en JSON : elles se lisent et
+ * s'écrivent toujours en entier, et le cœur les valide avant. Une colonne
+ * vide : valeurs par défaut.
+ */
+export const preferences = pgTable("preferences", {
+  compteId: text()
+    .primaryKey()
+    .references(() => comptes.id, { onDelete: "cascade" }),
+  preferences: jsonb().$type<Preferences>(),
+  notifications: jsonb().$type<PreferencesNotifications>(),
+});
+
+/**
+ * Exports de données (lignes 17 et 18). Un seul export en préparation par
+ * compte : l'index unique partiel tranche aussi deux demandes simultanées.
+ */
+export const exports = pgTable(
+  "exports",
+  {
+    id: text().primaryKey(),
+    compteId: text()
+      .notNull()
+      .references(() => comptes.id, { onDelete: "cascade" }),
+    demandeLe: date().notNull(),
+    preteLe: date(),
+    expireLe: date(),
+  },
+  (table) => [
+    index("exports_compte_id_index").on(table.compteId),
+    uniqueIndex("exports_un_en_preparation")
+      .on(table.compteId)
+      .where(sql`${table.preteLe} is null`),
+  ],
+);
 
 const VISIBILITES = ["privee", "publique", "programmee"] as const;
 const STATUTS = ["attente_audio", "en_traitement", "pret", "echec"] as const;

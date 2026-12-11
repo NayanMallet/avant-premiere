@@ -25,6 +25,9 @@
   --color-primary-soft: var(--primary-soft);
   --color-success-text: var(--success-text);
   --color-success-soft: var(--success-soft);
+  --color-danger-text: var(--danger-text);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
   --color-success-line: var(--success-line);
   --color-ring: var(--ring);
   --color-disabled: var(--disabled);

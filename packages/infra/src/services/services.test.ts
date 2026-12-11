@@ -7,7 +7,12 @@ import { HacheurArgon2, PARAMETRES_ARGON2 } from "./hacheur-argon2.js";
 import { HorlogeSysteme } from "./horloge.js";
 import { IdentifiantsTypeId } from "./identifiants.js";
 import { JetonsCrypto } from "./jetons.js";
-import { MessagerieSmtp, redigerLienConnexion } from "./messagerie-smtp.js";
+import {
+  MessagerieSmtp,
+  redigerConfirmationEmail,
+  redigerExportPret,
+  redigerLienConnexion,
+} from "./messagerie-smtp.js";
 
 import type { MotDePasse } from "@avant-premiere/core";
 
@@ -125,6 +130,8 @@ describe("e-mail de connexion", () => {
     );
 
     await messagerie.envoyerLienConnexion(message);
+    await messagerie.envoyerExportPret(message);
+    await messagerie.envoyerConfirmationEmail({ ...message, destinataire: "neuve@example.com" });
 
     expect(envoi).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -132,6 +139,30 @@ describe("e-mail de connexion", () => {
         to: "lea@example.com",
       }),
     );
+    expect(envoi).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        to: "neuve@example.com",
+        subject: "Confirme ta nouvelle adresse sur Avant-première",
+      }),
+    );
+  });
+
+  it("confirme une nouvelle adresse avec un lien de 15 minutes, prénom échappé", () => {
+    const { texte, html } = redigerConfirmationEmail(message);
+    expect(texte).toContain("https://web.test/connexion/lien/abc");
+    expect(texte).toContain("10:15");
+    expect(html).toContain("Léa &lt;script&gt;");
+  });
+
+  it("annonce l'archive prête avec sa date d'expiration", () => {
+    const { sujet, texte, html } = redigerExportPret({
+      ...message,
+      url: "https://web.test/reglages?export=x_1",
+      expireLe: new Date("2026-12-17T09:00:00Z"),
+    });
+    expect(sujet).toBe("Tes données Avant-première sont prêtes");
+    expect(texte).toContain("17 décembre");
+    expect(html).toContain("https://web.test/reglages?export=x_1");
   });
 
   it("échappe le prénom dans la version HTML", () => {
@@ -144,8 +175,14 @@ describe("adresses web et horloge", () => {
     expect(adressesWeb("http://localhost:5173/").lienConnexion("a-b_c")).toBe(
       "http://localhost:5173/connexion/lien/a-b_c",
     );
+    expect(adressesWeb("http://localhost:5173").confirmationEmail("j")).toBe(
+      "http://localhost:5173/confirmer-email/j",
+    );
     expect(adressesWeb("http://localhost:5173").lienPartage("Xk9f")).toBe(
       "http://localhost:5173/p/Xk9f",
+    );
+    expect(adressesWeb("http://localhost:5173").exportDonnees("x_1")).toBe(
+      "http://localhost:5173/reglages?export=x_1",
     );
   });
 

@@ -1,16 +1,22 @@
+import { TACHE_EXPORT } from "@avant-premiere/core";
 import { REGLAGES_FILES, verifierOutilsAudio } from "@avant-premiere/infra";
 import { pino } from "pino";
 
 import { composer } from "./composition.js";
 import { lireConfig } from "./config.js";
-import { consommateur, NOMS_TACHES } from "./consommateurs.js";
+import {
+  consommateur,
+  consommateurExport,
+  consommateurPlanifie,
+  NOMS_TACHES,
+} from "./consommateurs.js";
 
 /** Point d'entrée du worker : configuration, composition, consommation, arrêt propre. */
 const config = lireConfig(process.env);
 // Sans ffmpeg ni ffprobe, toutes les conversions échoueraient : refus de démarrer, message clair.
 await verifierOutilsAudio();
 const journal = pino({ level: config.niveauJournal });
-const { connexion, file, executants } = composer(config);
+const { connexion, file, executants, exports, planifies } = composer(config);
 
 await file.demarrer();
 file.boss.on("error", (erreur: unknown) => {
@@ -23,7 +29,14 @@ for (const nom of NOMS_TACHES) {
     consommateur(nom, executants[nom], REGLAGES_FILES.retryLimit, journal),
   );
 }
-journal.info({ files: NOMS_TACHES }, "worker prêt");
+await file.boss.work(TACHE_EXPORT, consommateurExport(exports, journal));
+for (const [nom, executant] of Object.entries(planifies)) {
+  await file.boss.work(nom, consommateurPlanifie(nom, executant, journal));
+}
+journal.info(
+  { files: [...NOMS_TACHES, TACHE_EXPORT], planifiees: Object.keys(planifies) },
+  "worker prêt",
+);
 
 async function arreter(signal: string): Promise<void> {
   journal.info({ signal }, "arrêt demandé : fin des tâches en cours");

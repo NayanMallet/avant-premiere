@@ -1,11 +1,14 @@
 import { AdresseDejaPrise, EmailDejaUtilise } from "../../src/domain/erreurs.js";
-import { decalage, etatPartage } from "../../src/index.js";
+import { decalage, DETAILS_PROFIL_VIDES, etatPartage } from "../../src/index.js";
 
 import { CommentairesEnMemoire, SondagesEnMemoire, VotesEnMemoire } from "./avis-en-memoire.js";
+import { ExportsEnMemoire } from "./exports-en-memoire.js";
 import { ProjetsEnMemoire, StatistiquesEnMemoire } from "./projets-en-memoire.js";
 
 import type {
   DemandeLien,
+  ElementBibliotheque,
+  TriBibliotheque,
   DepotDemandesLien,
   DepotEcoutes,
   DepotSegments,
@@ -13,6 +16,8 @@ import type {
   FiltresPartages,
   IdEcoute,
   Partage,
+  Preferences,
+  PreferencesNotifications,
   ResultatSegment,
   Segment,
   DepotArtistes,
@@ -23,8 +28,11 @@ import type {
   IdVersion,
   Page,
   PageDe,
+  NouveauProfil,
   ProfilArtiste,
   ResumeSon,
+  SonPublie,
+  TriSonsPublics,
   Slug,
   Son,
   Version,
@@ -32,7 +40,10 @@ import type {
   DepotComptes,
   DepotInvites,
   DepotLiensConnexion,
+  ConfirmationEmail,
+  DepotConfirmationsEmail,
   DepotPartages,
+  DepotPreferences,
   Depots,
   DepotSessions,
   Email,
@@ -72,7 +83,26 @@ export class ComptesEnMemoire implements DepotComptes {
     );
   }
 
+  listerSuppressionsEchues(maintenant: Date): Promise<readonly Compte[]> {
+    return Promise.resolve(
+      [...this.lignes.values()].filter(
+        (compte) =>
+          compte.suppressionPrevueLe !== null &&
+          compte.suppressionPrevueLe.getTime() <= maintenant.getTime(),
+      ),
+    );
+  }
+
+  supprimer(id: IdCompte): Promise<void> {
+    this.lignes.delete(id);
+    return Promise.resolve();
+  }
+
   enregistrer(compte: Compte): Promise<void> {
+    const autres = [...this.lignes.values()].filter((ligne) => ligne.id !== compte.id);
+    if (autres.some((ligne) => ligne.email === compte.email)) {
+      return Promise.reject(new EmailDejaUtilise());
+    }
     this.lignes.set(compte.id, compte);
     return Promise.resolve();
   }
@@ -103,6 +133,13 @@ export class SessionsEnMemoire implements DepotSessions {
     this.lignes.delete(id);
     return Promise.resolve();
   }
+
+  supprimerAutres(compteId: IdCompte, sauf: IdSession): Promise<void> {
+    for (const session of [...this.lignes.values()]) {
+      if (session.compteId === compteId && session.id !== sauf) this.lignes.delete(session.id);
+    }
+    return Promise.resolve();
+  }
 }
 
 export class LiensConnexionEnMemoire implements DepotLiensConnexion {
@@ -122,6 +159,26 @@ export class LiensConnexionEnMemoire implements DepotLiensConnexion {
     if (lien === undefined) return Promise.resolve(false);
     if (lien.utiliseLe !== null) return Promise.resolve(false);
     this.lignes.set(empreinteJeton, { ...lien, utiliseLe: maintenant });
+    return Promise.resolve(true);
+  }
+}
+
+export class ConfirmationsEmailEnMemoire implements DepotConfirmationsEmail {
+  readonly lignes = new Map<string, ConfirmationEmail>();
+
+  ajouter(confirmation: ConfirmationEmail): Promise<void> {
+    this.lignes.set(confirmation.empreinteJeton, confirmation);
+    return Promise.resolve();
+  }
+
+  trouverParEmpreinte(empreinteJeton: string): Promise<ConfirmationEmail | null> {
+    return Promise.resolve(this.lignes.get(empreinteJeton) ?? null);
+  }
+
+  marquerUtilisee(empreinteJeton: string, maintenant: Date): Promise<boolean> {
+    const confirmation = this.lignes.get(empreinteJeton);
+    if (confirmation?.utiliseLe !== null) return Promise.resolve(false);
+    this.lignes.set(empreinteJeton, { ...confirmation, utiliseLe: maintenant });
     return Promise.resolve(true);
   }
 }
@@ -209,6 +266,28 @@ export class PartagesEnMemoire implements DepotPartages {
     return Promise.resolve(true);
   }
 
+  revoquerTousDe(artisteId: IdCompte, revoqueLe: Date, motif: string): Promise<void> {
+    for (const [cle, partage] of this.lignes) {
+      if (partage.artisteId === artisteId && partage.revoqueLe === null) {
+        this.lignes.set(cle, { ...partage, revoqueLe, motifRevocation: motif });
+      }
+    }
+    return Promise.resolve();
+  }
+
+  retablirRevoques(artisteId: IdCompte, revoqueLe: Date, motif: string): Promise<void> {
+    for (const [cle, partage] of this.lignes) {
+      if (
+        partage.artisteId === artisteId &&
+        partage.revoqueLe?.getTime() === revoqueLe.getTime() &&
+        partage.motifRevocation === motif
+      ) {
+        this.lignes.set(cle, { ...partage, revoqueLe: null, motifRevocation: null });
+      }
+    }
+    return Promise.resolve();
+  }
+
   consommerEcoute(id: IdPartage): Promise<boolean> {
     const partage = this.parId(id);
     if (partage === undefined) return Promise.resolve(false);
@@ -247,8 +326,47 @@ export class DemandesLienEnMemoire implements DepotDemandesLien {
   }
 }
 
+/** Ce que la bibliothèque lit hors des écoutes : le son, son artiste, les invités rattachés. */
+export interface ContexteBibliotheque {
+  decrire(sonId: IdSon): Omit<ElementBibliotheque, "sonId" | "reprise" | "ajouteLe"> | null;
+  invitesDuCompte(compteId: IdCompte): readonly IdInvite[];
+}
+
 export class EcoutesEnMemoire implements DepotEcoutes {
   readonly lignes = new Map<IdEcoute, Ecoute>();
+
+  constructor(private readonly contexte?: ContexteBibliotheque) {}
+
+  bibliotheque(
+    compteId: IdCompte,
+    tri: TriBibliotheque,
+    page: Page,
+  ): Promise<PageDe<ElementBibliotheque>> {
+    const invites = new Set(this.contexte?.invitesDuCompte(compteId) ?? []);
+    const miennes = [...this.lignes.values()]
+      .filter((e) => e.compteId === compteId || (e.inviteId !== null && invites.has(e.inviteId)))
+      .toSorted((a, b) => a.ouverteLe.getTime() - b.ouverteLe.getTime());
+    const parSon = new Map<IdSon, ElementBibliotheque>();
+    for (const ecoute of miennes) {
+      const description = this.contexte?.decrire(ecoute.sonId);
+      if (description === null || description === undefined) continue;
+      parSon.set(ecoute.sonId, {
+        ...description,
+        sonId: ecoute.sonId,
+        reprise: { versionId: ecoute.versionId, positionMs: ecoute.positionMs },
+        ajouteLe: parSon.get(ecoute.sonId)?.ajouteLe ?? ecoute.ouverteLe,
+      });
+    }
+    const elements = [...parSon.values()].toSorted((a, b) =>
+      tri === "ajouteLe"
+        ? a.ajouteLe.getTime() - b.ajouteLe.getTime()
+        : b.ajouteLe.getTime() - a.ajouteLe.getTime(),
+    );
+    return Promise.resolve({
+      elements: elements.slice(decalage(page), decalage(page) + page.limit),
+      total: elements.length,
+    });
+  }
 
   ajouter(ecoute: Ecoute): Promise<void> {
     this.lignes.set(ecoute.id, ecoute);
@@ -281,19 +399,32 @@ export class ArtistesEnMemoire implements DepotArtistes {
   readonly lignes = new Map<IdCompte, ProfilArtiste>();
 
   ajouterAvecAdresseLibre(
-    profil: Omit<ProfilArtiste, "slug">,
+    profil: NouveauProfil,
     adresses: readonly Slug[],
   ): Promise<ProfilArtiste> {
     const prises = new Set([...this.lignes.values()].map((ligne) => ligne.slug));
     const slug = adresses.find((adresse) => !prises.has(adresse));
     if (slug === undefined) return Promise.reject(new AdresseDejaPrise(adresses.at(-1) ?? ""));
-    const complet = { ...profil, slug };
+    const complet = { ...DETAILS_PROFIL_VIDES, ...profil, slug };
     this.lignes.set(profil.compteId, complet);
     return Promise.resolve(complet);
   }
 
   trouverParCompte(compteId: IdCompte): Promise<ProfilArtiste | null> {
     return Promise.resolve(this.lignes.get(compteId) ?? null);
+  }
+
+  trouverParSlug(slug: Slug): Promise<ProfilArtiste | null> {
+    return Promise.resolve([...this.lignes.values()].find((l) => l.slug === slug) ?? null);
+  }
+
+  enregistrer(profil: ProfilArtiste): Promise<void> {
+    const autre = [...this.lignes.values()].find(
+      (ligne) => ligne.slug === profil.slug && ligne.compteId !== profil.compteId,
+    );
+    if (autre !== undefined) return Promise.reject(new AdresseDejaPrise(profil.slug));
+    this.lignes.set(profil.compteId, profil);
+    return Promise.resolve();
   }
 }
 
@@ -343,6 +474,43 @@ export class SonsEnMemoire implements DepotSons {
     private readonly versions: VersionsEnMemoire,
     private readonly projets: ProjetsEnMemoire,
   ) {}
+
+  listerIds(artisteId: IdCompte): Promise<readonly IdSon[]> {
+    return Promise.resolve(
+      [...this.lignes.values()].filter((son) => son.artisteId === artisteId).map((son) => son.id),
+    );
+  }
+
+  listerPublies(
+    artisteId: IdCompte,
+    maintenant: Date,
+    tri: TriSonsPublics,
+    page: Page,
+  ): Promise<PageDe<SonPublie>> {
+    const publies: SonPublie[] = [];
+    for (const son of this.lignes.values()) {
+      const publie = this.publie(son, artisteId, maintenant);
+      if (publie !== null) publies.push(publie);
+    }
+    const sens = tri === "publieLe" ? 1 : -1;
+    publies.sort((a, b) => sens * (a.publieLe.getTime() - b.publieLe.getTime()));
+    const debut = decalage(page);
+    return Promise.resolve({
+      elements: publies.slice(debut, debut + page.limit),
+      total: publies.length,
+    });
+  }
+
+  private publie(son: Son, artisteId: IdCompte, maintenant: Date): SonPublie | null {
+    const principale = this.versions.lignes.get(son.versionPrincipaleId);
+    const publieLe = son.publieLe ?? son.creeLe;
+    const visible =
+      son.visibilite === "publique" ||
+      (son.visibilite === "programmee" && publieLe.getTime() <= maintenant.getTime());
+    if (son.artisteId !== artisteId || !visible) return null;
+    if (principale?.statut !== "pret" || principale.dureeMs === null) return null;
+    return { son, dureeMs: principale.dureeMs, publieLe };
+  }
 
   ajouter(son: Son): Promise<void> {
     this.lignes.set(son.id, son);
@@ -421,12 +589,50 @@ export class SonsEnMemoire implements DepotSons {
   }
 }
 
+export class PreferencesEnMemoire implements DepotPreferences {
+  readonly lignes = new Map<IdCompte, Preferences>();
+  readonly notifications = new Map<IdCompte, PreferencesNotifications>();
+
+  lire(compteId: IdCompte): Promise<Preferences | null> {
+    return Promise.resolve(this.lignes.get(compteId) ?? null);
+  }
+
+  enregistrer(compteId: IdCompte, preferences: Preferences): Promise<void> {
+    this.lignes.set(compteId, preferences);
+    return Promise.resolve();
+  }
+
+  lireNotifications(compteId: IdCompte): Promise<PreferencesNotifications | null> {
+    return Promise.resolve(this.notifications.get(compteId) ?? null);
+  }
+
+  enregistrerNotifications(
+    compteId: IdCompte,
+    preferences: PreferencesNotifications,
+  ): Promise<void> {
+    this.notifications.set(compteId, preferences);
+    return Promise.resolve();
+  }
+}
+
 export class DepotsEnMemoire implements Depots, UniteDeTravail {
   readonly comptes = new ComptesEnMemoire();
   readonly sessions = new SessionsEnMemoire();
   readonly liensConnexion = new LiensConnexionEnMemoire();
+  readonly confirmationsEmail = new ConfirmationsEmailEnMemoire();
   readonly invites = new InvitesEnMemoire();
-  readonly ecoutes = new EcoutesEnMemoire();
+  readonly ecoutes = new EcoutesEnMemoire({
+    decrire: (sonId) => {
+      const son = this.sons.lignes.get(sonId);
+      const profil = son === undefined ? undefined : this.artistes.lignes.get(son.artisteId);
+      if (son === undefined || profil === undefined) return null;
+      return { titre: son.titre, artiste: { slug: profil.slug, nomScene: profil.nomScene } };
+    },
+    invitesDuCompte: (compteId) =>
+      [...this.invites.lignes.values()]
+        .filter((invite) => invite.compteId === compteId)
+        .map((invite) => invite.id),
+  });
   readonly partages = new PartagesEnMemoire(this.ecoutes);
   readonly demandesLien = new DemandesLienEnMemoire();
   readonly segments = new SegmentsEnMemoire();
@@ -436,6 +642,8 @@ export class DepotsEnMemoire implements Depots, UniteDeTravail {
   readonly sons = new SonsEnMemoire(this.versions, this.projets);
   readonly commentaires = new CommentairesEnMemoire();
   readonly votes = new VotesEnMemoire();
+  readonly preferences = new PreferencesEnMemoire();
+  readonly exports = new ExportsEnMemoire();
   readonly sondages = new SondagesEnMemoire(this.votes);
   readonly statistiques = new StatistiquesEnMemoire({
     ecoutes: this.ecoutes,

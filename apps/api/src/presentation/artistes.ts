@@ -1,0 +1,44 @@
+import type { CorpsReponse } from "../contrat/types.js";
+import type { Projet, SonPublie, VueArtiste } from "@avant-premiere/core";
+
+/** Ligne 23 : le profil public, ses images signées et le lien vers ses sons. */
+export function presenterArtiste(vue: VueArtiste): CorpsReponse<"lireArtiste", 200> {
+  const { profil } = vue;
+  return {
+    slug: profil.slug,
+    nomScene: profil.nomScene,
+    ville: profil.ville,
+    genres: [...profil.genres],
+    bio: profil.bio,
+    photoUrl: vue.photoUrl,
+    banniereUrl: vue.banniereUrl,
+    liens: profil.liens.map((lien) => ({ ...lien })),
+    prochaineSortie: vue.prochaineSortie,
+    liensHypermedia: {
+      sons: { href: `/v1/artistes/${profil.slug}/sons` },
+      projets: { href: `/v1/artistes/${profil.slug}/projets` },
+    },
+  };
+}
+
+export function presenterSonPublic(
+  publie: SonPublie,
+): CorpsReponse<"listerSonsArtiste", 200>["elements"][number] {
+  return {
+    id: publie.son.id,
+    titre: publie.son.titre,
+    dureeMs: publie.dureeMs,
+    publieLe: publie.publieLe.toISOString(),
+  };
+}
+
+export function presenterProjetPublic(
+  projet: Projet,
+): CorpsReponse<"listerProjetsArtiste", 200>["elements"][number] {
+  return {
+    id: projet.id,
+    type: projet.type,
+    titre: projet.titre,
+    sortiePrevueLe: projet.sortiePrevueLe,
+  };
+}

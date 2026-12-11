@@ -145,7 +145,17 @@ describe("lire et modifier mon compte (lignes 6 et 7)", () => {
     const compte = await monde.compte();
     const identite = await connecter(monde);
 
-    await expect(monde.casDUsage.lireMonCompte.executer(identite)).resolves.toEqual(compte);
+    await expect(monde.casDUsage.lireMonCompte.executer(identite)).resolves.toEqual({
+      ...compte,
+      artiste: null,
+    });
+  });
+
+  it("donne à l'artiste l'adresse de sa page (écart M6h)", async () => {
+    const monde = new Monde();
+    const artiste = await monde.artiste();
+    const lu = await monde.casDUsage.lireMonCompte.executer(monde.connecte(artiste));
+    expect(lu.artiste).toEqual({ slug: expect.any(String) as string, nomScene: artiste.prenom });
   });
 
   it("refuse un anonyme", async () => {

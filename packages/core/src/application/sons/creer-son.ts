@@ -1,4 +1,5 @@
 import { LIBELLE_VERSION_PRINCIPALE, verifierInfos } from "../../domain/sons/son.js";
+import { preferencesDe } from "../preferences/preferences.js";
 
 import { exigerArtiste } from "./acces.js";
 import { infosCompletes } from "./champs.js";
@@ -6,7 +7,7 @@ import { infosCompletes } from "./champs.js";
 import type { Son, Visibilite } from "../../domain/sons/son.js";
 import type { Version } from "../../domain/versions/version.js";
 import type { Identite } from "../identite.js";
-import type { UniteDeTravail } from "../ports/depots.js";
+import type { DepotPreferences, UniteDeTravail } from "../ports/depots.js";
 import type { GenerateurIds, Horloge } from "../ports/services.js";
 import type { ChampsSon } from "./champs.js";
 
@@ -22,12 +23,15 @@ export interface SonCree {
 
 /**
  * Contrat, ligne 29 (écran 7) : créer un son et sa version principale, qui
- * attend son fichier audio (`PUT /versions/{id}/audio`).
+ * attend son fichier audio (`PUT /versions/{id}/audio`). Les champs absents
+ * prennent les préférences de l'artiste (genre, commentaires, votes,
+ * téléchargement).
  */
 export class CreerSon {
   constructor(
     private readonly dependances: {
       readonly uniteDeTravail: UniteDeTravail;
+      readonly preferences: DepotPreferences;
       readonly horloge: Horloge;
       readonly ids: GenerateurIds;
     },
@@ -36,7 +40,14 @@ export class CreerSon {
   async executer(demande: DemandeCreationSon, identite: Identite): Promise<SonCree> {
     const artiste = exigerArtiste(identite);
     const { ids, horloge, uniteDeTravail } = this.dependances;
-    const infos = infosCompletes(demande.titre.trim(), demande.visibilite, demande);
+    const { nouveauxSons } = await preferencesDe(this.dependances.preferences, artiste.id);
+    const infos = infosCompletes(demande.titre.trim(), demande.visibilite, {
+      commentairesAutorises: nouveauxSons.commentairesAutorises,
+      votesAutorises: nouveauxSons.votesAutorises,
+      telechargementAutorise: nouveauxSons.telechargementAutorise,
+      ...(nouveauxSons.genre === null ? {} : { genre: nouveauxSons.genre }),
+      ...demande,
+    });
     verifierInfos(infos, null);
 
     const maintenant = horloge.maintenant();

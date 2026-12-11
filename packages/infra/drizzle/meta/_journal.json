@@ -43,6 +43,34 @@
       "when": 1796909130226,
       "tag": "0005_partager-projets",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796911397233,
+      "tag": "0006_ajouter-preferences",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796918681132,
+      "tag": "0007_confirmer-emails",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796920399317,
+      "tag": "0008_exporter-donnees",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796921293437,
+      "tag": "0009_completer-profils",
+      "breakpoints": true
     }
   ]
 }

@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { computed, toValue } from "vue";
 
 import { utiliserClientApi } from "@/shared/api/client";
+import { usePreferences } from "@/shared/api/preferences";
 import { appeler } from "@/shared/api/probleme";
 
 import type { TypeAudio } from "../format";
@@ -94,14 +95,20 @@ function corpsBrut(fichier: Blob, type: string) {
   };
 }
 
-/** POST /sons (ligne 29) puis PUT /versions/{id}/audio (ligne 38) : un fichier devient un son. */
+/**
+ * POST /sons (ligne 29) puis PUT /versions/{id}/audio (ligne 38) : un fichier
+ * devient un son. La visibilité vient des préférences (écran 12) ; l'API
+ * complète le reste (genre, commentaires, votes, téléchargement).
+ */
 export function useImporterSon() {
   const client = utiliserClientApi();
   const invalider = useInvalidation();
+  const preferences = usePreferences();
   return useMutation({
     mutationFn: async (demande: { titre: string; fichier: File; type: TypeAudio }) => {
+      const visibilite = preferences.data.value?.nouveauxSons.visibilite ?? "privee";
       const son = await appeler(
-        client.POST("/sons", { body: { titre: demande.titre, visibilite: "privee" } }),
+        client.POST("/sons", { body: { titre: demande.titre, visibilite } }),
       );
       await appeler(
         client.PUT("/versions/{id}/audio", {

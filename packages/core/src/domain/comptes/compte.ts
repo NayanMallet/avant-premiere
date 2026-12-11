@@ -56,3 +56,14 @@ export function modifierCompte(compte: Compte, modifications: ModificationsCompt
     langue: modifications.langue ?? compte.langue,
   };
 }
+
+/** R17 : le compte est effacé 30 jours après la demande ; d'ici là, tout est annulable. */
+export const DELAI_SUPPRESSION_MS = 30 * 24 * 60 * 60 * 1000;
+export const MOT_CONFIRMATION_SUPPRESSION = "SUPPRIMER";
+/** Motif posé sur les liens coupés par la demande : seuls ceux-là reviennent à l'annulation. */
+export const MOTIF_SUPPRESSION_COMPTE = "Compte en cours de suppression.";
+
+export function dateDemandeSuppression(compte: Pick<Compte, "suppressionPrevueLe">): Date | null {
+  const prevue = compte.suppressionPrevueLe;
+  return prevue === null ? null : new Date(prevue.getTime() - DELAI_SUPPRESSION_MS);
+}

@@ -28,12 +28,20 @@ const CONNEXIONS_MAX_PAR_DEFAUT = 10;
 /** Une requête qui dépasse ce délai est annulée par PostgreSQL (OWASP API4). */
 const DELAI_REQUETE_MAX_MS = 10_000;
 
+function ignorerErreurAuRepos(): void {
+  // Rien à faire : voir connecterBase.
+}
+
 export function connecterBase(options: OptionsBase): ConnexionBase {
   const pool = new pg.Pool({
     connectionString: options.url,
     max: options.connexionsMax ?? CONNEXIONS_MAX_PAR_DEFAUT,
     statement_timeout: DELAI_REQUETE_MAX_MS,
   });
+  // Une connexion au repos coupée par le serveur (redémarrage, arrêt : 57P01) émet « error » sur
+  // le pool ; sans écouteur, Node arrête le processus. pg l'écarte déjà et en ouvre une neuve à la
+  // requête suivante ; la sonde /v1/sante/pret signale la base injoignable entre-temps.
+  pool.on("error", ignorerErreurAuRepos);
   const base = drizzle({ client: pool, schema, casing: "snake_case" });
   return {
     base,

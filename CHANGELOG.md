@@ -99,6 +99,35 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **ecoutes** : Écran 5, écouter un projet partagé dans l'ordre
 - **versions** : Ouvrir aux proches la forme d'onde d'une version prête
 - **ecoutes** : La frise du lecteur suit la vraie forme d'onde
+- **comptes** : Préférences de l'artiste, valeurs par défaut des sons et des liens
+- **infra** : Table des préférences et son dépôt
+- **api** : Routes des préférences et des préférences de notification
+- **web** : Écran 12, réglages des nouveaux sons, des liens et des notifications
+- **comptes** : Changer de mot de passe et d'adresse e-mail
+- **infra** : Confirmations d'adresse, fermeture des autres sessions, e-mail de confirmation
+- **api** : Routes du mot de passe, du changement d'adresse et de sa confirmation
+- **web** : Compte dans les réglages, confirmation de la nouvelle adresse
+- **comptes** : Jauge de stockage mesurée dans le stockage objet
+- **infra** : Mesure d'un dossier S3, identifiants des sons et projets d'un artiste
+- **api** : Route de la jauge de stockage
+- **web** : Jauge de stockage dans les réglages
+- **ecoutes** : Bibliothèque de l'auditeur, un son par ligne avec sa reprise
+- **infra** : Requête de la bibliothèque (DISTINCT ON par son)
+- **api** : Route de la bibliothèque
+- **comptes** : Suppression du compte à J+30, annulable (R17)
+- **infra** : Comptes échus, coupure et réouverture des liens, planification nocturne
+- **worker** : Tâche planifiée d'effacement des comptes échus
+- **api** : Demander et annuler la suppression du compte
+- **comptes** : Exporter mes données dans une archive préparée par le worker
+- **infra** : Table des exports, archive ZIP et file de préparation
+- **worker** : Préparer les exports et effacer les archives expirées
+- **api** : Demander et suivre l'export de mes données
+- **web** : Exporter mes données et supprimer mon compte (écran 12)
+- **contrat** : Le compte donne l'adresse de la page de l'artiste
+- **artistes** : Page publique de l'artiste et modification du profil
+- **infra** : Profil d'artiste complet, sons et projets publics
+- **api** : Page publique de l'artiste, profil, photo et bannière
+- **web** : Page d'artiste publique et mon profil (écran 11)
 
 ### Corrections
 
@@ -115,6 +144,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : Relire votes et commentaires à chaque ouverture
 - **web** : La navigation du studio occupe toute la hauteur de l'écran
 - **contrat** : Accepter l'identifiant d'un projet comme cible de partage
+- **comptes** : Suivre un export sans session répond 404
 
 ### Remaniements
 
@@ -173,6 +203,11 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Écarts M5i à M5k, recette du projet partagé et matrice
 - Journal des versions, partage de projet
 - Écart M5k résolu et recette de la forme d'onde
+- Journal des versions, forme d'onde des proches
+- **adr** : Jauge de stockage, suppression différée, export ZIP (0021-0023)
+- Écarts M6a à M6l et question Q11 (bibliothèque)
+- Recette RC-01 à RC-13 (M6)
+- Matrice des compétences à la fin de M6
 
 ### Tests
 
@@ -186,6 +221,10 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **statistiques** : Écran 3, chiffres, filtre par version et R21
 - **projets** : Un proche écoute le projet partagé, avec axe
 - **partages** : La forme d'onde arrive au proche par son URL signée
+- **comptes** : Parcours des réglages avec vérification axe
+- **comptes** : Changement d'adresse par Mailpit, puis de mot de passe
+- **comptes** : Export par l'e-mail reçu, suppression puis annulation
+- **artistes** : L'artiste complète sa page, un visiteur la voit
 
 ### Intégration continue
 
@@ -204,4 +243,5 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Ajouter knip, dependency-cruiser, Renovate et git-cliff
 - Réunir les vérifications dans pnpm verify
 - **deploy** : Poser le docker compose de développement
+- **deploy** : SMTP et adresse web pour le worker
 

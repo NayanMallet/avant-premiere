@@ -1,10 +1,11 @@
 import { SonPasPret } from "../../domain/erreurs.js";
 import {
-  expirationParDefaut,
+  expirationDans,
   OCTETS_JETON_PARTAGE,
   REGLAGES_PARTAGE_PAR_DEFAUT,
   verifierExpiration,
 } from "../../domain/partages/partage.js";
+import { preferencesDe } from "../preferences/preferences.js";
 import { projetDuProprietaire } from "../projets/acces.js";
 import { sondageDuProprietaire } from "../sondages/vues.js";
 import { exigerArtiste, sonDuProprietaire } from "../sons/acces.js";
@@ -14,11 +15,13 @@ import { sonIdsDuPartage, sonsEcoutablesDuProjet } from "./sons-du-partage.js";
 import { cibleInexistante, vuePartage } from "./vues.js";
 
 import type { CiblePartage, Partage, TypeCible } from "../../domain/partages/partage.js";
+import type { PreferencesPartages } from "../../domain/preferences/preferences.js";
 import type { IdProjet, IdSon, IdSondage } from "../../domain/valeurs/identifiants.js";
 import type { Identite } from "../identite.js";
 import type {
   DepotArtistes,
   DepotPartages,
+  DepotPreferences,
   DepotProjets,
   DepotSondages,
   DepotSons,
@@ -33,7 +36,7 @@ import type {
 } from "../ports/services.js";
 import type { VuePartage } from "./vues.js";
 
-/** CreationPartage : les champs absents prennent les réglages par défaut de l'écran 4. */
+/** CreationPartage : les champs absents prennent les préférences de l'artiste (ligne 12). */
 export interface DemandeCreationPartage {
   readonly cible: { readonly type: TypeCible; readonly id: string };
   readonly expireLe?: Date | null;
@@ -60,6 +63,7 @@ export class CreerPartage {
       readonly sondages: DepotSondages;
       readonly projets: DepotProjets;
       readonly artistes: DepotArtistes;
+      readonly preferences: DepotPreferences;
       readonly horloge: Horloge;
       readonly ids: GenerateurIds;
       readonly jetons: GenerateurJetons;
@@ -78,6 +82,7 @@ export class CreerPartage {
 
     const maintenant = horloge.maintenant();
     const profil = await artistes.trouverParCompte(compte.id);
+    const { partages: defauts } = await preferencesDe(this.dependances.preferences, compte.id);
     const jeton = jetons.generer(OCTETS_JETON_PARTAGE);
     const partage: Partage = {
       id: ids.generer("partage"),
@@ -91,7 +96,7 @@ export class CreerPartage {
       motifRevocation: null,
       ecoutesUtilisees: 0,
       creeLe: maintenant,
-      ...reglages(demande, maintenant),
+      ...reglages(demande, defauts, maintenant),
     };
     await partages.ajouter(partage);
     return vuePartage(this.dependances, partage, maintenant);
@@ -126,16 +131,26 @@ type Reglages = Pick<
   "expireLe" | "ecoutesMax" | "commentairesAutorises" | "anonymatAutorise" | "aveugle"
 >;
 
-/** Les réglages demandés, complétés par ceux de l'écran 4 ; l'expiration doit être à venir. */
-function reglages(demande: DemandeCreationPartage, maintenant: Date): Reglages {
-  const defauts = REGLAGES_PARTAGE_PAR_DEFAUT;
+/**
+ * Les réglages demandés, complétés par les préférences ; l'expiration doit
+ * être à venir. Les préférences ne règlent pas les commentaires d'un lien :
+ * ils restent ouverts par défaut, comme sur l'écran 4.
+ */
+function reglages(
+  demande: DemandeCreationPartage,
+  defauts: PreferencesPartages,
+  maintenant: Date,
+): Reglages {
   const expireLe =
-    demande.expireLe === undefined ? expirationParDefaut(maintenant) : demande.expireLe;
+    demande.expireLe === undefined
+      ? expirationDans(maintenant, defauts.expirationJours)
+      : demande.expireLe;
   verifierExpiration(expireLe, maintenant);
   return {
     expireLe,
     ecoutesMax: demande.ecoutesMax === undefined ? defauts.ecoutesMax : demande.ecoutesMax,
-    commentairesAutorises: demande.commentairesAutorises ?? defauts.commentairesAutorises,
+    commentairesAutorises:
+      demande.commentairesAutorises ?? REGLAGES_PARTAGE_PAR_DEFAUT.commentairesAutorises,
     anonymatAutorise: demande.anonymatAutorise ?? defauts.anonymatAutorise,
     aveugle: demande.aveugle ?? defauts.aveugle,
   };

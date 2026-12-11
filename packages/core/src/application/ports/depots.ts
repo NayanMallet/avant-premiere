@@ -1,10 +1,16 @@
-import type { ProfilArtiste } from "../../domain/artistes/artiste.js";
+import type { NouveauProfil, ProfilArtiste } from "../../domain/artistes/artiste.js";
 import type { Commentaire } from "../../domain/commentaires/commentaire.js";
 import type { Compte } from "../../domain/comptes/compte.js";
+import type { ConfirmationEmail } from "../../domain/comptes/confirmation-email.js";
 import type { Ecoute, Segment } from "../../domain/ecoutes/ecoute.js";
+import type { Export } from "../../domain/exports/export.js";
 import type { Invite } from "../../domain/invites/invite.js";
 import type { DemandeLien } from "../../domain/partages/demande-lien.js";
 import type { Partage, TypeCible } from "../../domain/partages/partage.js";
+import type {
+  Preferences,
+  PreferencesNotifications,
+} from "../../domain/preferences/preferences.js";
 import type {
   Decision,
   Projet,
@@ -22,6 +28,7 @@ import type {
   IdCommentaire,
   IdCompte,
   IdEcoute,
+  IdExport,
   IdInvite,
   IdOption,
   IdPartage,
@@ -46,6 +53,10 @@ export interface DepotComptes {
   trouverParId(id: IdCompte): Promise<Compte | null>;
   trouverParEmail(email: Email): Promise<Compte | null>;
   enregistrer(compte: Compte): Promise<void>;
+  /** R17 : les comptes dont l'effacement est échu. */
+  listerSuppressionsEchues(maintenant: Date): Promise<readonly Compte[]>;
+  /** Efface le compte et, en cascade, tout ce qu'il possède en base. */
+  supprimer(id: IdCompte): Promise<void>;
 }
 
 export interface DepotSessions {
@@ -53,6 +64,8 @@ export interface DepotSessions {
   trouverParEmpreinte(empreinteJeton: string): Promise<Session | null>;
   prolonger(id: IdSession, expireLe: Date): Promise<void>;
   supprimer(id: IdSession): Promise<void>;
+  /** Ferme toutes les sessions du compte sauf celle-ci (changement de mot de passe). */
+  supprimerAutres(compteId: IdCompte, sauf: IdSession): Promise<void>;
 }
 
 export interface DepotLiensConnexion {
@@ -63,6 +76,13 @@ export interface DepotLiensConnexion {
    * conditionnelle. Faux si une autre requête l'a utilisé entre-temps (R18).
    */
   marquerUtilise(empreinteJeton: string, maintenant: Date): Promise<boolean>;
+}
+
+export interface DepotConfirmationsEmail {
+  ajouter(confirmation: ConfirmationEmail): Promise<void>;
+  trouverParEmpreinte(empreinteJeton: string): Promise<ConfirmationEmail | null>;
+  /** Comme pour un lien de connexion : faux si une autre requête l'a utilisé (R18). */
+  marquerUtilisee(empreinteJeton: string, maintenant: Date): Promise<boolean>;
 }
 
 export interface DepotInvites {
@@ -92,6 +112,10 @@ export interface DepotPartages {
   ): Promise<PageDe<Partage>>;
   /** Écriture conditionnelle : faux si le partage était déjà révoqué (ligne 58). */
   revoquer(id: IdPartage, revoqueLe: Date, motif: string | null): Promise<boolean>;
+  /** R17 : coupe d'un coup les liens encore ouverts de l'artiste, avec ce motif. */
+  revoquerTousDe(artisteId: IdCompte, revoqueLe: Date, motif: string): Promise<void>;
+  /** Rouvre les liens coupés à cet instant avec ce motif (annulation de R17). */
+  retablirRevoques(artisteId: IdCompte, revoqueLe: Date, motif: string): Promise<void>;
   /**
    * Compte une écoute si le plafond le permet, en une seule écriture
    * conditionnelle : deux proches ne dépassent jamais ensemble `ecoutesMax`.
@@ -110,10 +134,32 @@ export interface DepotDemandesLien {
   listerDuPartage(partageId: IdPartage, page: Page): Promise<PageDe<DemandeLien>>;
 }
 
+/** Une ligne de la bibliothèque (ligne 16) : un son écouté, et où le reprendre. */
+export interface ElementBibliotheque {
+  readonly sonId: IdSon;
+  readonly titre: string;
+  readonly artiste: { readonly slug: Slug; readonly nomScene: string };
+  /** La dernière écoute : sa version et sa position. */
+  readonly reprise: { readonly versionId: IdVersion; readonly positionMs: number };
+  /** La première écoute de ce son. */
+  readonly ajouteLe: Date;
+}
+
+export type TriBibliotheque = "-ajouteLe" | "ajouteLe";
+
 export interface DepotEcoutes {
   ajouter(ecoute: Ecoute): Promise<void>;
   trouverParId(id: IdEcoute): Promise<Ecoute | null>;
   enregistrer(ecoute: Ecoute): Promise<void>;
+  /**
+   * Les sons écoutés par ce compte, en personne ou par un invité qu'il s'est
+   * rattaché ; un son par ligne.
+   */
+  bibliotheque(
+    compteId: IdCompte,
+    tri: TriBibliotheque,
+    page: Page,
+  ): Promise<PageDe<ElementBibliotheque>>;
 }
 
 /** Résultat d'un envoi de segment : nouveau, ou déjà reçu (avec ce qui l'avait été). */
@@ -199,11 +245,25 @@ export interface DepotArtistes {
    * Crée le profil avec la première adresse libre parmi `adresses` (la dernière
    * est toujours libre), sans « vérifier puis insérer ».
    */
-  ajouterAvecAdresseLibre(
-    profil: Omit<ProfilArtiste, "slug">,
-    adresses: readonly Slug[],
-  ): Promise<ProfilArtiste>;
+  ajouterAvecAdresseLibre(profil: NouveauProfil, adresses: readonly Slug[]): Promise<ProfilArtiste>;
   trouverParCompte(compteId: IdCompte): Promise<ProfilArtiste | null>;
+  trouverParSlug(slug: Slug): Promise<ProfilArtiste | null>;
+  /** @throws AdresseDejaPrise si la nouvelle adresse appartient à un autre artiste (R19). */
+  enregistrer(profil: ProfilArtiste): Promise<void>;
+}
+
+/**
+ * Préférences d'un compte (lignes 11 à 14). Un compte qui n'a rien réglé n'a
+ * pas de ligne : le cas d'usage rend alors les valeurs par défaut.
+ */
+export interface DepotPreferences {
+  lire(compteId: IdCompte): Promise<Preferences | null>;
+  enregistrer(compteId: IdCompte, preferences: Preferences): Promise<void>;
+  lireNotifications(compteId: IdCompte): Promise<PreferencesNotifications | null>;
+  enregistrerNotifications(
+    compteId: IdCompte,
+    preferences: PreferencesNotifications,
+  ): Promise<void>;
 }
 
 export interface FiltresSons {
@@ -223,6 +283,16 @@ export interface ResumeSon {
   readonly versions: number;
 }
 
+/** Un son visible sur la page publique (ligne 24) : sa version principale est prête. */
+export interface SonPublie {
+  readonly son: Son;
+  readonly dureeMs: number;
+  /** La date de publication, ou la création pour un son public sans date. */
+  readonly publieLe: Date;
+}
+
+export type TriSonsPublics = "-publieLe" | "publieLe";
+
 export interface DepotSons {
   ajouter(son: Son): Promise<void>;
   trouverParId(id: IdSon): Promise<Son | null>;
@@ -234,6 +304,15 @@ export interface DepotSons {
   lister(artisteId: IdCompte, filtres: FiltresSons, page: Page): Promise<PageDe<ResumeSon>>;
   /** Parmi ces identifiants, les sons de cet artiste ; les autres sont ignorés. */
   listerParIds(artisteId: IdCompte, ids: readonly IdSon[]): Promise<readonly Son[]>;
+  /** Tous les identifiants des sons de l'artiste (mesure du stockage, export). */
+  listerIds(artisteId: IdCompte): Promise<readonly IdSon[]>;
+  /** Ligne 24 : publics, ou programmés et déjà publiés à `maintenant`, prêts à l'écoute. */
+  listerPublies(
+    artisteId: IdCompte,
+    maintenant: Date,
+    tri: TriSonsPublics,
+    page: Page,
+  ): Promise<PageDe<SonPublie>>;
 }
 
 export interface DepotVersions {
@@ -268,6 +347,13 @@ export interface DepotProjets {
   /** Supprime le projet et sa liste ; les sons restent dans la bibliothèque (ligne 47). */
   supprimer(id: IdProjet): Promise<void>;
   lister(artisteId: IdCompte, filtres: FiltresProjets, page: Page): Promise<PageDe<ResumeProjet>>;
+  /** Tous les identifiants des projets de l'artiste (mesure du stockage, export). */
+  listerIds(artisteId: IdCompte): Promise<readonly IdProjet[]>;
+  /**
+   * Ligne 25 : les projets non privés, par date de sortie croissante (sans
+   * date à la fin) ; avec `depuis` (AAAA-MM-JJ), seulement les sorties à venir.
+   */
+  listerPublics(artisteId: IdCompte, depuis: string | null, page: Page): Promise<PageDe<Projet>>;
   /** Les sons du projet, dans l'ordre de leur position. */
   listerSons(projetId: IdProjet): Promise<readonly SonDuProjet[]>;
   /** Remplace toute la liste (ligne 50). */
@@ -292,10 +378,24 @@ export interface DepotStatistiques {
   votesParVersion(sonId: IdSon): Promise<ReadonlyMap<IdVersion, number>>;
 }
 
+export interface DepotExports {
+  ajouter(exportation: Export): Promise<void>;
+  trouverParId(id: IdExport): Promise<Export | null>;
+  enregistrer(exportation: Export): Promise<void>;
+  /** L'export de ce compte encore en préparation, s'il y en a un (409, ligne 17). */
+  enPreparation(compteId: IdCompte): Promise<Export | null>;
+  /** Les exports prêts dont l'archive a dépassé ses 7 jours. */
+  listerExpires(maintenant: Date): Promise<readonly Export[]>;
+  supprimer(id: IdExport): Promise<void>;
+  /** Les exports d'un compte, pour vider leurs archives quand il est effacé. */
+  listerIdsDuCompte(compteId: IdCompte): Promise<readonly IdExport[]>;
+}
+
 export interface Depots {
   readonly comptes: DepotComptes;
   readonly sessions: DepotSessions;
   readonly liensConnexion: DepotLiensConnexion;
+  readonly confirmationsEmail: DepotConfirmationsEmail;
   readonly invites: DepotInvites;
   readonly partages: DepotPartages;
   readonly demandesLien: DepotDemandesLien;
@@ -309,6 +409,8 @@ export interface Depots {
   readonly votes: DepotVotes;
   readonly projets: DepotProjets;
   readonly statistiques: DepotStatistiques;
+  readonly preferences: DepotPreferences;
+  readonly exports: DepotExports;
 }
 
 /**

@@ -127,6 +127,26 @@ export class DepotPartagesDrizzle implements DepotPartages {
     return modifies.length > 0;
   }
 
+  async revoquerTousDe(artisteId: IdCompte, revoqueLe: Date, motif: string): Promise<void> {
+    await this.executeur
+      .update(partages)
+      .set({ revoqueLe, motifRevocation: motif })
+      .where(and(eq(partages.artisteId, artisteId), isNull(partages.revoqueLe)));
+  }
+
+  async retablirRevoques(artisteId: IdCompte, revoqueLe: Date, motif: string): Promise<void> {
+    await this.executeur
+      .update(partages)
+      .set({ revoqueLe: null, motifRevocation: null })
+      .where(
+        and(
+          eq(partages.artisteId, artisteId),
+          eq(partages.revoqueLe, revoqueLe),
+          eq(partages.motifRevocation, motif),
+        ),
+      );
+  }
+
   async consommerEcoute(id: IdPartage): Promise<boolean> {
     // Une seule écriture conditionnelle : deux écoutes simultanées ne dépassent pas le plafond.
     const modifies = await this.executeur

@@ -8,10 +8,14 @@ import {
 import type {
   ChiffreurJetons,
   AdressesWeb,
+  Archiveur,
+  FichierArchive,
+  TacheExport,
   AnalyseurAudio,
   FichierLocal,
   FileDeTaches,
   NomTache,
+  ObjetMesure,
   ReceptionFichiers,
   StockageFichiers,
   TacheVersion,
@@ -106,6 +110,18 @@ export class HacheurFactice implements HacheurMotDePasse {
 
 export class MessagerieEnMemoire implements Messagerie {
   readonly liensConnexion: MessageLienConnexion[] = [];
+  readonly confirmationsEmail: MessageLienConnexion[] = [];
+  readonly exportsPrets: MessageLienConnexion[] = [];
+
+  envoyerExportPret(message: MessageLienConnexion): Promise<void> {
+    this.exportsPrets.push(message);
+    return Promise.resolve();
+  }
+
+  envoyerConfirmationEmail(message: MessageLienConnexion): Promise<void> {
+    this.confirmationsEmail.push(message);
+    return Promise.resolve();
+  }
 
   envoyerLienConnexion(message: MessageLienConnexion): Promise<void> {
     this.liensConnexion.push(message);
@@ -122,7 +138,9 @@ export class MessagerieEnMemoire implements Messagerie {
 
 export const ADRESSES_WEB_TEST: AdressesWeb = {
   lienConnexion: (jeton) => `https://web.test/connexion/lien/${jeton}`,
+  confirmationEmail: (jeton) => `https://web.test/confirmer-email/${jeton}`,
   lienPartage: (jeton) => `https://web.test/p/${jeton}`,
+  exportDonnees: (id) => `https://web.test/reglages?export=${id}`,
 };
 
 /** Un fichier « reçu » gardé en mémoire : les tests lisent ce qui a été déposé. */
@@ -207,6 +225,14 @@ export class StockageEnMemoire implements StockageFichiers {
     return Promise.resolve({ url: `https://stockage.test/${cle}?signature=test`, expireLe });
   }
 
+  mesurer(prefixe: string): Promise<readonly ObjetMesure[]> {
+    return Promise.resolve(
+      [...this.objets.entries()]
+        .filter(([cle]) => cle.startsWith(prefixe))
+        .map(([cle, objet]) => ({ cle, octets: objet.octets.length })),
+    );
+  }
+
   supprimerDossier(prefixe: string): Promise<void> {
     for (const cle of [...this.objets.keys()]) {
       if (cle.startsWith(prefixe)) this.objets.delete(cle);
@@ -263,10 +289,33 @@ export interface TachePubliee {
 
 export class FileEnMemoire implements FileDeTaches {
   readonly publiees: TachePubliee[] = [];
+  readonly exports: TacheExport[] = [];
+
+  publierExport(donnees: TacheExport): Promise<void> {
+    this.exports.push(donnees);
+    return Promise.resolve();
+  }
 
   publier(nom: NomTache, donnees: TacheVersion): Promise<void> {
     this.publiees.push({ nom, donnees });
     return Promise.resolve();
+  }
+}
+
+/** Archiveur factice : garde les fichiers reçus, rend leurs noms à la suite (pas un vrai ZIP). */
+export class ArchiveurEnMemoire implements Archiveur {
+  fichiers: readonly FichierArchive[] = [];
+
+  zipper(fichiers: readonly FichierArchive[]): Promise<Uint8Array> {
+    this.fichiers = fichiers;
+    return Promise.resolve(new TextEncoder().encode(fichiers.map((f) => f.nom).join("\n")));
+  }
+
+  /** Le contenu JSON d'un fichier de la dernière archive. */
+  json(nom: string): unknown {
+    const fichier = this.fichiers.find((f) => f.nom === nom);
+    if (fichier === undefined) throw new Error(`Fichier absent de l'archive : ${nom}`);
+    return JSON.parse(new TextDecoder().decode(fichier.contenu));
   }
 }
 

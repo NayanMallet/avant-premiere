@@ -12,10 +12,13 @@ import { enregistrerIdentification } from "./http/identite.js";
 import { envoyerProbleme, ErreurHttp, gererErreur } from "./http/problemes.js";
 import { cheminConnu } from "./http/routes-contrat.js";
 import { enregistrerGardes } from "./http/securite.js";
+import { routesArtistes, routesImagesArtiste } from "./routes/artistes.js";
 import { routesCommentaires } from "./routes/commentaires.js";
 import { routesComptes } from "./routes/comptes.js";
+import { routesDonneesCompte } from "./routes/donnees-compte.js";
 import { routesEcoutes } from "./routes/ecoutes.js";
 import { routesInvites } from "./routes/invites.js";
+import { routesMonCompte } from "./routes/mon-compte.js";
 import { routesPartages } from "./routes/partages.js";
 import { routesPochettesProjets, routesProjets } from "./routes/projets.js";
 import { routesSessions } from "./routes/sessions.js";
@@ -54,6 +57,13 @@ export const LIMITES_PAR_DEFAUT: LimitesDebit = {
     demanderNouveauLien: { max: 5, fenetreMs: 60_000 },
     // Écrit en base au nom d'un invité sans compte : assez pour réagir, pas pour inonder.
     commenterSon: { max: 30, fenetreMs: 60_000 },
+    // Ligne 8 prouve un mot de passe : bornée comme la connexion (force brute).
+    changerMotDePasse: { max: 10, fenetreMs: 60_000 },
+    // Lignes 9 et 10 envoient un e-mail ou consomment un jeton.
+    changerEmail: { max: 5, fenetreMs: 60_000 },
+    confirmerEmail: { max: 10, fenetreMs: 60_000 },
+    // Ligne 17 lance un travail lourd (lecture de tout le compte, archive, e-mail).
+    demanderExport: { max: 3, fenetreMs: 60 * 60_000 },
   },
 };
 
@@ -153,8 +163,11 @@ export async function construireApplication(options: OptionsApplication): Promis
         limitesRenforcees: (options.limites ?? LIMITES_PAR_DEFAUT).renforcees,
       };
       routesComptes(version, options.casDUsage, contexte);
+      routesMonCompte(version, options.casDUsage, contexte);
+      routesDonneesCompte(version, options.casDUsage, contexte);
       routesSessions(version, options.casDUsage, contexte);
       routesInvites(version, options.casDUsage, contexte);
+      routesArtistes(version, options.casDUsage, contexte);
       routesSons(version, options.casDUsage, contexte);
       routesVersions(version, options.casDUsage, contexte);
       routesPartages(version, options.casDUsage, contexte);
@@ -170,6 +183,7 @@ export async function construireApplication(options: OptionsApplication): Promis
         routesAudio(binaire, options.casDUsage, contexte);
         routesPochettes(binaire, options.casDUsage, contexte);
         routesPochettesProjets(binaire, options.casDUsage, contexte);
+        routesImagesArtiste(binaire, options.casDUsage, contexte);
         fin();
       });
       termine();

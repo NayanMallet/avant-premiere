@@ -52,9 +52,27 @@ import type {
   DemanderLienConnexion,
   FermerSession,
   Identifier,
+  AnnulerSuppressionCompte,
+  ChangerEmail,
+  ChangerMotDePasse,
+  DemanderExport,
+  DemanderSuppressionCompte,
+  ConfirmerEmail,
+  LireArtiste,
+  LireBibliotheque,
+  LireExport,
+  ListerProjetsArtiste,
+  ListerSonsArtiste,
+  ModifierMonProfil,
+  RemplacerImageProfil,
   LireMonCompte,
+  LirePreferences,
+  LireStockage,
+  LirePreferencesNotifications,
   ModifierMonCompte,
   ModifierMonInvite,
+  RemplacerPreferences,
+  RemplacerPreferencesNotifications,
   OuvrirSession,
   UtiliserLienConnexion,
 } from "@avant-premiere/core";
@@ -64,6 +82,24 @@ export interface CasDUsage {
   readonly creerCompte: CreerCompte;
   readonly lireMonCompte: LireMonCompte;
   readonly modifierMonCompte: ModifierMonCompte;
+  readonly changerMotDePasse: ChangerMotDePasse;
+  readonly changerEmail: ChangerEmail;
+  readonly confirmerEmail: ConfirmerEmail;
+  readonly lirePreferences: LirePreferences;
+  readonly lireStockage: LireStockage;
+  readonly lireBibliotheque: LireBibliotheque;
+  readonly demanderSuppressionCompte: DemanderSuppressionCompte;
+  readonly demanderExport: DemanderExport;
+  readonly lireExport: LireExport;
+  readonly lireArtiste: LireArtiste;
+  readonly listerSonsArtiste: ListerSonsArtiste;
+  readonly listerProjetsArtiste: ListerProjetsArtiste;
+  readonly modifierMonProfil: ModifierMonProfil;
+  readonly remplacerImageProfil: RemplacerImageProfil;
+  readonly annulerSuppressionCompte: AnnulerSuppressionCompte;
+  readonly remplacerPreferences: RemplacerPreferences;
+  readonly lirePreferencesNotifications: LirePreferencesNotifications;
+  readonly remplacerPreferencesNotifications: RemplacerPreferencesNotifications;
   readonly ouvrirSession: OuvrirSession;
   readonly fermerSession: FermerSession;
   readonly demanderLienConnexion: DemanderLienConnexion;

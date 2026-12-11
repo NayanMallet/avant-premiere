@@ -227,6 +227,40 @@ describe("dépôt des partages", () => {
     await expect(depots.partages.trouverParId(duProjet.id)).resolves.toBeNull();
   });
 
+  it("R17 — coupe puis rouvre les liens d'un compte en cours de suppression", async () => {
+    const nayan = await artiste();
+    const minuit = await son(nayan.id);
+    const avant = await partage(nayan.id, minuit, { revoqueLe: MAINTENANT, motifRevocation: null });
+    const ouvert = await partage(nayan.id, minuit);
+    const coupeLe = new Date(MAINTENANT.getTime() + 1_000);
+
+    await depots.partages.revoquerTousDe(nayan.id, coupeLe, "Suppression.");
+    await expect(depots.partages.trouverParId(ouvert.id)).resolves.toMatchObject({
+      revoqueLe: coupeLe,
+    });
+    await expect(depots.partages.trouverParId(avant.id)).resolves.toMatchObject({
+      revoqueLe: MAINTENANT,
+      motifRevocation: null,
+    });
+
+    await depots.partages.retablirRevoques(nayan.id, coupeLe, "Suppression.");
+    await expect(depots.partages.trouverParId(ouvert.id)).resolves.toMatchObject({
+      revoqueLe: null,
+    });
+    await expect(depots.partages.trouverParId(avant.id)).resolves.toMatchObject({
+      revoqueLe: MAINTENANT,
+    });
+
+    // L'effacement échu emporte le compte et, en cascade, ses sons et ses liens.
+    await depots.comptes.enregistrer({ ...nayan, suppressionPrevueLe: coupeLe });
+    await expect(depots.comptes.listerSuppressionsEchues(MAINTENANT)).resolves.toEqual([]);
+    const echus = await depots.comptes.listerSuppressionsEchues(coupeLe);
+    expect(echus.map((compte) => compte.id)).toEqual([nayan.id]);
+    await depots.comptes.supprimer(nayan.id);
+    await expect(depots.partages.trouverParId(ouvert.id)).resolves.toBeNull();
+    await expect(depots.sons.trouverParId(minuit.id)).resolves.toBeNull();
+  });
+
   it("supprime les partages d'un son supprimé (ligne 33)", async () => {
     const nayan = await artiste();
     const minuit = await son(nayan.id);
@@ -286,6 +320,59 @@ describe("dépôts des écoutes et des segments", () => {
     const avancee = { ...ouverte, positionMs: 10_000, segmentSuivant: 2 };
     await depots.ecoutes.enregistrer(avancee);
     await expect(depots.ecoutes.trouverParId(ouverte.id)).resolves.toEqual(avancee);
+  });
+
+  it("ligne 16 — la bibliothèque : un son par ligne, repris à la dernière écoute", async () => {
+    const premiere = await ecoute();
+    const suivante = {
+      ...premiere,
+      id: ids.generer("ecoute"),
+      positionMs: 72_000,
+      ouverteLe: new Date(MAINTENANT.getTime() + 60_000),
+    };
+    await depots.ecoutes.ajouter(suivante);
+    const lea = await artiste("lea@example.com", "Léa");
+    const invite = {
+      id: ids.generer("invite"),
+      empreinteJeton: "invite-lea",
+      partageId: premiere.partageId,
+      prenom: null,
+      anonyme: null,
+      compteId: lea.id,
+      creeLe: MAINTENANT,
+    };
+    await depots.invites.ajouter(invite);
+    await depots.ecoutes.ajouter({
+      ...premiere,
+      id: ids.generer("ecoute"),
+      compteId: null,
+      inviteId: invite.id,
+      positionMs: 4_000,
+    });
+
+    const nayan = premiere.compteId;
+    if (nayan === null) throw new Error("Écoute sans compte.");
+    const page = await depots.ecoutes.bibliotheque(nayan, "-ajouteLe", {
+      page: 1,
+      limit: 20,
+    });
+    expect(page).toEqual({
+      total: 1,
+      elements: [
+        {
+          sonId: premiere.sonId,
+          titre: "Minuit sur la Garonne",
+          artiste: { slug: "nayan", nomScene: "Nayan" },
+          reprise: { versionId: premiere.versionId, positionMs: 72_000 },
+          ajouteLe: MAINTENANT,
+        },
+      ],
+    });
+    const parInvite = await depots.ecoutes.bibliotheque(lea.id, "ajouteLe", { page: 1, limit: 5 });
+    expect(parInvite.elements[0]?.reprise.positionMs).toBe(4_000);
+    await expect(
+      depots.ecoutes.bibliotheque(lea.id, "ajouteLe", { page: 2, limit: 5 }),
+    ).resolves.toEqual({ total: 0, elements: [] });
   });
 
   it("refuse une écoute sans identité : ni compte ni invité", async () => {

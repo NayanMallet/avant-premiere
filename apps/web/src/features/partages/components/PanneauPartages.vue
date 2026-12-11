@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 
+import { usePreferences } from "@/shared/api/preferences";
 import { ProblemeApi } from "@/shared/api/probleme";
 import { annoncer } from "@/shared/ui/annonce";
 import { Button } from "@/shared/ui/button";
@@ -13,7 +14,13 @@ import {
   useRevoquerPartage,
   useSondagesOuverts,
 } from "../api/requetes";
-import { dateExpiration, EXPIRATIONS, LIBELLES_STATUT, urlPartage } from "../format";
+import {
+  dateExpiration,
+  EXPIRATIONS,
+  expirationDepuisJours,
+  LIBELLES_STATUT,
+  urlPartage,
+} from "../format";
 
 import CopierLien from "./CopierLien.vue";
 
@@ -38,6 +45,21 @@ const commentaires = ref(true);
 const anonymat = ref(true);
 const aveugle = ref(true);
 const sondageId = ref("");
+
+// Les réglages de départ viennent des préférences de l'artiste (écran 12, écart M3d).
+const preferences = usePreferences();
+watch(
+  () => preferences.data.value?.partages,
+  (defauts) => {
+    if (defauts === undefined) return;
+    expiration.value = expirationDepuisJours(defauts.expirationJours);
+    illimitees.value = defauts.ecoutesMax === null;
+    if (defauts.ecoutesMax !== null) ecoutesMax.value = defauts.ecoutesMax;
+    anonymat.value = defauts.anonymatAutorise;
+    aveugle.value = defauts.aveugle;
+  },
+  { immediate: true },
+);
 const sondages = useSondagesOuverts();
 const cree = ref<Partage>();
 const erreur = ref<string>();

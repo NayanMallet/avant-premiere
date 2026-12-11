@@ -14,7 +14,13 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 import { cheminTemporaire, fichierSurDisque } from "./fichiers-temporaires.js";
 
-import type { FichierLocal, Horloge, StockageFichiers, UrlSignee } from "@avant-premiere/core";
+import type {
+  FichierLocal,
+  Horloge,
+  ObjetMesure,
+  StockageFichiers,
+  UrlSignee,
+} from "@avant-premiere/core";
 
 export interface OptionsStockage {
   /** Adresse vue de l'API et du worker (réseau interne). */
@@ -108,6 +114,25 @@ export class StockageS3 implements StockageFichiers {
       this.horloge.maintenant().getTime() + DUREE_URL_SIGNEE_S * MS_PAR_SECONDE,
     );
     return { url, expireLe };
+  }
+
+  async mesurer(prefixe: string): Promise<readonly ObjetMesure[]> {
+    const objets: ObjetMesure[] = [];
+    let jeton: string | undefined;
+    do {
+      const page = await this.interne.send(
+        new ListObjectsV2Command({
+          Bucket: this.options.bucket,
+          Prefix: prefixe,
+          ContinuationToken: jeton,
+        }),
+      );
+      for (const objet of page.Contents ?? []) {
+        if (objet.Key !== undefined) objets.push({ cle: objet.Key, octets: objet.Size ?? 0 });
+      }
+      jeton = page.IsTruncated === true ? page.NextContinuationToken : undefined;
+    } while (jeton !== undefined);
+    return objets;
   }
 
   async supprimerDossier(prefixe: string): Promise<void> {
