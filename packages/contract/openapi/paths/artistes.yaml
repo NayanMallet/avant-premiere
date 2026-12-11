@@ -113,6 +113,7 @@ artistes-slug-sons:
               elements:
                 - id: so_01jfq8m4w6x2t9r3k5n7p00004
                   titre: Brume
+                  pochetteUrl: "https://media.avant-premiere.example/sons/so_01jfq8m4w6x2t9r3k5n7p00012/pochette?signature=3f9a"
                   dureeMs: 238000
                   publieLe: "2026-11-20T18:00:00+01:00"
               pagination:
@@ -177,6 +178,7 @@ artistes-slug-projets:
                 - id: p_01jfq8m4w6x2t9r3k5n7p00003
                   type: ep
                   titre: Avant l'aube
+                  pochetteUrl: "https://media.avant-premiere.example/projets/p_01jfq8m4w6x2t9r3k5n7p00003/pochette?signature=3f9a"
                   sortiePrevueLe: "2027-03-27"
               pagination:
                 page: 1

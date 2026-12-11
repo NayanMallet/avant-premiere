@@ -231,6 +231,7 @@ SonResume:
     - visibilite
     - dureeMs
     - versions
+    - pochetteUrl
   properties:
     id:
       $ref: ./communs.yaml#/IdSon
@@ -253,6 +254,13 @@ SonResume:
       format: int32
       minimum: 0
       maximum: 20
+    pochetteUrl:
+      description: URL signée de la pochette (5 min), ou null sans image.
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
   additionalProperties: false
 ListeSons:
   type: object

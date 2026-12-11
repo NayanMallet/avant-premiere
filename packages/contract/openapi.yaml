@@ -1528,6 +1528,7 @@ paths:
                 elements:
                   - id: so_01jfq8m4w6x2t9r3k5n7p00004
                     titre: Brume
+                    pochetteUrl: https://media.avant-premiere.example/sons/so_01jfq8m4w6x2t9r3k5n7p00012/pochette?signature=3f9a
                     dureeMs: 238000
                     publieLe: '2026-11-20T18:00:00+01:00'
                 pagination:
@@ -1592,6 +1593,7 @@ paths:
                   - id: p_01jfq8m4w6x2t9r3k5n7p00003
                     type: ep
                     titre: Avant l'aube
+                    pochetteUrl: https://media.avant-premiere.example/projets/p_01jfq8m4w6x2t9r3k5n7p00003/pochette?signature=3f9a
                     sortiePrevueLe: '2027-03-27'
                 pagination:
                   page: 1
@@ -1992,12 +1994,14 @@ paths:
                 elements:
                   - id: so_01jfq8m4w6x2t9r3k5n7p00012
                     titre: Minuit sur la Garonne
+                    pochetteUrl: https://media.avant-premiere.example/sons/so_01jfq8m4w6x2t9r3k5n7p00012/pochette?signature=3f9a
                     statut: pret
                     visibilite: privee
                     dureeMs: 192000
                     versions: 2
                   - id: so_01jfq8m4w6x2t9r3k5n7p00015
                     titre: Pont neuf
+                    pochetteUrl: null
                     statut: en_traitement
                     visibilite: privee
                     dureeMs: null
@@ -3007,6 +3011,7 @@ paths:
                   - id: p_01jfq8m4w6x2t9r3k5n7p00003
                     type: ep
                     titre: Avant l'aube
+                    pochetteUrl: https://media.avant-premiere.example/projets/p_01jfq8m4w6x2t9r3k5n7p00003/pochette?signature=3f9a
                     sons: 6
                     placesVisees: 4
                     valide: false
@@ -3290,6 +3295,7 @@ paths:
                   - position: 1
                     sonId: so_01jfq8m4w6x2t9r3k5n7p00012
                     titre: Minuit sur la Garonne
+                    pochetteUrl: https://media.avant-premiere.example/sons/so_01jfq8m4w6x2t9r3k5n7p00012/pochette?signature=3f9a
                     decision: retenu
                     ecoutes: 212
                     tauxEcouteComplete: 0.82
@@ -3298,6 +3304,7 @@ paths:
                   - position: 4
                     sonId: so_01jfq8m4w6x2t9r3k5n7p00004
                     titre: Brume
+                    pochetteUrl: null
                     decision: candidat
                     ecoutes: 94
                     tauxEcouteComplete: 0.59
@@ -3362,6 +3369,7 @@ paths:
                   - position: 1
                     sonId: so_01jfq8m4w6x2t9r3k5n7p00012
                     titre: Minuit sur la Garonne
+                    pochetteUrl: https://media.avant-premiere.example/sons/so_01jfq8m4w6x2t9r3k5n7p00012/pochette?signature=3f9a
                     decision: retenu
                     ecoutes: 212
                     tauxEcouteComplete: 0.82
@@ -3370,6 +3378,7 @@ paths:
                   - position: 4
                     sonId: so_01jfq8m4w6x2t9r3k5n7p00004
                     titre: Brume
+                    pochetteUrl: null
                     decision: candidat
                     ecoutes: 94
                     tauxEcouteComplete: 0.59
@@ -3850,6 +3859,7 @@ paths:
                   type: son
                   id: so_01jfq8m4w6x2t9r3k5n7p00012
                   titre: Minuit sur la Garonne
+                  pochetteUrl: https://media.avant-premiere.example/sons/so_01jfq8m4w6x2t9r3k5n7p00012/pochette?signature=3f9a
                   dureeMs: 192000
                   versions:
                     - id: v_01jfq8m4w6x2t9r3k5n7p00021
@@ -8023,6 +8033,7 @@ components:
         - titre
         - dureeMs
         - publieLe
+        - pochetteUrl
       properties:
         id:
           $ref: '#/components/schemas/IdSon'
@@ -8037,6 +8048,13 @@ components:
           type: string
           format: date-time
           maxLength: 35
+        pochetteUrl:
+          description: URL signée de la pochette (5 min), ou null sans image.
+          type:
+            - string
+            - 'null'
+          format: uri
+          maxLength: 2048
       additionalProperties: false
     ListeSonsPublics:
       type: object
@@ -8064,6 +8082,7 @@ components:
         - type
         - titre
         - sortiePrevueLe
+        - pochetteUrl
       properties:
         id:
           $ref: '#/components/schemas/IdProjet'
@@ -8080,6 +8099,13 @@ components:
             - 'null'
           format: date
           maxLength: 10
+        pochetteUrl:
+          description: URL signée de la pochette (5 min), ou null sans image.
+          type:
+            - string
+            - 'null'
+          format: uri
+          maxLength: 2048
       additionalProperties: false
     ListeProjetsPublics:
       type: object
@@ -8151,6 +8177,7 @@ components:
         - visibilite
         - dureeMs
         - versions
+        - pochetteUrl
       properties:
         id:
           $ref: '#/components/schemas/IdSon'
@@ -8173,6 +8200,13 @@ components:
           format: int32
           minimum: 0
           maximum: 20
+        pochetteUrl:
+          description: URL signée de la pochette (5 min), ou null sans image.
+          type:
+            - string
+            - 'null'
+          format: uri
+          maxLength: 2048
       additionalProperties: false
     ListeSons:
       type: object
@@ -8755,6 +8789,7 @@ components:
         - titre
         - sons
         - valide
+        - pochetteUrl
       properties:
         id:
           $ref: '#/components/schemas/IdProjet'
@@ -8780,6 +8815,13 @@ components:
           maximum: 40
         valide:
           type: boolean
+        pochetteUrl:
+          description: URL signée de la pochette (5 min), ou null sans image.
+          type:
+            - string
+            - 'null'
+          format: uri
+          maxLength: 2048
       additionalProperties: false
     ListeProjets:
       type: object
@@ -8943,6 +8985,7 @@ components:
         - tauxEcouteComplete
         - reecoutes
         - votes
+        - pochetteUrl
       properties:
         position:
           type: integer
@@ -8980,6 +9023,13 @@ components:
           format: int32
           minimum: 0
           maximum: 1000000000
+        pochetteUrl:
+          description: URL signée de la pochette (5 min), ou null sans image.
+          type:
+            - string
+            - 'null'
+          format: uri
+          maxLength: 2048
       additionalProperties: false
     SonsDuProjet:
       type: object
@@ -9323,6 +9373,7 @@ components:
         - titre
         - dureeMs
         - versions
+        - pochetteUrl
       properties:
         type:
           type: string
@@ -9341,6 +9392,13 @@ components:
           maxItems: 20
           items:
             $ref: '#/components/schemas/VersionPartagee'
+        pochetteUrl:
+          description: URL signée de la pochette (5 min), ou null sans image.
+          type:
+            - string
+            - 'null'
+          format: uri
+          maxLength: 2048
       additionalProperties: false
     SonPartage:
       type: object
@@ -9349,6 +9407,7 @@ components:
         - titre
         - dureeMs
         - versions
+        - pochetteUrl
       properties:
         id:
           $ref: '#/components/schemas/IdSon'
@@ -9364,6 +9423,13 @@ components:
           maxItems: 20
           items:
             $ref: '#/components/schemas/VersionPartagee'
+        pochetteUrl:
+          description: URL signée de la pochette (5 min), ou null sans image.
+          type:
+            - string
+            - 'null'
+          format: uri
+          maxLength: 2048
       additionalProperties: false
     CibleProjet:
       type: object
@@ -9373,6 +9439,7 @@ components:
         - titre
         - typeProjet
         - sons
+        - pochetteUrl
       properties:
         type:
           type: string
@@ -9391,6 +9458,13 @@ components:
           maxItems: 40
           items:
             $ref: '#/components/schemas/SonPartage'
+        pochetteUrl:
+          description: URL signée de la pochette (5 min), ou null sans image.
+          type:
+            - string
+            - 'null'
+          format: uri
+          maxLength: 2048
       additionalProperties: false
     CibleSondage:
       type: object
