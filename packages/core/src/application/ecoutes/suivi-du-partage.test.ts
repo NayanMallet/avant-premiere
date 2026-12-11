@@ -122,4 +122,19 @@ describe("suivi d'un proche sur un lien (écran 16)", () => {
     const suivi = await lire(monde.connecte(compte));
     expect(suivi).toMatchObject({ prenom: "Tom", anonyme: false, inviteId: null });
   });
+
+  it("ne reconnaît pas l'invité d'un autre lien ; n'offre plus de rattacher un invité rattaché", async () => {
+    const autre = await monde.casDUsage.creerPartage.executer(monde.connecte(artiste), {
+      cible: { type: "son", id: son.id },
+    });
+    const { identite: tom } = await monde.invite(autre.partage.id);
+    expect(await lire(tom)).toBeNull();
+
+    const id = lea.invite?.id;
+    const invite = id === undefined ? null : await monde.depots.invites.trouverParId(id);
+    if (invite === null) throw new Error("Invité introuvable.");
+    const compte = await monde.compte({ role: "auditeur", email: "lea@example.com" as never });
+    await monde.depots.invites.enregistrer({ ...invite, compteId: compte.id });
+    expect((await lire())?.inviteId).toBeNull();
+  });
 });

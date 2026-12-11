@@ -6,6 +6,7 @@ import { partageDuJeton } from "../partages/vues.js";
 import type {
   IdInvite,
   IdOption,
+  IdPartage,
   IdSon,
   IdSondage,
   IdVersion,
@@ -40,7 +41,7 @@ export interface SuiviSon {
 export interface VueSuivi {
   readonly prenom: string | null;
   readonly anonyme: boolean | null;
-  /** L'invité à rattacher à un compte (« Garde tes sons ») ; null pour un compte. */
+  /** L'invité à rattacher à un compte (« Garde tes sons ») ; null pour un compte ou un invité déjà rattaché. */
   readonly inviteId: IdInvite | null;
   readonly sons: readonly SuiviSon[];
   readonly vote: { readonly sondageId: IdSondage; readonly optionId: IdOption } | null;
@@ -76,14 +77,15 @@ export class LireSuiviDuPartage {
     if (votant === null) return null;
     const d = this.dependances;
     const partage = await partageDuJeton(d, jeton);
+    const qui = await this.qui(votant, partage.id);
+    if (qui === null) return null;
     const sonIds = await sonIdsDuPartage(d, partage);
-    const [ecoutes, observees, commentaires, vote, durees, qui] = await Promise.all([
+    const [ecoutes, observees, commentaires, vote, durees] = await Promise.all([
       d.ecoutes.duVotant(partage.id, votant),
       d.statistiques.ecoutes(sonIds, { depuis: null, jusqua: null }),
       d.commentaires.compterDuVotant(sonIds, votant),
       partage.sondageId === null ? null : d.votes.trouver(partage.sondageId, votant),
       this.durees(sonIds),
-      this.qui(votant),
     ]);
     const cle = votant.compteId ?? votant.inviteId;
     const miennes = observees.filter((observee) => observee.auditeur === cle);
@@ -118,13 +120,18 @@ export class LireSuiviDuPartage {
     return new Map(decrits.map(({ vue }) => [vue.son.id, vue.dureeMs]));
   }
 
-  private async qui(votant: Votant): Promise<Pick<VueSuivi, "prenom" | "anonyme" | "inviteId">> {
+  /** Un invité n'est reconnu que sur le lien qui l'a créé : son cookie vaut pour un seul partage. */
+  private async qui(
+    votant: Votant,
+    partageId: IdPartage,
+  ): Promise<Pick<VueSuivi, "prenom" | "anonyme" | "inviteId"> | null> {
     if (votant.inviteId !== null) {
       const invite = await this.dependances.invites.trouverParId(votant.inviteId);
+      if (invite?.partageId !== partageId) return null;
       return {
-        prenom: invite?.prenom ?? null,
-        anonyme: invite?.anonyme ?? null,
-        inviteId: votant.inviteId,
+        prenom: invite.prenom,
+        anonyme: invite.anonyme,
+        inviteId: invite.compteId === null ? invite.id : null,
       };
     }
     const compte =
