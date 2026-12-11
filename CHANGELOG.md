@@ -189,6 +189,9 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **api** : ?jeton= sur GET /artistes/{slug} et ecouteUrl des sons publics
 - **artistes** : Vue invitée de l'écran 11 et écoute des sons publics
 - **api** : Limites de débit levées pour le fuzzing, refusées en production
+- **invites** : Au plus 100 nouveaux invités par lien et par heure (OWASP API6)
+- **api** : Journaux pseudonymisés, sans jeton ni valeur SQL (RGPD, M1h)
+- **comptes** : Sessions, liens de connexion et confirmations périmés effacés chaque nuit
 
 ### Corrections
 
@@ -218,6 +221,9 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **api** : Au plus 50 erreurs de champ par réponse 422
 - **contrat** : 422 filtre-invalide aux lignes 23 et 60
 - **api** : Un texte avec le caractère nul répond 422, plus 500
+- **deps** : Uuid 11.1.1 sous typeid-js (GHSA-w5hq-g745-h8pq)
+- **worker** : Erreurs SQL journalisées sans les valeurs de la requête
+- **web** : La CSP autorise l'origine du stockage pour images, audio et formes d'onde
 
 ### Remaniements
 
@@ -308,6 +314,10 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - CHANGELOG à jour
 - **adr** : 0029 stratégie de tests et fuzzing du contrat
 - Anomalies A-008 à A-013, écart M7h, recette RT-01 à RT-04, matrice
+- CHANGELOG à jour
+- **api** : API_LIMITES_DEBIT dans .env.example
+- **adr** : 0030 limite par lien, journaux pseudonymisés, purge des jetons
+- Dossier OWASP API Top 10, registre RGPD, audit croisé, A-014, recette RS
 
 ### Tests
 
@@ -334,6 +344,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **projets** : En e2e, le bouton Pause du lecteur se distingue du mini-lecteur
 - **sons** : En e2e, quitter l'écran plein par ✕ avant le menu du studio
 - **api** : Campagne de fuzzing du contrat avec Schemathesis
+- **api** : Les opérations V2 du contrat ne sont pas exposées (OWASP API9)
 
 ### Intégration continue
 
@@ -343,6 +354,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Tester la chaîne audio avec ffmpeg et construire l'image du worker
 - Lancer les parcours Playwright et la passe d'accessibilité
 - Job de fuzzing du contrat
+- Analyses de sécurité (gitleaks, pnpm audit, osv-scanner, CodeQL, Trivy)
 
 ### Maintenance
 
