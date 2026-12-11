@@ -7,7 +7,7 @@ import type { CasDUsage } from "../cas-d-usage.js";
 import type { ParametresRequete } from "../contrat/types.js";
 import type { ContexteRoutes } from "../http/contexte.js";
 import type { IdSon, IdVersion, Periode } from "@avant-premiere/core";
-import type { FastifyInstance, FastifyReply } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 /** `?depuis` et `?jusqu_a` (dates ISO 8601, déjà validées par le contrat). */
 export function periodeDe(parametres: {
@@ -23,11 +23,22 @@ export function periodeDe(parametres: {
 /**
  * Les statistiques sont privées et changent souvent : une minute de cache
  * dans le navigateur, et une empreinte pour les requêtes conditionnelles.
+ * Un If-None-Match qui correspond encore reçoit 304 sans corps (écart M9a) :
+ * le calcul a eu lieu, mais la page n'a rien à retélécharger ni à redessiner.
  */
-export function statistiquesEnCache<T>(reponse: FastifyReply, corps: T): T {
+export function statistiquesEnCache<T>(
+  requete: FastifyRequest,
+  reponse: FastifyReply,
+  corps: T,
+): T | FastifyReply {
   const empreinte = createHash("sha256").update(JSON.stringify(corps)).digest("base64url");
+  const etag = `"${empreinte.slice(0, 27)}"`;
   void reponse.header("cache-control", "private, max-age=60");
-  void reponse.header("etag", `"${empreinte.slice(0, 27)}"`);
+  void reponse.header("etag", etag);
+  const attendus = (requete.headers["if-none-match"] ?? "").split(",").map((v) => v.trim());
+  if (attendus.includes(etag) || attendus.includes(`W/${etag}`)) {
+    return reponse.code(304).send();
+  }
   return corps;
 }
 
@@ -44,7 +55,7 @@ export function routesStatistiques(
       ...periodeDe(parametres),
       versionId: (parametres.version_id ?? null) as IdVersion | null,
     });
-    return statistiquesEnCache(reponse, presenterStatistiquesSon(stats));
+    return statistiquesEnCache(requete, reponse, presenterStatistiquesSon(stats));
   });
 
   routeDuContrat(application, contexte, "comparerVersions", async (requete, reponse) => {
@@ -55,6 +66,6 @@ export function routesStatistiques(
       id,
       (versions ?? null) as readonly IdVersion[] | null,
     );
-    return statistiquesEnCache(reponse, presenterComparaison(id, comparees));
+    return statistiquesEnCache(requete, reponse, presenterComparaison(id, comparees));
   });
 }
