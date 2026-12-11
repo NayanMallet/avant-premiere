@@ -132,10 +132,10 @@ test de conformité.
 
 ## 9. Choix faits en rapprochant l'application de la maquette
 
-| #   | Écart                                                                                                                         | Choix                                                                                                                                                                                         |
-| --- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M7a | Écran 16 : « Invité qui revient » est un proche sans compte qui rouvre son lien ; la ligne 16 (bibliothèque) exige un compte. | `PartageOuvert.suivi` (ligne 57) : reprise, écoute complète, commentaires et vote de la personne reconnue par son cookie d'invité ou sa session ; null sinon. Réponse en `private, no-store`. |
-| M7b | Plusieurs listes du contrat ne portaient pas la pochette que la maquette affiche (sons, projets, liens, profil).              | `pochetteUrl` obligatoire et nullable sur `SonResume`, `ProjetResume`, `SonDuProjet`, `SonPartage`, `CibleSon`, `CibleProjet`, `SonPublic`, `ProjetPublic`, `ProchaineSortie`.                |
+| #   | Écart                                                                                                                         | Choix                                                                                                                                                                                                   |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M7a | Écran 16 : « Invité qui revient » est un proche sans compte qui rouvre son lien ; la ligne 16 (bibliothèque) exige un compte. | `PartageOuvert.suivi` (ligne 57, ADR 0024) : reprise, écoute complète, commentaires et vote de la personne reconnue par son cookie d'invité ou sa session ; null sinon. Réponse en `private, no-store`. |
+| M7b | Plusieurs listes du contrat ne portaient pas la pochette que la maquette affiche (sons, projets, liens, profil).              | `pochetteUrl` obligatoire et nullable sur `SonResume`, `ProjetResume`, `SonDuProjet`, `SonPartage`, `CibleSon`, `CibleProjet`, `SonPublic`, `ProjetPublic`, `ProchaineSortie`.                          |
 
 ## 10. Cohérences vérifiées (pas d'écart)
 

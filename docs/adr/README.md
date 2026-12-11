@@ -29,5 +29,6 @@ Une décision acceptée ne se modifie pas : on en écrit une nouvelle qui la rem
 | [0021](0021-jauge-de-stockage-mesuree-dans-le-stockage.md)  | La jauge de stockage mesurée dans le stockage objet              | accepté |
 | [0022](0022-suppression-du-compte-differee-et-annulable.md) | Suppression du compte différée, annulable, liens coupés aussitôt | accepté |
 | [0023](0023-export-des-donnees-en-archive-zip.md)           | L'export des données : une archive ZIP préparée par le worker    | accepté |
+| [0024](0024-suivi-du-proche-a-l-ouverture-du-lien.md)       | L'écran 16 : le suivi du proche joint à l'ouverture du lien      | accepté |
 
 À venir avec les jalons suivants : stratégie de tests.
