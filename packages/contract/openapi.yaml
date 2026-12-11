@@ -2003,6 +2003,19 @@ paths:
                     visibilite: privee
                     dureeMs: 192000
                     versions: 2
+                    creeLe: '2026-12-09T21:14:00Z'
+                    apercu:
+                      ecoutes: 212
+                      commentaires: 7
+                      tauxEcouteComplete: 0.82
+                      pic:
+                        debutMs: 72000
+                        finMs: 87000
+                      formeOndeUrl: https://media.avant-premiere.example/versions/v_01jfq8m4w6x2t9r3k5n7p00021/forme-onde.json?signature=8c1d
+                      projet:
+                        id: p_01jfq8m4w6x2t9r3k5n7p00003
+                        titre: Avant l'aube
+                        type: ep
                   - id: so_01jfq8m4w6x2t9r3k5n7p00015
                     titre: Pont neuf
                     pochetteUrl: null
@@ -2010,6 +2023,14 @@ paths:
                     visibilite: privee
                     dureeMs: null
                     versions: 1
+                    creeLe: '2026-12-11T08:02:00Z'
+                    apercu:
+                      ecoutes: 0
+                      commentaires: 0
+                      tauxEcouteComplete: null
+                      pic: null
+                      formeOndeUrl: null
+                      projet: null
                 pagination:
                   page: 1
                   limit: 20
@@ -8203,6 +8224,77 @@ components:
         - en_traitement
         - pret
         - echec
+    ApercuSon:
+      description: 'Ce que l''écran 6 montre d''un son sans ouvrir ses statistiques : chiffres de toutes les versions, pic, forme d''onde de la version principale et dernier projet qui le contient (écart M7d).'
+      type: object
+      required:
+        - ecoutes
+        - commentaires
+        - tauxEcouteComplete
+        - pic
+        - formeOndeUrl
+        - projet
+      properties:
+        ecoutes:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1000000000
+        commentaires:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 1000000000
+        tauxEcouteComplete:
+          description: Comme dans `Statistiques` ; null sans écoute jouée.
+          type:
+            - number
+            - 'null'
+          format: double
+          minimum: 0
+          maximum: 1
+        pic:
+          description: Fenêtre de 15 s la plus jouée, ou null sans écoute.
+          type:
+            - object
+            - 'null'
+          required:
+            - debutMs
+            - finMs
+          properties:
+            debutMs:
+              $ref: '#/components/schemas/PositionMs'
+            finMs:
+              $ref: '#/components/schemas/PositionMs'
+          additionalProperties: false
+        formeOndeUrl:
+          description: URL signée (5 min) du JSON de forme d'onde de la version principale, ou null tant qu'il n'est pas calculé.
+          type:
+            - string
+            - 'null'
+          format: uri
+          maxLength: 2048
+        projet:
+          description: Le projet le plus récent qui contient ce son, ou null pour un single.
+          type:
+            - object
+            - 'null'
+          required:
+            - id
+            - titre
+            - type
+          properties:
+            id:
+              $ref: '#/components/schemas/IdProjet'
+            titre:
+              type: string
+              minLength: 1
+              maxLength: 100
+              pattern: ^[^\x00-\x1F\x7F]*$
+            type:
+              $ref: '#/components/schemas/TypeProjet'
+          additionalProperties: false
+      additionalProperties: false
     SonResume:
       type: object
       required:
@@ -8213,6 +8305,8 @@ components:
         - dureeMs
         - versions
         - pochetteUrl
+        - creeLe
+        - apercu
       properties:
         id:
           $ref: '#/components/schemas/IdSon'
@@ -8242,6 +8336,13 @@ components:
             - 'null'
           format: uri
           maxLength: 2048
+        creeLe:
+          description: Ajout du son, pour le regroupement par mois de l'écran 6.
+          type: string
+          format: date-time
+          maxLength: 35
+        apercu:
+          $ref: '#/components/schemas/ApercuSon'
       additionalProperties: false
     ListeSons:
       type: object
