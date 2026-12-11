@@ -91,7 +91,8 @@ describe("Écran 5 : un projet partagé", () => {
     });
 
     expect(await screen.findByRole("heading", { level: 1, name: "Avant l’aube" })).toBeDefined();
-    expect(screen.getByText(/Nayan · 2 inédits · 7 min/u)).toBeDefined();
+    expect(screen.getByText(/· 2 inédits · 7 min/u)).toBeDefined();
+    expect(screen.getByRole("link", { name: "Nayan" }).getAttribute("href")).toBe("/a/nayan");
     const liste = screen.getByRole("list");
     expect(
       within(liste)

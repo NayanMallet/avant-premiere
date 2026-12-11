@@ -8,6 +8,7 @@ import Pochette from "@/shared/ui/Pochette.vue";
 
 import BandeauIdentite from "./BandeauIdentite.vue";
 import LecteurEcoute from "./LecteurEcoute.vue";
+import LienArtiste from "./LienArtiste.vue";
 
 import type {
   CibleProjet,
@@ -148,7 +149,7 @@ const expiration = computed(() =>
           {{ projet.titre }}
         </h1>
         <p class="m-0 text-sm text-muted-foreground">
-          {{ partage.artiste.nomScene }} · {{ projet.sons.length }}
+          <LienArtiste :artiste="partage.artiste" /> · {{ projet.sons.length }}
           {{ projet.sons.length > 1 ? "inédits" : "inédit" }} · {{ minutes }} min
         </p>
       </div>

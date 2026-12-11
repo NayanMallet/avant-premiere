@@ -7,6 +7,7 @@ import Pochette from "@/shared/ui/Pochette.vue";
 import { useLecteur } from "../lecteur";
 
 import FrisePlayer from "./FrisePlayer.vue";
+import LienArtiste from "./LienArtiste.vue";
 
 import type { CibleSon, PartageOuvert, PorteeLecteur, Reprise } from "../types";
 
@@ -137,7 +138,7 @@ const portee = computed<PorteeLecteur>(() => ({
         {{ son.titre }}
       </component>
       <p class="mt-1 mb-0 text-[17px] leading-[22px] font-medium text-muted-foreground">
-        {{ partage.artiste.nomScene }}
+        <LienArtiste :artiste="partage.artiste" />
       </p>
       <template v-if="son.versions.length > 1">
         <div class="mt-3 flex items-center gap-2.5">
