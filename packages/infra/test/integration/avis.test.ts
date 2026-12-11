@@ -11,6 +11,7 @@ import type {
   Commentaire,
   Compte,
   Depots,
+  Ecoute,
   Email,
   IdCompte,
   Invite,
@@ -282,6 +283,49 @@ describe("dépôt des commentaires : portée publique et votants", () => {
     expect(await depots.commentaires.aCommente(minuit.id, { compteId: null, inviteId: null })).toBe(
       false,
     );
+  });
+});
+
+describe("écran 16 : suivi d'un proche sur un lien", () => {
+  it("relit ses écoutes par ce lien dans l'ordre et compte ses commentaires par son", async () => {
+    const nayan = await artiste();
+    const minuit = await son(nayan.id);
+    const brume = await son(nayan.id);
+    const lien = await partage(nayan.id, minuit);
+    const lea = await invite(lien.id);
+    const tom = await invite(lien.id);
+    const ecoute = (cible: Son, qui: Invite, ouverteLe: Date): Ecoute => ({
+      id: ids.generer("ecoute"),
+      sonId: cible.id,
+      versionId: cible.versionPrincipaleId,
+      partageId: lien.id,
+      compteId: null,
+      inviteId: qui.id,
+      positionMs: 1000,
+      segmentSuivant: 1,
+      ouverteLe,
+    });
+    const tard = ecoute(minuit, lea, PLUS_TARD);
+    const tot = ecoute(brume, lea, MAINTENANT);
+    await depots.ecoutes.ajouter(tard);
+    await depots.ecoutes.ajouter(tot);
+    await depots.ecoutes.ajouter(ecoute(minuit, tom, MAINTENANT));
+    await depots.commentaires.ajouter(commentaire(minuit, lea, 1000));
+    await depots.commentaires.ajouter(commentaire(minuit, lea, 2000));
+    await depots.commentaires.ajouter(commentaire(brume, tom, 3000));
+
+    const votant = { compteId: null, inviteId: lea.id };
+    const miennes = await depots.ecoutes.duVotant(lien.id, votant);
+    expect(miennes.map((e) => e.id)).toEqual([tot.id, tard.id]);
+    expect(await depots.ecoutes.duVotant(lien.id, { compteId: nayan.id, inviteId: null })).toEqual(
+      [],
+    );
+    const compte = await depots.commentaires.compterDuVotant([minuit.id, brume.id], votant);
+    expect([...compte]).toEqual([[minuit.id, 2]]);
+    expect(
+      await depots.commentaires.compterDuVotant([minuit.id], { compteId: null, inviteId: null }),
+    ).toEqual(new Map());
+    expect(await depots.commentaires.compterDuVotant([], votant)).toEqual(new Map());
   });
 });
 
