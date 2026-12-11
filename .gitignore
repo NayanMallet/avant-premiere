@@ -11,6 +11,7 @@ reports/
 playwright-report/
 .schemathesis/
 tests/fuzz/rapports/
+tests/charge/graine.json
 test-results/
 *.tsbuildinfo
 
