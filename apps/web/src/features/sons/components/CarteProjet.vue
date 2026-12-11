@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 
+import { useEcouterDansLeStudio } from "@/shared/lecture/ecouter";
 import { formaterPosition } from "@/shared/lib/temps";
 import Icone from "@/shared/ui/Icone.vue";
 import Pochette from "@/shared/ui/Pochette.vue";
@@ -9,7 +10,6 @@ import Pochette from "@/shared/ui/Pochette.vue";
 import { useSonsDuProjet } from "../api/requetes";
 import { ajoute, estNouveau, LIBELLES_TYPE, pluriel } from "../bibliotheque";
 import { LIBELLES_VISIBILITE } from "../format";
-import { useEcouterDansLeStudio } from "../lecture";
 
 import type { ProjetResume, SonResume } from "../types";
 

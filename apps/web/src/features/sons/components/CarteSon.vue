@@ -2,12 +2,12 @@
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 
+import { useEcouterDansLeStudio } from "@/shared/lecture/ecouter";
 import Icone from "@/shared/ui/Icone.vue";
 import Pochette from "@/shared/ui/Pochette.vue";
 
 import { ajoute, chiffresDuSon, estNouveau, placeDuSon } from "../bibliotheque";
 import { LIBELLES_VISIBILITE } from "../format";
-import { useEcouterDansLeStudio } from "../lecture";
 
 import BadgeStatut from "./BadgeStatut.vue";
 import FormeOndeApercu from "./FormeOndeApercu.vue";

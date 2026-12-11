@@ -36,6 +36,9 @@ const TRACES = {
   modifier: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"],
   suivant: ["m9 18 6-6-6-6"],
   commentaire: ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"],
+  haut: ["M12 19V5", "m5 12 7-7 7 7"],
+  fermer: ["M18 6 6 18", "m6 6 12 12"],
+  calendrier: ["M5 5h14v15H5z", "M5 10h14", "M9 3v4", "M15 3v4"],
   disque: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", "M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"],
 } as const;
 
