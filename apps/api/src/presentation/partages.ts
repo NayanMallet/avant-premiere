@@ -6,6 +6,7 @@ import type {
   VueEcoute,
   VuePartage,
   VuePartageOuvert,
+  VueSuivi,
 } from "@avant-premiere/core";
 
 /** La forme écrite d'une date facultative du contrat. */
@@ -87,7 +88,10 @@ function lienCommentaires(vue: VuePartageOuvert): { readonly href: string } | un
 }
 
 /** Ligne 57 : ce que voit le proche, avec les liens hypermédia pour écouter et commenter. */
-export function presenterPartageOuvert(vue: VuePartageOuvert): CorpsReponse<"ouvrirPartage", 200> {
+export function presenterPartageOuvert(
+  vue: VuePartageOuvert,
+  suivi: VueSuivi | null,
+): CorpsReponse<"ouvrirPartage", 200> {
   const { partage, artiste } = vue;
   const commentaires = lienCommentaires(vue);
   return {
@@ -104,6 +108,7 @@ export function presenterPartageOuvert(vue: VuePartageOuvert): CorpsReponse<"ouv
         ? {}
         : { sondage: { href: `/v1/sondages/${partage.sondageId}` } }),
     },
+    suivi: suivi === null ? null : { ...suivi, sons: [...suivi.sons] },
   };
 }
 

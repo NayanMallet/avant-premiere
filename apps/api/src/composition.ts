@@ -33,6 +33,7 @@ import {
   ListerPartages,
   OuvrirEcoute,
   OuvrirPartage,
+  LireSuiviDuPartage,
   RevoquerPartage,
   CreerCompte,
   CreerInvite,
@@ -157,8 +158,8 @@ type Dependances = Depots & {
   readonly taches: FilePgBoss;
 };
 
-/** Chaque cas d'usage, avec les adaptateurs dont il a besoin. */
-function construireCasDUsage(dependances: Dependances): CasDUsage {
+/** Les cas d'usage des comptes, des profils, des sessions et des invités (lignes 1 à 28). */
+function casDUsageDesComptes(dependances: Dependances) {
   return {
     creerCompte: new CreerCompte(dependances),
     lireMonCompte: new LireMonCompte(dependances),
@@ -188,6 +189,13 @@ function construireCasDUsage(dependances: Dependances): CasDUsage {
     identifier: new Identifier(dependances),
     creerInvite: new CreerInvite(dependances),
     modifierMonInvite: new ModifierMonInvite(dependances),
+  };
+}
+
+/** Chaque cas d'usage, avec les adaptateurs dont il a besoin. */
+function construireCasDUsage(dependances: Dependances): CasDUsage {
+  return {
+    ...casDUsageDesComptes(dependances),
     creerSon: new CreerSon(dependances),
     listerSons: new ListerSons(dependances),
     lireSon: new LireSon(dependances),
@@ -204,6 +212,7 @@ function construireCasDUsage(dependances: Dependances): CasDUsage {
     creerPartage: new CreerPartage(dependances),
     listerPartages: new ListerPartages(dependances),
     ouvrirPartage: new OuvrirPartage(dependances),
+    lireSuiviDuPartage: new LireSuiviDuPartage(dependances),
     revoquerPartage: new RevoquerPartage(dependances),
     demanderNouveauLien: new DemanderNouveauLien(dependances),
     listerDemandesLien: new ListerDemandesLien(dependances),
