@@ -173,6 +173,21 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **api** : Route DELETE /partages/{jeton} (ligne 87)
 - **web** : Supprimer un lien inactif depuis Partages et l'onglet Partages d'un son (ligne 87)
 - **projets** : Accueil du studio, tableau de bord du dernier projet ou trois premiers pas
+- **contrat** : Sondage joint et commentaires par son à l'ouverture d'un lien (écart M7f)
+- **partages** : Sondage joint et commentaires par son à l'ouverture d'un lien (écart M7f)
+- **api** : PartageOuvert.sondage et commentaires par son (écart M7f)
+- **web** : Écran 5, bandeau « Changer », commentaires par son, carte du sondage et mini-lecteur
+- **web** : Écrans 9 et 10 en plein écran, sous une barre logo, titre et ✕
+- **sons** : Écran 9, écoute comparée et versions avec leurs chiffres
+- **projets** : Écran 10 en deux colonnes, bibliothèque à droite
+- **sons** : Cartes de son sans forme d'onde
+- **web** : Bloc profil du menu sur une ligne, avec la photo
+- **artistes** : Lien de la page à la taille des autres liens
+- **partages** : Nom de l'artiste cliquable dans un partage
+- **contrat** : Vue invitée de la page artiste et écoute des sons publics
+- **artistes** : Page vue par un invité et sons publics écoutables
+- **api** : ?jeton= sur GET /artistes/{slug} et ecouteUrl des sons publics
+- **artistes** : Vue invitée de l'écran 11 et écoute des sons publics
 
 ### Corrections
 
@@ -279,6 +294,9 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Écart M7e, recette RM-13 à RM-16, audit des écrans 11 et 14
 - Journal des modifications à jour
 - Accueil du studio dans l'audit et la recette (RM-17)
+- Journal des modifications à jour
+- **adr** : Vue invitée de la page artiste et sons publics (0028)
+- Écarts M7f et M7g, audit des écrans 5, 9, 10 et 11, recette RM-18 à RM-20
 
 ### Tests
 
@@ -302,6 +320,8 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : Dates, pic et mois des cartes de l'écran 6
 - **partages** : En e2e, le lien désactivé se supprime et répond toujours au proche
 - **projets** : En e2e, l'accueil d'un studio vide propose trois premiers pas
+- **projets** : En e2e, le bouton Pause du lecteur se distingue du mini-lecteur
+- **sons** : En e2e, quitter l'écran plein par ✕ avant le menu du studio
 
 ### Intégration continue
 
