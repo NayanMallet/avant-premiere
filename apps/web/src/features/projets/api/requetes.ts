@@ -183,3 +183,26 @@ export function useProjetsRecents() {
       appeler(client.GET("/projets", { params: { query: { limit: 2, tri: "-creeLe" } } })),
   });
 }
+
+/**
+ * GET /sons, /projets et /partages (lignes 30, 44 et 56), un élément chacun :
+ * où en est l'artiste, pour l'accueil du studio.
+ */
+export function usePremiersPas() {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: [...cles.liste(), "premiers-pas"] as const,
+    queryFn: async () => {
+      const [sons, projets, partages] = await Promise.all([
+        appeler(client.GET("/sons", { params: { query: { limit: 1 } } })),
+        appeler(client.GET("/projets", { params: { query: { limit: 1, tri: "-creeLe" } } })),
+        appeler(client.GET("/partages", { params: { query: { limit: 1 } } })),
+      ]);
+      return {
+        sons: sons.pagination.total,
+        projet: projets.elements[0] ?? null,
+        partages: partages.pagination.total,
+      };
+    },
+  });
+}
