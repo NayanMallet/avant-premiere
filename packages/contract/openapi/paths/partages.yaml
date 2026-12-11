@@ -484,6 +484,8 @@ partages-jeton-demandes:
                 total: 1
       "404":
         $ref: ../components/responses/problemes.yaml#/PartageInconnu
+      "422":
+        $ref: ../components/responses/problemes.yaml#/FiltreInvalide
       "406":
         $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
       "429":
