@@ -1,6 +1,7 @@
 import { SonInconnu } from "../../domain/erreurs.js";
 import { exigerDeverrouille, ordonnerListe } from "../../domain/projets/projet.js";
 import { exigerCompte } from "../identite.js";
+import { urlImage } from "../pochettes.js";
 import { resumerSons } from "../statistiques/resumes.js";
 
 import { projetDuProprietaire } from "./acces.js";
@@ -10,6 +11,7 @@ import type { Resume } from "../../domain/statistiques/resume.js";
 import type { IdProjet, IdSon } from "../../domain/valeurs/identifiants.js";
 import type { Identite } from "../identite.js";
 import type { DepotProjets, DepotSons, DepotStatistiques, DepotVersions } from "../ports/depots.js";
+import type { StockageFichiers, UrlSignee } from "../ports/services.js";
 
 /** Une ligne des écrans 2 et 10 : le son, sa décision et ses chiffres. */
 export interface LigneSonDuProjet {
@@ -18,6 +20,7 @@ export interface LigneSonDuProjet {
   readonly titre: string;
   readonly decision: Decision;
   readonly resume: Resume;
+  readonly pochette: UrlSignee | null;
 }
 
 interface Dependances {
@@ -25,6 +28,7 @@ interface Dependances {
   readonly sons: DepotSons;
   readonly versions: DepotVersions;
   readonly statistiques: DepotStatistiques;
+  readonly stockage: Pick<StockageFichiers, "urlSignee">;
 }
 
 async function lignes(
@@ -38,13 +42,17 @@ async function lignes(
     sons.map((son) => son.sonId),
   );
   const resumes = await resumerSons(dependances, trouves, { depuis: null, jusqua: null });
-  const titres = new Map(trouves.map((son) => [son.id, son.titre]));
-  return sons.flatMap((son) => {
-    const titre = titres.get(son.sonId);
-    const resume = resumes.get(son.sonId);
-    if (titre === undefined || resume === undefined) return [];
-    return [{ ...son, titre, resume }];
-  });
+  const parId = new Map(trouves.map((son) => [son.id, son]));
+  const lignesTrouvees = await Promise.all(
+    sons.map(async (ligne) => {
+      const son = parId.get(ligne.sonId);
+      const resume = resumes.get(ligne.sonId);
+      if (son === undefined || resume === undefined) return null;
+      const pochette = await urlImage(dependances.stockage, son.pochetteCle);
+      return { ...ligne, titre: son.titre, resume, pochette };
+    }),
+  );
+  return lignesTrouvees.filter((ligne) => ligne !== null);
 }
 
 /** Contrat, ligne 49 (écrans 2 et 10) : les sons du projet, dans l'ordre, avec leurs chiffres. */
