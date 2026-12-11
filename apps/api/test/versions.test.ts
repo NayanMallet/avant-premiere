@@ -82,6 +82,7 @@ describe("versions d'un son (lignes 36, 37, 39, 40)", () => {
     expect(lue.json()).toMatchObject({
       statut: "pret",
       formeOndeUrl: expect.stringContaining("f.json") as string,
+      ecouteUrl: expect.stringContaining(mix2.id) as string,
     });
     verifierContrat("lireVersion", lue);
 
