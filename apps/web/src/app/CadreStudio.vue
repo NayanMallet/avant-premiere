@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 
+import { useArtiste } from "@/features/artistes";
 import { useDeconnexion, useMonCompte } from "@/features/compte";
 import { ProjetsRecents } from "@/features/projets";
 import BoutonTheme from "@/shared/ui/BoutonTheme.vue";
@@ -24,6 +25,10 @@ const retour = computed(() => {
 });
 const compte = useMonCompte();
 const deconnexion = useDeconnexion();
+/** La photo du profil public (ligne 23), pour l'avatar du menu. */
+const artiste = useArtiste(() => compte.data.value?.artiste?.slug);
+const photo = computed(() => artiste.data.value?.photoUrl ?? null);
+const nom = computed(() => artiste.data.value?.nomScene ?? compte.data.value?.prenom ?? "");
 
 /** Le menu de la maquette ; « Importer » est dans la page Sons, l'accueil derrière le logo. */
 const LIENS = [
@@ -109,32 +114,40 @@ async function seDeconnecter(): Promise<void> {
           <div class="flex items-center gap-0.5 rounded-[14px] bg-muted p-1">
             <RouterLink
               to="/profil"
-              class="flex min-h-11 min-w-0 flex-auto items-center gap-2.5 rounded-[10px] px-1.5 py-0.5 text-foreground no-underline hover:bg-muted-2"
+              class="flex min-h-11 min-w-0 flex-auto items-center gap-2 rounded-[10px] px-1 py-0.5 text-foreground no-underline hover:bg-muted-2"
               active-class="bg-muted-2"
             >
+              <img
+                v-if="photo"
+                :src="photo"
+                alt=""
+                class="size-9 shrink-0 rounded-full object-cover"
+              />
               <span
+                v-else
                 aria-hidden="true"
-                class="flex size-9 shrink-0 items-center justify-center rounded-[18px] bg-[linear-gradient(140deg,#FFC47E,#9B6FD6)] text-[15px] font-extrabold text-[#1A1206]"
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(140deg,#FFC47E,#9B6FD6)] text-[15px] font-extrabold text-[#1A1206]"
               >
-                {{ compte.data.value?.prenom.charAt(0).toUpperCase() }}
+                {{ nom.charAt(0).toUpperCase() }}
               </span>
-              <span class="min-w-0">
-                <span class="block truncate text-sm leading-[18px] font-bold">
-                  {{ compte.data.value?.prenom }}
-                </span>
-                <span class="block text-xs leading-4 text-muted-foreground">Mon profil</span>
+              <span class="min-w-0 flex-auto">
+                <span class="block truncate text-sm leading-[18px] font-bold">{{ nom }}</span>
+                <span
+                  class="block truncate text-xs leading-4 whitespace-nowrap text-muted-foreground"
+                  >Mon profil</span
+                >
               </span>
             </RouterLink>
             <RouterLink
               to="/reglages"
               aria-label="Réglages"
               title="Réglages"
-              class="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground-2 hover:bg-muted-2"
+              class="flex size-9 shrink-0 items-center justify-center rounded-full text-foreground-2 hover:bg-muted-2"
               active-class="bg-muted-2 text-foreground"
             >
               <Icone nom="reglages" :taille="18" />
             </RouterLink>
-            <BoutonTheme />
+            <BoutonTheme class="size-9 min-h-9 min-w-9 shrink-0" />
           </div>
           <Button
             variante="lien"
