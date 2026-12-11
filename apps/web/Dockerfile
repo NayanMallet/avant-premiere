@@ -16,6 +16,9 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 RUN pnpm --filter @avant-premiere/web exec vite build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS execution
-COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+# envsubst ne remplace que S3_URL_PUBLIQUE : les variables de nginx ($uri…) restent.
+ENV NGINX_ENVSUBST_FILTER=^S3_URL_PUBLIQUE$ \
+    S3_URL_PUBLIQUE=http://localhost:9000
+COPY apps/web/nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=construction /app/apps/web/dist /usr/share/nginx/html
 EXPOSE 8080

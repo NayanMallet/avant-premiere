@@ -1,5 +1,9 @@
 # Sert l'application (SPA) et relaie /v1 vers l'API : une seule origine pour le
 # navigateur, donc des cookies SameSite=Lax sans CORS.
+#
+# Modèle lu au démarrage par l'image nginx (envsubst) : ${S3_URL_PUBLIQUE} est
+# l'origine du stockage, d'où viennent pochettes, audio et formes d'onde par
+# URL signée ; la CSP l'autorise pour ces trois usages seulement (A-014).
 server {
   listen 8080;
   server_name _;
@@ -32,7 +36,7 @@ server {
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
     add_header Referrer-Policy "no-referrer" always;
     add_header X-Frame-Options "DENY" always;
-    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob: ${S3_URL_PUBLIQUE}; media-src 'self' ${S3_URL_PUBLIQUE}; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' ${S3_URL_PUBLIQUE}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
     try_files $uri $uri/ /index.html;
   }
 }
