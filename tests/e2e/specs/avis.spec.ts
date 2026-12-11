@@ -27,6 +27,7 @@ test.describe("Écrans 14 et 1 : sondage, commentaires horodatés, avis à l'ave
     await sonAvecDeuxVersions(page, "Nocturne");
 
     // Écran 14 : un sondage entre les deux versions.
+    await page.getByRole("link", { name: "Fermer : Modifier le son" }).click();
     await page.getByRole("link", { name: "Sondages", exact: true }).click();
     await expect(page.getByText(/Aucun sondage pour l’instant/u)).toBeVisible();
     await verifierAccessibilite(page, "Sondages, vide");
@@ -87,6 +88,7 @@ test.describe("Écrans 14 et 1 : sondage, commentaires horodatés, avis à l'ave
     await expect(tom.getByText("100 %")).toBeVisible();
 
     // Écran 14 : deux votants, tous pour le Mix 2 ; l'artiste clôt le sondage.
+    await page.getByRole("link", { name: "Fermer : Modifier le son" }).click();
     await page.getByRole("link", { name: "Sondages", exact: true }).click();
     const resultats = page.getByRole("list", { name: "Résultats de « Quel mix préfères-tu ? »" });
     await expect(resultats.getByText("· en tête")).toBeVisible();

@@ -18,6 +18,7 @@ test.describe("Écrans 10, 2, 5 et 3 : projet, tracklist, partage et statistique
     await sonAvecDeuxVersions(page, "Nocturne");
 
     // Écran 10 : un nouveau projet qui embarque le son.
+    await page.getByRole("link", { name: "Fermer : Modifier le son" }).click();
     await page.getByRole("link", { name: "Projets", exact: true }).click();
     await expect(page.getByText(/Aucun projet pour l’instant/u)).toBeVisible();
     await verifierAccessibilite(page, "Projets, vide");

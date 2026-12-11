@@ -65,6 +65,7 @@ test.describe("Écrans 4, 1, 16 et 13 : partager un son, l'écouter, y revenir, 
     await expect(page.getByText("· 1 écoute")).toBeVisible();
 
     // La page Partages du studio liste ce lien sous le titre du son.
+    await page.getByRole("link", { name: "Fermer : Modifier le son" }).click();
     await page.getByRole("link", { name: "Partages", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Partages" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Minuit" })).toBeVisible();
@@ -88,6 +89,7 @@ test.describe("Écrans 4, 1, 16 et 13 : partager un son, l'écouter, y revenir, 
     await verifierAccessibilite(proche, "Lien désactivé, demande envoyée");
 
     // Ligne 87 : l'artiste retire le lien désactivé de sa liste ; le proche voit le même message.
+    await page.getByRole("link", { name: "Fermer : Modifier le son" }).click();
     await page.getByRole("link", { name: "Partages", exact: true }).click();
     await page.getByRole("button", { name: "Supprimer le lien 1 : Minuit" }).click();
     await verifierAccessibilite(page, "Partages, confirmer la suppression");
