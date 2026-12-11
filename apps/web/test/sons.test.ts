@@ -45,6 +45,7 @@ function resume(surcharges: Partial<SonResume> = {}): SonResume {
     visibilite: "privee",
     dureeMs: 192_000,
     versions: 1,
+    pochetteUrl: null,
     ...surcharges,
   };
 }

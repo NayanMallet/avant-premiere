@@ -23,6 +23,7 @@ const ARTISTE: Artiste = {
     projetId: "p_01jfq8m4w6x2t9r3k5n7p00003",
     titre: "Avant l'aube",
     sortieLe: "2027-03-27",
+    pochetteUrl: null,
   },
 };
 

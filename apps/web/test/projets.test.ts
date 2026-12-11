@@ -38,6 +38,7 @@ function ligne(sonId: string, titre: string, decision: SonDuProjet["decision"], 
     tauxEcouteComplete: 0.82,
     reecoutes: 3,
     votes: 2,
+    pochetteUrl: null,
   };
 }
 
@@ -55,6 +56,7 @@ function api(etat: { projet: Projet; sons: SonDuProjet[] }, surcharges: ApiSimul
             sons: 2,
             placesVisees: 4,
             valide: false,
+            pochetteUrl: null,
           },
         ],
         pagination: { page: 1, limit: 50, total: 1 },
