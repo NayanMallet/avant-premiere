@@ -164,7 +164,6 @@ describe("Écran 6 : sons, EP et albums", () => {
     expect(within(carte).getByText("212 écoutes")).toBeDefined();
     expect(within(carte).getByText("7 commentaires")).toBeDefined();
     expect(within(carte).getByText("82 % d'écoute complète")).toBeDefined();
-    expect(within(carte).getByText("Passage le plus écouté : de 1:12 à 1:27.")).toBeDefined();
     expect(
       within(carte).getByRole("link", { name: "Partager « Nuit blanche »" }).getAttribute("href"),
     ).toBe(`/partages?son=${ID_SON}`);

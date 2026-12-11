@@ -119,15 +119,3 @@ export function chiffresDuSon(son: SonResume): string[] {
   }
   return chiffres;
 }
-
-/** Les barres d'une frise marquées dans le pic (index de début et de fin inclus). */
-export function barresDuPic(
-  nombre: number,
-  dureeMs: number | null,
-  pic: { readonly debutMs: number; readonly finMs: number } | null,
-): { readonly debut: number; readonly fin: number } | null {
-  if (pic === null || dureeMs === null || dureeMs <= 0 || nombre <= 0) return null;
-  const debut = Math.floor((pic.debutMs / dureeMs) * nombre);
-  const fin = Math.min(nombre - 1, Math.max(debut, Math.ceil((pic.finMs / dureeMs) * nombre) - 1));
-  return { debut, fin };
-}

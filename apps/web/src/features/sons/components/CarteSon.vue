@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 
 import { useEcouterDansLeStudio } from "@/shared/lecture/ecouter";
+import { formaterPosition } from "@/shared/lib/temps";
 import Icone from "@/shared/ui/Icone.vue";
 import Pochette from "@/shared/ui/Pochette.vue";
 
@@ -10,11 +11,10 @@ import { ajoute, chiffresDuSon, estNouveau, placeDuSon } from "../bibliotheque";
 import { LIBELLES_VISIBILITE } from "../format";
 
 import BadgeStatut from "./BadgeStatut.vue";
-import FormeOndeApercu from "./FormeOndeApercu.vue";
 
 import type { SonResume } from "../types";
 
-/** Écran 6 : la carte d'un son, sa forme d'onde, ses chiffres et ses actions. */
+/** Écran 6 : la carte d'un son, ses chiffres et ses actions, sans forme d'onde. */
 const props = defineProps<{ son: SonResume; maintenant: Date }>();
 
 const ajouteLe = computed(() => new Date(props.son.creeLe));
@@ -61,6 +61,7 @@ const BOUTON =
           <p class="m-0 text-[13px] leading-[18px] text-muted-foreground">
             <span class="font-bold text-primary-text">Son</span>
             · {{ placeDuSon(son) }}
+            <span v-if="son.dureeMs !== null"> · {{ formaterPosition(son.dureeMs) }}</span>
           </p>
           <h3
             :id="`son-${son.id}`"
@@ -93,7 +94,6 @@ const BOUTON =
         </div>
       </div>
 
-      <FormeOndeApercu v-if="pret" :son="son" />
       <p v-if="erreur" role="alert" class="m-0 text-sm text-primary-text">{{ erreur }}</p>
 
       <div class="flex flex-wrap items-center justify-between gap-3">
