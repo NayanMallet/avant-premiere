@@ -6,6 +6,7 @@ import { lectureComparaison, pourcentage } from "../format";
 
 /** Écran 3 : les versions du son côte à côte ; la plus votée est « En tête ». */
 const props = defineProps<{ sonId: string }>();
+const emit = defineEmits<{ ecouter: [versionId: string] }>();
 
 const comparaison = useComparaison(() => props.sonId);
 const versions = computed(() => comparaison.data.value?.versions ?? []);
@@ -91,6 +92,19 @@ const lecture = computed(() => lectureComparaison(versions.value));
             :style="{ width: `${String(Math.round((part(version.votes) ?? 0) * 100))}%` }"
           />
         </div>
+        <button
+          type="button"
+          class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[22px] border border-input bg-transparent text-sm font-bold hover:bg-muted"
+          :aria-label="`Écouter ${version.libelle}`"
+          @click="emit('ecouter', version.versionId)"
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M8.5 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L10 4.74a1 1 0 0 0-1.5.86z"
+            />
+          </svg>
+          Écouter
+        </button>
       </li>
     </ul>
     <p

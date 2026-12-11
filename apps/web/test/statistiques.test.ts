@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/vue";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   couleurChaleur,
@@ -244,5 +244,46 @@ describe("Écran 3 : les statistiques d'un son", () => {
     await waitFor(() => {
       expect(tuile("Réécoutes").textContent).toBe("5");
     });
+  });
+
+  it("écoute le pic puis une autre version dans le lecteur du studio", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      this.dispatchEvent(new Event("play"));
+      return Promise.resolve();
+    });
+    const version = (id: string) => ({
+      statut: 200,
+      corps: {
+        id,
+        sonId: ID_SON,
+        libelle: "Mix",
+        principale: id === PRINCIPALE,
+        statut: "pret",
+        dureeMs: 30_000,
+        formeOndeUrl: null,
+        ecouteUrl: `https://stockage.test/${id}.m4a`,
+        ajouteeLe: "2026-12-10T08:00:00Z",
+      },
+    });
+    await monterApplication(`/sons/${ID_SON}/statistiques`, {
+      ...api([]),
+      [`GET /versions/${PRINCIPALE}`]: () => version(PRINCIPALE),
+      [`GET /versions/${MIX2}`]: () => version(MIX2),
+    });
+
+    await fireEvent.click(await screen.findByRole("button", { name: /Écouter le pic/u }));
+    const lecteur = await screen.findByRole("region", { name: "Lecteur" });
+    expect(await within(lecteur).findByRole("button", { name: "Pause" })).toBeDefined();
+    expect(lecteur.querySelector("audio")?.src).toBe(`https://stockage.test/${PRINCIPALE}.m4a`);
+
+    await fireEvent.update(within(lecteur).getByRole("combobox", { name: "Version" }), MIX2);
+    await waitFor(() => {
+      expect(lecteur.querySelector("audio")?.src).toBe(`https://stockage.test/${MIX2}.m4a`);
+    });
+    await fireEvent.click(within(lecteur).getByRole("button", { name: "Fermer le lecteur" }));
+    expect(screen.queryByRole("region", { name: "Lecteur" })).toBeNull();
+    vi.restoreAllMocks();
   });
 });

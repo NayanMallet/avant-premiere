@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 
 import { useFormeOnde } from "@/shared/api/forme-onde";
+import { useLecteurStudio } from "@/shared/lecture/studio";
 import { barresDepuisFormeOnde } from "@/shared/lib/forme-onde";
 import { formaterPosition } from "@/shared/lib/temps";
 import Pochette from "@/shared/ui/Pochette.vue";
@@ -85,6 +86,38 @@ const marqueurs = computed<Marqueur[]>(() =>
 const survole = ref<string>();
 
 const projet = computed(() => projets.data.value?.elements[0]);
+
+const lecteur = useLecteurStudio();
+
+/** Le son dans le lecteur du studio, à la version voulue (affichée, sinon principale). */
+function ecouter(version: string, extrait: { depuisMs?: number; jusquaMs?: number } = {}): void {
+  const detail = son.data.value;
+  if (detail === undefined) return;
+  const inedit = detail.visibilite === "publique" ? "public" : "inédit";
+  lecteur.jouer(
+    {
+      sonId: detail.id,
+      titre: detail.titre,
+      sousTitre: [detail.artiste.nomScene, projet.value?.titre, inedit]
+        .filter((partie) => partie !== undefined)
+        .join(" · "),
+      pochetteUrl: detail.pochetteUrl ?? null,
+      dureeMs: detail.dureeMs ?? 0,
+      versions: detail.versions,
+      versionId: version || detail.versionPrincipaleId,
+      lien: projet.value
+        ? { vers: `/projets/${projet.value.id}`, libelle: "Voir le projet" }
+        : { vers: `/sons/${detail.id}`, libelle: "Voir le son" },
+    },
+    extrait,
+  );
+}
+
+function ecouterPic(): void {
+  const passage = pic.value;
+  if (passage !== null)
+    ecouter(versionId.value, { depuisMs: passage.debutMs, jusquaMs: passage.finMs });
+}
 const nombreLiens = computed(() => liens.data.value?.pagination.total);
 </script>
 
@@ -272,6 +305,19 @@ const nombreLiens = computed(() => liens.data.value?.pagination.total);
               </span>
             </p>
           </div>
+          <button
+            type="button"
+            class="inline-flex min-h-11 items-center gap-1.5 rounded-[22px] bg-primary px-4 text-sm font-extrabold text-primary-foreground"
+            :aria-label="`Écouter le pic, de ${formaterPosition(pic.debutMs)} à ${formaterPosition(pic.finMs)}`"
+            @click="ecouterPic"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M8.5 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L10 4.74a1 1 0 0 0-1.5.86z"
+              />
+            </svg>
+            Écouter
+          </button>
         </div>
       </div>
 
@@ -302,7 +348,7 @@ const nombreLiens = computed(() => liens.data.value?.pagination.total);
         :chargement="commentaires.isPending.value"
         @survol="survole = $event"
       />
-      <ComparaisonVersions :son-id="sonId" />
+      <ComparaisonVersions :son-id="sonId" @ecouter="ecouter($event)" />
     </div>
   </div>
 </template>
