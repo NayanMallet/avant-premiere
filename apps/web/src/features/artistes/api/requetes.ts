@@ -76,3 +76,23 @@ export function useRemplacerImage() {
     },
   });
 }
+
+/**
+ * Écran 11, vue de l'artiste : ses sons, projets et liens (lignes 30, 44 et
+ * 56) pour les chiffres réservés et « Partagé avec tes proches ».
+ */
+export function useCoulissesDuProfil(actif: MaybeRefOrGetter<boolean>) {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: ["artistes", "coulisses"] as const,
+    enabled: computed(() => toValue(actif)),
+    queryFn: async () => {
+      const [sons, projets, partages] = await Promise.all([
+        appeler(client.GET("/sons", { params: { query: { limit: 50 } } })),
+        appeler(client.GET("/projets", { params: { query: { limit: 50, tri: "-creeLe" } } })),
+        appeler(client.GET("/partages", { params: { query: { limit: 50 } } })),
+      ]);
+      return { sons, projets, partages: partages.elements };
+    },
+  });
+}
