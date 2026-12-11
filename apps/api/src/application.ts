@@ -32,7 +32,13 @@ import type { CasDUsage, Sondes } from "./cas-d-usage.js";
 import type { SchemasOperation } from "./contrat/contrat.js";
 import type { IdOperation } from "./contrat/types.js";
 import type { ContexteRoutes, Limite, RegistreMethodes } from "./http/contexte.js";
-import type { FastifyInstance, FastifyServerOptions } from "fastify";
+import type {
+  FastifyError,
+  FastifyInstance,
+  FastifyReply,
+  FastifyRequest,
+  FastifyServerOptions,
+} from "fastify";
 
 const PREFIXE_VERSION = "/v1";
 /** Un corps JSON de l'API tient en quelques kilo-octets (OWASP API4). */
@@ -140,13 +146,8 @@ export async function construireApplication(options: OptionsApplication): Promis
   application.setValidatorCompiler(compilateurValidation());
   // L'API ne lit que du JSON : un corps text/plain répond 415, il n'est pas lu.
   application.removeContentTypeParser("text/plain");
-  application.setErrorHandler(gererErreur);
-
-  await enregistrerPlugins(application, options);
-  enregistrerGardes(application, options.originesAutorisees);
-
   const registre: RegistreMethodes = new Map();
-  application.setNotFoundHandler((requete, reponse) => {
+  const horsRoute = (requete: FastifyRequest, reponse: FastifyReply): FastifyReply => {
     const chemin = cheminConnu(registre, requete.url.slice(PREFIXE_VERSION.length));
     if (requete.url.startsWith(PREFIXE_VERSION) && chemin !== undefined) {
       const permises = [...(registre.get(chemin) ?? [])].join(", ");
@@ -160,7 +161,19 @@ export async function construireApplication(options: OptionsApplication): Promis
       slug: "ressource-introuvable",
       detail: "Cette ressource n'existe pas ou n'est pas accessible.",
     });
-  });
+  };
+  application.setErrorHandler((erreur: FastifyError, requete, reponse) =>
+    // Une méthode qui porte un corps (QUERY…) sans Content-Type échoue avant le routage :
+    // sans route, c'est un 405 ou un 404 comme les autres méthodes (trouvé par le fuzzing, M7).
+    erreur.code === "FST_ERR_ROUTE_MISSING_CONTENT_TYPE"
+      ? horsRoute(requete, reponse)
+      : gererErreur(erreur, requete, reponse),
+  );
+
+  await enregistrerPlugins(application, options);
+  enregistrerGardes(application, options.originesAutorisees);
+
+  application.setNotFoundHandler(horsRoute);
 
   await application.register(
     (version, _options, termine) => {
