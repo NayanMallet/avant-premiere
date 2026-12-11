@@ -137,6 +137,7 @@ test de conformité.
 | M7a | Écran 16 : « Invité qui revient » est un proche sans compte qui rouvre son lien ; la ligne 16 (bibliothèque) exige un compte.                        | `PartageOuvert.suivi` (ligne 57, ADR 0024) : reprise, écoute complète, commentaires et vote de la personne reconnue par son cookie d'invité ou sa session ; null sinon. Réponse en `private, no-store`. |
 | M7b | Plusieurs listes du contrat ne portaient pas la pochette que la maquette affiche (sons, projets, liens, profil).                                     | `pochetteUrl` obligatoire et nullable sur `SonResume`, `ProjetResume`, `SonDuProjet`, `SonPartage`, `CibleSon`, `CibleProjet`, `SonPublic`, `ProjetPublic`, `ProchaineSortie`.                          |
 | M7c | Écran 3 et mini-lecteur : l'artiste écoute ses versions, mais aucune opération V1 ne lui donne d'URL audio (le téléchargement, ligne 85, est en V2). | `Version.ecouteUrl` obligatoire et nullable (ligne 39 et suivantes) : URL signée de courte durée pour le propriétaire seulement, null pour un proche, qui écoute par son lien.                          |
+| M7d | Écran 6 : chiffres, forme d'onde, pic et projet de chaque son ; EP et albums mêlés aux sons par date.                                                | `SonResume.creeLe` et `SonResume.apercu` (ligne 30), `ProjetResume.visibilite` et `ProjetResume.creeLe` (ligne 46), obligatoires (ADR 0026).                                                            |
 
 ## 10. Cohérences vérifiées (pas d'écart)
 
