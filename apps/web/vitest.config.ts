@@ -6,7 +6,7 @@ import { defineConfig, mergeConfig } from "vitest/config";
 
 export default mergeConfig(
   definirConfigVitest({
-    seuil: 70,
+    seuil: 75,
     inclure: ["src/**/*.{ts,vue}"],
     // Point d'entrée : du câblage, couvert par les parcours de bout en bout.
     exclure: ["src/app/main.ts"],

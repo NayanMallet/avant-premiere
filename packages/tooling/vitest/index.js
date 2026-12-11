@@ -3,8 +3,8 @@ import { defineConfig } from "vitest/config";
 /**
  * Configuration Vitest partagée.
  *
- * Les seuils de couverture sont fixés par paquet (90 % pour le domaine,
- * 80 % pour les adaptateurs, 70 % pour le front) et sont bloquants.
+ * Les seuils de couverture sont fixés par paquet (90 % pour le domaine et le worker,
+ * 80 % pour les autres adaptateurs, 75 % pour le front) et sont bloquants.
  *
  * @param {{ seuil?: number, inclure?: string[], exclure?: string[] }} [options]
  */
