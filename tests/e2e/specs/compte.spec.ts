@@ -23,6 +23,9 @@ test.describe("Écrans 15 et 15 bis : compte", () => {
     const email = adresseUnique("compte");
     await inscrireArtiste(page, "Nayan", email);
     await expect(page.getByRole("heading", { name: "Bonjour, Nayan." })).toBeVisible();
+    // Accueil d'un studio vide : trois premiers pas, aucun encore fait.
+    await expect(page.getByText("0 sur 3 faits.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Importer des sons" })).toBeVisible();
     await verifierAccessibilite(page, "Studio");
 
     await page.getByRole("button", { name: "Se déconnecter" }).click();

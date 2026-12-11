@@ -172,6 +172,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **infra** : Colonne masque_le et masquage conditionnel des partages (migration 0010)
 - **api** : Route DELETE /partages/{jeton} (ligne 87)
 - **web** : Supprimer un lien inactif depuis Partages et l'onglet Partages d'un son (ligne 87)
+- **projets** : Accueil du studio, tableau de bord du dernier projet ou trois premiers pas
 
 ### Corrections
 
@@ -276,6 +277,8 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Écran 12 corrigé dans l'audit
 - **adr** : 0027, supprimer un lien le masque sans effacer ses écoutes
 - Écart M7e, recette RM-13 à RM-16, audit des écrans 11 et 14
+- Journal des modifications à jour
+- Accueil du studio dans l'audit et la recette (RM-17)
 
 ### Tests
 
@@ -298,6 +301,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **partages** : Parcours du proche qui revient sur un lien (écran 16)
 - **web** : Dates, pic et mois des cartes de l'écran 6
 - **partages** : En e2e, le lien désactivé se supprime et répond toujours au proche
+- **projets** : En e2e, l'accueil d'un studio vide propose trois premiers pas
 
 ### Intégration continue
 
