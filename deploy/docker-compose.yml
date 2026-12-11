@@ -12,6 +12,14 @@
 # relaie /v1 vers l'API).
 name: avant-premiere
 
+# Journaux tournants : 5 fichiers de 10 Mo par conteneur au plus
+# (durée de conservation bornée, docs/exploitation § 5).
+x-journaux: &journaux
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
 services:
   postgres:
     image: postgres:18.7-alpine
@@ -106,6 +114,7 @@ services:
 
   api:
     profiles: [app]
+    logging: *journaux
     image: avant-premiere/api:local
     restart: unless-stopped
     environment:
@@ -140,6 +149,7 @@ services:
 
   worker:
     profiles: [app]
+    logging: *journaux
     build: { context: .., dockerfile: apps/worker/Dockerfile }
     image: avant-premiere/worker:local
     restart: unless-stopped
@@ -167,6 +177,7 @@ services:
 
   web:
     profiles: [app]
+    logging: *journaux
     build: { context: .., dockerfile: apps/web/Dockerfile }
     image: avant-premiere/web:local
     restart: unless-stopped
