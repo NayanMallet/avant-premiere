@@ -31,9 +31,12 @@ export function routesArtistes(
   casDUsage: CasDUsage,
   contexte: ContexteRoutes,
 ): void {
-  routeDuContrat(application, contexte, "lireArtiste", async (requete) => {
+  routeDuContrat(application, contexte, "lireArtiste", async (requete, reponse) => {
     const { slug } = requete.params as ParametresChemin<"lireArtiste">;
-    return presenterArtiste(await casDUsage.lireArtiste.executer(slug as Slug));
+    const { jeton } = requete.query as ParametresRequete<"lireArtiste">;
+    // Vue d'un invité (écart M7g) : propre à ce lien, jamais en cache partagé.
+    if (jeton !== undefined) void reponse.header("cache-control", "private, no-store");
+    return presenterArtiste(await casDUsage.lireArtiste.executer(slug as Slug, jeton));
   });
 
   routeDuContrat(application, contexte, "listerSonsArtiste", async (requete) => {

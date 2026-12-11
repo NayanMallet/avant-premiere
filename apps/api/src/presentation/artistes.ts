@@ -1,5 +1,11 @@
 import type { CorpsReponse } from "../contrat/types.js";
-import type { Projet, SonPublie, UrlSignee, VueArtiste } from "@avant-premiere/core";
+import type {
+  PartageAvecToi,
+  Projet,
+  SonPublie,
+  UrlSignee,
+  VueArtiste,
+} from "@avant-premiere/core";
 
 type AvecPochette<T> = T & { readonly pochette: UrlSignee | null };
 
@@ -16,6 +22,9 @@ export function presenterArtiste(vue: VueArtiste): CorpsReponse<"lireArtiste", 2
     banniereUrl: vue.banniereUrl,
     liens: profil.liens.map((lien) => ({ ...lien })),
     prochaineSortie: vue.prochaineSortie,
+    ...(vue.partageAvecToi === undefined
+      ? {}
+      : { partageAvecToi: presenterPartageAvecToi(vue.partageAvecToi) }),
     liensHypermedia: {
       sons: { href: `/v1/artistes/${profil.slug}/sons` },
       projets: { href: `/v1/artistes/${profil.slug}/projets` },
@@ -23,11 +32,25 @@ export function presenterArtiste(vue: VueArtiste): CorpsReponse<"lireArtiste", 2
   };
 }
 
+function presenterPartageAvecToi(
+  partage: PartageAvecToi | null,
+): NonNullable<CorpsReponse<"lireArtiste", 200>["partageAvecToi"]> | null {
+  if (partage === null) return null;
+  return {
+    cible: partage.cible,
+    titre: partage.titre,
+    pochetteUrl: partage.pochette?.url ?? null,
+    partageLe: partage.partageLe.toISOString(),
+    expireLe: partage.expireLe?.toISOString() ?? null,
+  };
+}
+
 export function presenterSonPublic(
-  publie: AvecPochette<SonPublie>,
+  publie: AvecPochette<SonPublie> & { readonly ecoute: UrlSignee | null },
 ): CorpsReponse<"listerSonsArtiste", 200>["elements"][number] {
   return {
     pochetteUrl: publie.pochette?.url ?? null,
+    ecouteUrl: publie.ecoute?.url ?? null,
     id: publie.son.id,
     titre: publie.son.titre,
     dureeMs: publie.dureeMs,
