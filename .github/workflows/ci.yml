@@ -203,6 +203,19 @@ jobs:
       - name: Image du web
         run: docker build --file apps/web/Dockerfile --tag avant-premiere/web:ci .
 
+      # Vulnérabilités HIGH et CRITICAL corrigibles des trois images (M8, OWASP API8).
+      - name: Installer Trivy 0.77.0
+        run: |
+          curl -fsSL -o trivy.tgz https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  trivy.tgz" | sha256sum --check
+          tar xzf trivy.tgz trivy
+
+      - name: Analyse des images
+        run: |
+          for image in api worker web; do
+            ./trivy image --quiet --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "avant-premiere/$image:ci"
+          done
+
   commits:
     name: commits (Conventional Commits)
     if: github.event_name == 'pull_request'

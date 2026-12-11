@@ -1,0 +1,85 @@
+# Analyses de sécurité (M8, docs/securite/owasp-api-top-10.md) : secrets dans
+# l'historique, dépendances vulnérables, analyse statique du code. Les images
+# Docker sont analysées par Trivy dans le job « images » de ci.yml.
+name: Sécurité
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Une alerte publiée après la fusion doit se voir sans attendre une PR.
+  schedule:
+    - cron: "17 5 * * 1"
+
+concurrency:
+  group: securite-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: secrets (gitleaks, tout l'historique)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Binaire épinglé et vérifié par sa somme SHA-256, plutôt qu'une action tierce.
+      - name: Installer gitleaks 8.30.1
+        run: |
+          curl -fsSL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tgz" | sha256sum --check
+          tar xzf gitleaks.tgz gitleaks
+
+      - name: Aucun secret dans l'historique
+        run: ./gitleaks git --no-banner --redact --exit-code 1 .
+
+  dependances:
+    name: dépendances (pnpm audit, osv-scanner)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # Bloquant pour ce qui part en production ; les outils de développement
+      # sont suivis par osv-scanner ci-dessous et par Dependabot.
+      - name: Dépendances de production sans vulnérabilité connue
+        run: pnpm audit --prod
+
+      - name: Installer osv-scanner 2.7.1
+        run: |
+          curl -fsSL -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          echo "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  osv-scanner" | sha256sum --check
+          chmod +x osv-scanner
+
+      # Toutes les dépendances, développement compris : rapport sans blocage
+      # (les alertes acceptées sont listées dans le dossier OWASP, API10).
+      - name: Toutes les dépendances (rapport)
+        run: ./osv-scanner scan source --lockfile pnpm-lock.yaml || true
+
+  codeql:
+    name: analyse statique (CodeQL)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
