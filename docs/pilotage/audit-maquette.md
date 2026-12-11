@@ -22,14 +22,15 @@ de contrat.
 
 ## Cadre commun du studio (tous les écrans ordinateur)
 
-| Maquette                                                          | Application                                           | État |
-| ----------------------------------------------------------------- | ----------------------------------------------------- | ---- |
-| Menu : Projets, Sons, Partages, Sondages, Statistiques            | menu de la maquette, entrées Partages et Statistiques | ✅   |
-| « Projets récents » sous le menu, avec pochette                   | deux derniers projets avec pochette                   | ✅   |
-| Carte compte compacte (nom, Mon profil, réglages, thème)          | initiale, Mon profil, réglages, thème                 | ✅   |
-| Menu latéral sur toute la hauteur                                 | toute la hauteur                                      | ✅   |
-| Mini-lecteur en bas de page (son en cours, version, forme d'onde) | lecteur du studio (version, frise, ±10 s)             | ✅   |
-| Écran « Partages » : tous les liens de l'artiste                  | page Partages et « Créer un partage »                 | ✅   |
+| Maquette                                                          | Application                                                | État |
+| ----------------------------------------------------------------- | ---------------------------------------------------------- | ---- |
+| Menu : Projets, Sons, Partages, Sondages, Statistiques            | menu de la maquette, entrées Partages et Statistiques      | ✅   |
+| « Projets récents » sous le menu, avec pochette                   | deux derniers projets avec pochette                        | ✅   |
+| Carte compte compacte (nom, Mon profil, réglages, thème)          | initiale, Mon profil, réglages, thème                      | ✅   |
+| Menu latéral sur toute la hauteur                                 | toute la hauteur                                           | ✅   |
+| Mini-lecteur en bas de page (son en cours, version, forme d'onde) | lecteur du studio (version, frise, ±10 s)                  | ✅   |
+| Écran « Partages » : tous les liens de l'artiste                  | page Partages et « Créer un partage »                      | ✅   |
+| Arrivée sur le tableau de bord du projet (pas d'accueil vide)     | /studio ouvre le dernier projet ; sinon trois premiers pas | ✅   |
 
 ## Par écran
 
