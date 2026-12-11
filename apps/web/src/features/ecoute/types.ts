@@ -8,7 +8,6 @@ export type Ecoute = components["schemas"]["Ecoute"];
 export type Passage = components["schemas"]["Passage"];
 export type SuiviPartage = components["schemas"]["SuiviPartage"];
 export type SuiviSon = components["schemas"]["SuiviSon"];
-export type Sondage = components["schemas"]["Sondage"];
 export type Reprise = NonNullable<SuiviSon["reprise"]>;
 
 /** « Reprendre » sur l'écran 16 : le son à relancer et où. */

@@ -4,13 +4,17 @@ import { RouterLink } from "vue-router";
 
 import { useLien } from "../api/requetes";
 
+import InviteQuiRevient from "./InviteQuiRevient.vue";
 import LecteurEcoute from "./LecteurEcoute.vue";
 import LienIndisponible from "./LienIndisponible.vue";
 import ProjetPartage from "./ProjetPartage.vue";
 
-import type { PorteeAvis, SlugIndisponible } from "../types";
+import type { Depart, PorteeAvis, SlugIndisponible } from "../types";
 
-/** Ce qu'ouvre un lien de partage : le lecteur (écran 1), un projet (écran 5) ou l'écran 13. */
+/**
+ * Ce qu'ouvre un lien de partage : le lecteur (écran 1), un projet (écran 5),
+ * l'accueil de qui revient (écran 16) ou l'écran 13.
+ */
 const props = defineProps<{ jeton: string }>();
 defineSlots<{ avis?: (portee: PorteeAvis) => unknown }>();
 const lien = useLien(() => props.jeton);
@@ -31,6 +35,22 @@ const projet = computed(() => {
   const cible = etat.partage.cible;
   return "sons" in cible ? cible : undefined;
 });
+
+/** Qui revient sur un lien déjà écouté voit d'abord l'écran 16, jusqu'à ce qu'il en sorte. */
+const accueilQuitte = ref(false);
+const depart = ref<Depart>();
+
+const suivi = computed(() => {
+  const etat = lien.data.value;
+  if (etat?.etat !== "ouvert" || accueilQuitte.value) return;
+  const deja = etat.partage.suivi;
+  return deja?.sons.some(({ reprise }) => reprise !== null) === true ? deja : undefined;
+});
+
+function reprendre(choisi: Depart): void {
+  depart.value = choisi;
+  accueilQuitte.value = true;
+}
 
 function surIndisponible(slug: string): void {
   coupe.value = slug as SlugIndisponible;
@@ -59,11 +79,24 @@ function surIndisponible(slug: string): void {
     :nom-scene="lien.data.value.nomScene"
   />
 
+  <InviteQuiRevient
+    v-else-if="lien.data.value?.etat === 'ouvert' && suivi !== undefined"
+    :partage="lien.data.value.partage"
+    :suivi="suivi"
+    :sons="son === undefined ? (projet?.sons ?? []) : [son]"
+    :titre="son?.titre ?? projet?.titre ?? ''"
+    :libelle-tout="son === undefined ? 'Voir tout le projet' : 'Voir le son'"
+    @reprendre="reprendre"
+    @tout-voir="accueilQuitte = true"
+  />
+
   <LecteurEcoute
     v-else-if="lien.data.value?.etat === 'ouvert' && son !== undefined"
     :jeton="jeton"
     :partage="lien.data.value.partage"
     :son="son"
+    :reprise="depart?.reprise ?? undefined"
+    :demarrer="depart !== undefined"
     @indisponible="surIndisponible"
   >
     <template #avis="portee">
@@ -76,6 +109,7 @@ function surIndisponible(slug: string): void {
     :jeton="jeton"
     :partage="lien.data.value.partage"
     :projet="projet"
+    :depart="depart"
     @indisponible="surIndisponible"
   >
     <template #avis="portee">
