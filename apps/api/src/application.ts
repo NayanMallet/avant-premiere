@@ -67,6 +67,15 @@ export const LIMITES_PAR_DEFAUT: LimitesDebit = {
   },
 };
 
+/**
+ * Fuzzing du contrat (M7) : des milliers de requêtes par minute depuis une
+ * seule adresse ; les limites renforcées cacheraient tout le reste derrière des 429.
+ */
+export const LIMITES_FUZZING: LimitesDebit = {
+  globale: { max: 100_000, fenetreMs: 60_000 },
+  renforcees: {},
+};
+
 export interface OptionsApplication {
   readonly casDUsage: CasDUsage;
   readonly sondes: Sondes;

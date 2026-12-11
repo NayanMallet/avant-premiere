@@ -43,6 +43,11 @@ const schemaConfig = z.object({
         .optional(),
     ),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
+  /**
+   * « fuzzing » lève les limites de débit pour le fuzzing du contrat (M7,
+   * ADR 0029) ; jamais accepté en production.
+   */
+  API_LIMITES_DEBIT: z.enum(["normales", "fuzzing"]).default("normales"),
 });
 
 const OCTETS_CLE = 32;
@@ -64,6 +69,7 @@ export interface Config {
   readonly stockage: OptionsStockage;
   readonly niveauJournal: string;
   readonly cleChiffrementJetons: string;
+  readonly limitesDebit: "normales" | "fuzzing";
 }
 
 export function lireConfig(environnement: Record<string, string | undefined>): Config {
@@ -76,6 +82,11 @@ export function lireConfig(environnement: Record<string, string | undefined>): C
   if (cle === undefined && valeurs.NODE_ENV === "production") {
     throw new Error(
       "Configuration invalide :\n✖ CLE_CHIFFREMENT_JETONS est obligatoire en production.",
+    );
+  }
+  if (valeurs.API_LIMITES_DEBIT === "fuzzing" && valeurs.NODE_ENV === "production") {
+    throw new Error(
+      "Configuration invalide :\n✖ API_LIMITES_DEBIT=fuzzing est refusé en production.",
     );
   }
   return {
@@ -100,5 +111,6 @@ export function lireConfig(environnement: Record<string, string | undefined>): C
     },
     niveauJournal: valeurs.LOG_LEVEL,
     cleChiffrementJetons: cle ?? CLE_DE_DEVELOPPEMENT,
+    limitesDebit: valeurs.API_LIMITES_DEBIT,
   };
 }
