@@ -62,20 +62,23 @@ docker compose -f deploy/docker-compose.yml --env-file .env --profile app up -d 
 
 ## Commandes
 
-| Commande                                               | Effet                                                                                |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `pnpm verify`                                          | Tout ce que vérifie la CI : format, lint, typage, architecture, contrat, knip, tests |
-| `pnpm dev`                                             | API, worker et web en développement (rechargement à chaud)                           |
-| `pnpm migrer`                                          | Applique les migrations SQL de `packages/infra/drizzle`                              |
-| `pnpm test`                                            | Tests (Vitest) avec couverture                                                       |
-| `pnpm --filter @avant-premiere/infra test:integration` | Dépôts et migrations sur un vrai PostgreSQL (Testcontainers, Docker requis)          |
-| `pnpm --filter @avant-premiere/e2e e2e`                | Parcours Playwright et passe axe sur l'application lancée ([détails](tests/e2e))     |
-| `pnpm lint` · `pnpm format`                            | ESLint · Prettier                                                                    |
-| `pnpm contrat:lint`                                    | Spectral (règles OpenAPI, OWASP, règles maison) et Redocly                           |
-| `pnpm --filter @avant-premiere/contract bundle`        | Réassemble `packages/contract/openapi.yaml` après une modification de `openapi/`     |
-| `pnpm --filter @avant-premiere/contract build`         | Types TypeScript et documentation HTML (`packages/contract/dist/docs/index.html`)    |
-| `pnpm archi`                                           | Vérifie la règle des dépendances (dependency-cruiser)                                |
-| `pnpm changelog`                                       | Régénère `CHANGELOG.md` depuis les commits                                           |
+| Commande                                               | Effet                                                                                                          |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `pnpm verify`                                          | Tout ce que vérifie la CI : format, lint, typage, architecture, contrat, knip, tests                           |
+| `pnpm dev`                                             | API, worker et web en développement (rechargement à chaud)                                                     |
+| `pnpm migrer`                                          | Applique les migrations SQL de `packages/infra/drizzle`                                                        |
+| `pnpm test`                                            | Tests (Vitest) avec couverture                                                                                 |
+| `pnpm --filter @avant-premiere/infra test:integration` | Dépôts et migrations sur un vrai PostgreSQL (Testcontainers, Docker requis)                                    |
+| `pnpm --filter @avant-premiere/e2e e2e`                | Parcours Playwright et passe axe sur l'application lancée ([détails](tests/e2e))                               |
+| `pnpm lint` · `pnpm format`                            | ESLint · Prettier                                                                                              |
+| `pnpm contrat:lint`                                    | Spectral (règles OpenAPI, OWASP, règles maison) et Redocly                                                     |
+| `pnpm --filter @avant-premiere/contract bundle`        | Réassemble `packages/contract/openapi.yaml` après une modification de `openapi/`                               |
+| `pnpm --filter @avant-premiere/contract build`         | Types TypeScript et documentation HTML (`packages/contract/dist/docs/index.html`)                              |
+| `pnpm archi`                                           | Vérifie la règle des dépendances (dependency-cruiser)                                                          |
+| `pnpm changelog`                                       | Régénère `CHANGELOG.md` depuis les commits                                                                     |
+| `pnpm fuzz`                                            | Fuzzing Schemathesis du contrat contre une API lancée avec `API_LIMITES_DEBIT=fuzzing` ([détails](tests/fuzz)) |
+| `pnpm charge`                                          | Charge k6 (k6 requis ; API et worker lancés) ([détails](docs/performance/README.md))                           |
+| `pnpm demo`                                            | Sème un compte et des données de démonstration par l'API (worker lancé)                                        |
 
 ## Structure
 
@@ -94,8 +97,12 @@ packages/
                  règles Spectral, table v1.1 en CSV, test de conformité, types
   tooling/       presets partagés : tsconfig, ESLint, Prettier, Vitest
 tests/e2e/       parcours Playwright et passe d'accessibilité axe
-deploy/          docker compose (services, et profil app : API, worker et web)
-docs/            adr/, architecture/, pilotage/
+tests/fuzz/      fuzzing Schemathesis du contrat
+tests/charge/    scénario de charge k6 (écoutes)
+deploy/          docker compose (services, et profil app : API, worker et web),
+                 demo/ (données de démonstration)
+docs/            adr/, architecture/, pilotage/, securite/, performance/,
+                 rgpd/, exploitation/, recette/, certification/
 ```
 
 ## Références
