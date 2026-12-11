@@ -63,3 +63,27 @@ export function useSondagesOuverts() {
       appeler(client.GET("/sondages", { params: { query: { statut: "ouvert", limit: 50 } } })),
   });
 }
+
+/** GET /partages (ligne 56) : tous les liens de l'artiste, les plus récents d'abord. */
+export function useTousLesPartages() {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: [...clesPartages.tout, "liste"] as const,
+    queryFn: () => appeler(client.GET("/partages", { params: { query: { limit: 50 } } })),
+  });
+}
+
+/** GET /sons et GET /projets (lignes 30 et 44) : de quoi nommer les liens et en créer un. */
+export function useCiblesDuStudio() {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: ["partages", "cibles"] as const,
+    queryFn: async () => {
+      const [sons, projets] = await Promise.all([
+        appeler(client.GET("/sons", { params: { query: { limit: 50 } } })),
+        appeler(client.GET("/projets", { params: { query: { limit: 50 } } })),
+      ]);
+      return { sons: sons.elements, projets: projets.elements };
+    },
+  });
+}

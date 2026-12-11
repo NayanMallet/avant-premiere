@@ -378,6 +378,7 @@ describe("GET /v1/versions/{id} pour un proche (ligne 39, écart M5k)", () => {
     const lue = await requete("GET", `/v1/versions/${avecOnde.id}`, undefined, { invite });
     expect(lue.statusCode).toBe(200);
     expect(lue.json<{ formeOndeUrl: string }>().formeOndeUrl).toContain("formes/brume.json");
+    expect(lue.json<{ ecouteUrl: string | null }>().ecouteUrl).toBeNull();
     verifierContrat("lireVersion", lue);
 
     const horsLien = await requete("GET", `/v1/versions/${principale.id}`, undefined, { invite });

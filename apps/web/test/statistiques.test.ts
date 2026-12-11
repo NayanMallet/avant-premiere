@@ -1,5 +1,14 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/vue";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  couleurChaleur,
+  ilYA,
+  lectureComparaison,
+  lecturesParBarre,
+  nomAuteur,
+  pastille,
+} from "@/features/statistiques/format";
 
 import { COMPTE, monterApplication } from "./outils";
 
@@ -96,6 +105,45 @@ function tuile(nom: string): HTMLElement {
   return valeur;
 }
 
+describe("calculs de l'écran 3", () => {
+  it("dit l'ancienneté d'un commentaire", () => {
+    const maintenant = new Date("2026-12-11T12:00:00Z");
+    const avant = (ms: number) => new Date(maintenant.getTime() - ms);
+    expect(ilYA(avant(10_000), maintenant)).toBe("à l’instant");
+    expect(ilYA(avant(5 * 60_000), maintenant)).toBe("il y a 5 min");
+    expect(ilYA(avant(5 * 3_600_000), maintenant)).toBe("il y a 5 h");
+    expect(ilYA(avant(30 * 3_600_000), maintenant)).toBe("hier");
+    expect(ilYA(avant(3 * 86_400_000), maintenant)).toBe("il y a 3 j");
+  });
+
+  it("colore selon les réécoutes et regroupe les lectures par barre", () => {
+    expect(couleurChaleur(0)).toContain("var(--chaleur-1) 0%");
+    expect(couleurChaleur(1)).toContain("var(--chaleur-2) 100%");
+    expect(lecturesParBarre([1, 5, 2, 0], 1000, 4000, 2)).toEqual([5, 2]);
+  });
+
+  it("résume la comparaison des versions", () => {
+    const mix = (libelle: string, votes: number, taux: number | null) => ({
+      libelle,
+      votes,
+      tauxEcouteComplete: taux,
+    });
+    expect(lectureComparaison([mix("Mix 1", 2, 0.5), mix("Mix 2", 2, 0.6)])).toBeUndefined();
+    expect(lectureComparaison([mix("Mix 1 · basse", 3, 0.84), mix("Mix 2", 1, 0.79)])).toBe(
+      "Mix 1 mène : 75 % des votes et 5 points d’écoute complète en plus.",
+    );
+    expect(lectureComparaison([mix("Mix 1", 3, 0.7), mix("Mix 2", 1, 0.79)])).toMatch(
+      /9 points d’écoute complète en moins/u,
+    );
+    expect(lectureComparaison([mix("Mix 1", 3, 0.7), mix("Mix 2", 1, 0.7)])).toMatch(/égale/u);
+    expect(lectureComparaison([mix("Mix 1", 3, null), mix("Mix 2", 1, 0.7)])).toBe(
+      "Mix 1 mène : 75 % des votes.",
+    );
+    expect(pastille("Léa")).toEqual(pastille("Léa"));
+    expect(nomAuteur({ prenom: null, anonyme: false })).toBe("Un proche");
+  });
+});
+
 describe("Écran 3 : les statistiques d'un son", () => {
   it("montre les chiffres de toutes les versions, le pic et les données en tableau", async () => {
     await monterApplication(`/sons/${ID_SON}/statistiques`, api([]));
@@ -109,8 +157,8 @@ describe("Écran 3 : les statistiques d'un son", () => {
       expect(tuile("Réécoutes").textContent).toBe("7");
     });
     expect(screen.queryByText("Pas encore assez d’écoutes pour conclure.")).toBeNull();
-    expect(screen.getByText(/Passage le plus réécouté/u).parentElement?.textContent).toMatch(
-      /0:00 – 0:15 · 4 lectures/u,
+    expect(screen.getByText(/Passage le plus réécouté :/u).parentElement?.textContent).toMatch(
+      /0:00 – 0:15\s+· 4 lectures/u,
     );
     const donnees = screen.getByRole("table");
     expect(within(donnees).getAllByRole("row").length).toBeGreaterThan(1);
@@ -118,6 +166,72 @@ describe("Écran 3 : les statistiques d'un son", () => {
     const comparaison = screen.getByRole("region", { name: "Comparer les versions" });
     const enTete = within(comparaison).getByText("En tête");
     expect(enTete.closest("li")?.textContent).toMatch(/Mix 2/u);
+    expect(within(comparaison).getByText(/Mix 2 mène : 80 % des votes/u)).toBeDefined();
+  });
+
+  it("liste les commentaires, le projet d'où l'on vient et les liens actifs", async () => {
+    await monterApplication(`/sons/${ID_SON}/statistiques`, {
+      ...api([]),
+      [`GET /sons/${ID_SON}/commentaires`]: () => ({
+        statut: 200,
+        corps: {
+          elements: [
+            {
+              id: "c_01m9fhpmnxen99ac0qmjxvr9d2",
+              sonId: ID_SON,
+              versionId: MIX2,
+              auteur: { prenom: "Hugo", anonyme: false },
+              positionMs: 20_000,
+              texte: "Le refrain !",
+              creeLe: "2026-12-09T08:00:00Z",
+            },
+            {
+              id: "c_01m9fhpmnxen99ac0qmjxvr9d1",
+              sonId: ID_SON,
+              versionId: PRINCIPALE,
+              auteur: { prenom: null, anonyme: true },
+              positionMs: 5000,
+              texte: "Belle intro.",
+              creeLe: "2026-12-09T08:00:00Z",
+            },
+          ],
+          visiblesApresTonAvis: false,
+        },
+      }),
+      [`GET /sons/${ID_SON}/projets`]: () => ({
+        statut: 200,
+        corps: {
+          elements: [
+            {
+              id: "p_01m9fhpmnxen99ac0d589mj9z0",
+              type: "ep",
+              titre: "Avant l’aube",
+              decision: "retenu",
+            },
+          ],
+        },
+      }),
+      "GET /partages": () => ({
+        statut: 200,
+        corps: { elements: [], pagination: { page: 1, limit: 1, total: 3 } },
+      }),
+    });
+
+    const liste = await screen.findByRole("region", { name: /Commentaires/u });
+    const boutons = await within(liste).findAllByRole("button");
+    expect(boutons.map((bouton) => bouton.getAttribute("aria-label"))).toEqual([
+      "Anonyme à 5 s : Belle intro.",
+      "Hugo à 20 s : Le refrain !",
+    ]);
+    expect(await screen.findByRole("link", { name: "Avant l’aube" })).toBeDefined();
+    expect(await screen.findByText(/3 liens actifs/u)).toBeDefined();
+    const [, hugo] = boutons;
+    if (hugo === undefined) throw new Error("Commentaire de Hugo absent.");
+    await fireEvent.focus(hugo);
+    await fireEvent.update(screen.getByRole("combobox", { name: "Afficher" }), PRINCIPALE);
+    await waitFor(() => {
+      expect(within(liste).getAllByRole("button")).toHaveLength(1);
+    });
   });
 
   it("filtre sur une version et prévient sous 5 proches (R21)", async () => {
@@ -130,5 +244,46 @@ describe("Écran 3 : les statistiques d'un son", () => {
     await waitFor(() => {
       expect(tuile("Réécoutes").textContent).toBe("5");
     });
+  });
+
+  it("écoute le pic puis une autre version dans le lecteur du studio", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      this.dispatchEvent(new Event("play"));
+      return Promise.resolve();
+    });
+    const version = (id: string) => ({
+      statut: 200,
+      corps: {
+        id,
+        sonId: ID_SON,
+        libelle: "Mix",
+        principale: id === PRINCIPALE,
+        statut: "pret",
+        dureeMs: 30_000,
+        formeOndeUrl: null,
+        ecouteUrl: `https://stockage.test/${id}.m4a`,
+        ajouteeLe: "2026-12-10T08:00:00Z",
+      },
+    });
+    await monterApplication(`/sons/${ID_SON}/statistiques`, {
+      ...api([]),
+      [`GET /versions/${PRINCIPALE}`]: () => version(PRINCIPALE),
+      [`GET /versions/${MIX2}`]: () => version(MIX2),
+    });
+
+    await fireEvent.click(await screen.findByRole("button", { name: /Écouter le pic/u }));
+    const lecteur = await screen.findByRole("region", { name: "Lecteur" });
+    expect(await within(lecteur).findByRole("button", { name: "Pause" })).toBeDefined();
+    expect(lecteur.querySelector("audio")?.src).toBe(`https://stockage.test/${PRINCIPALE}.m4a`);
+
+    await fireEvent.update(within(lecteur).getByRole("combobox", { name: "Version" }), MIX2);
+    await waitFor(() => {
+      expect(lecteur.querySelector("audio")?.src).toBe(`https://stockage.test/${MIX2}.m4a`);
+    });
+    await fireEvent.click(within(lecteur).getByRole("button", { name: "Fermer le lecteur" }));
+    expect(screen.queryByRole("region", { name: "Lecteur" })).toBeNull();
+    vi.restoreAllMocks();
   });
 });

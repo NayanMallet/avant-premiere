@@ -24,6 +24,9 @@
   --color-primary-text: var(--primary-text);
   --color-primary-soft: var(--primary-soft);
   --color-success-text: var(--success-text);
+  --color-chaleur-0: var(--chaleur-0);
+  --color-chaleur-1: var(--chaleur-1);
+  --color-chaleur-2: var(--chaleur-2);
   --color-success-soft: var(--success-soft);
   --color-danger-text: var(--danger-text);
   --color-danger-soft: var(--danger-soft);

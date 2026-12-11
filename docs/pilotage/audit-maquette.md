@@ -17,18 +17,18 @@ de contrat.
 | Pas d'image pour un projet                                                        | ✅   |
 | Pas de recadrage ni de zoom à l'import d'une image                                | ✅   |
 | Écran Bibliothèque absent (Q11)                                                   | ✅   |
-| Statistiques loin de la maquette                                                  | ⬜   |
+| Statistiques loin de la maquette                                                  | ✅   |
 
 ## Cadre commun du studio (tous les écrans ordinateur)
 
-| Maquette                                                          | Application                                | État |
-| ----------------------------------------------------------------- | ------------------------------------------ | ---- |
-| Menu : Projets, Sons, Partages, Sondages, Statistiques            | Accueil, Projets, Sons, Importer, Sondages | ⬜   |
-| « Projets récents » sous le menu, avec pochette                   | absent                                     | ⬜   |
-| Carte compte compacte (nom, Mon profil, réglages, thème)          | carte haute avec trois boutons             | ⬜   |
-| Menu latéral sur toute la hauteur                                 | s'arrête à 900 px                          | ⬜   |
-| Mini-lecteur en bas de page (son en cours, version, forme d'onde) | absent                                     | ⬜   |
-| Écran « Partages » : tous les liens de l'artiste                  | absent                                     | ⬜   |
+| Maquette                                                          | Application                                           | État |
+| ----------------------------------------------------------------- | ----------------------------------------------------- | ---- |
+| Menu : Projets, Sons, Partages, Sondages, Statistiques            | menu de la maquette, entrées Partages et Statistiques | ✅   |
+| « Projets récents » sous le menu, avec pochette                   | deux derniers projets avec pochette                   | ✅   |
+| Carte compte compacte (nom, Mon profil, réglages, thème)          | initiale, Mon profil, réglages, thème                 | ✅   |
+| Menu latéral sur toute la hauteur                                 | toute la hauteur                                      | ✅   |
+| Mini-lecteur en bas de page (son en cours, version, forme d'onde) | lecteur du studio (version, frise, ±10 s)             | ✅   |
+| Écran « Partages » : tous les liens de l'artiste                  | page Partages et « Créer un partage »                 | ✅   |
 
 ## Par écran
 
@@ -36,7 +36,7 @@ de contrat.
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
 | 1 · Écoute invité             | pochette réelle ; nom du projet sous l'artiste ; description des versions                                                                                                                                                                                         | 🟡   |
 | 2 · Tableau de bord du projet | boutons Importer, Nouveau sondage, Partager (fenêtre) ; pochettes et lecture dans le classement ; barres d'écoute complète ; pastilles de décision ; tracklist ordonnable ; suggestion                                                                            | ⬜   |
-| 3 · Statistiques du son       | pochette ; chiffres dans l'en-tête ; vraie forme d'onde colorée par réécoutes ; avatars des commentaires sur la frise ; sections ; courbe de rétention avec axes ; carte du pic avec « Écouter » ; liste des commentaires ; comparaison des versions avec lecture | ⬜   |
+| 3 · Statistiques du son       | pochette ; chiffres dans l'en-tête ; vraie forme d'onde colorée par réécoutes ; avatars des commentaires sur la frise ; sections ; courbe de rétention avec axes ; carte du pic avec « Écouter » ; liste des commentaires ; comparaison des versions avec lecture | ✅   |
 | 5 · Projet partagé            | pochettes ✅ ; bandeau d'anonymat « Changer » ; nombre de commentaires par son ; carte du sondage ; mini-lecteur flottant                                                                                                                                         | 🟡   |
 | 6 · Sons                      | pochettes ✅ ; EP et albums dans la liste avec leurs sons ; regroupement par mois ; forme d'onde et pic ; chiffres (écoutes, commentaires, écoute complète) ; filtres Tout, Sons, EP, Albums                                                                      | 🟡   |
 | 9 · Modifier un son           | écran plein sans menu, barre du haut ; onglet Versions : écoute comparée                                                                                                                                                                                          | ⬜   |

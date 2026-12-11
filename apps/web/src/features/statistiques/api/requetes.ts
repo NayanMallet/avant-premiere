@@ -53,3 +53,54 @@ export function useComparaison(id: MaybeRefOrGetter<string>) {
     ...TOUJOURS_RELIRE,
   });
 }
+
+/** GET /sons/{id}/commentaires (ligne 66) : l'artiste voit tous les avis, marqués sur la timeline. */
+export function useCommentairesDuSon(id: MaybeRefOrGetter<string>) {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: computed(() => ["statistiques", "commentaires", toValue(id)] as const),
+    queryFn: () =>
+      appeler(
+        client.GET("/sons/{id}/commentaires", {
+          params: { path: { id: toValue(id) }, query: { limit: 100 } },
+        }),
+      ),
+    retry: false,
+    ...TOUJOURS_RELIRE,
+  });
+}
+
+/** GET /sons/{id}/projets (ligne 35) : le projet vers lequel revenir. */
+export function useProjetsDuSon(id: MaybeRefOrGetter<string>) {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: computed(() => ["statistiques", "projets", toValue(id)] as const),
+    queryFn: () =>
+      appeler(client.GET("/sons/{id}/projets", { params: { path: { id: toValue(id) } } })),
+    retry: false,
+  });
+}
+
+/** GET /partages?cible_id=&actif=true (ligne 56) : combien de liens donnent encore accès au son. */
+export function useLiensActifs(id: MaybeRefOrGetter<string>) {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: computed(() => ["statistiques", "liens", toValue(id)] as const),
+    queryFn: () =>
+      appeler(
+        client.GET("/partages", {
+          params: { query: { cible_type: "son", cible_id: toValue(id), actif: true, limit: 1 } },
+        }),
+      ),
+    retry: false,
+  });
+}
+
+/** GET /sons (ligne 30) : les sons dont on peut lire les statistiques. */
+export function useSonsPourStatistiques() {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: ["statistiques", "sons"] as const,
+    queryFn: () => appeler(client.GET("/sons", { params: { query: { limit: 50 } } })),
+  });
+}

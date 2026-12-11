@@ -141,6 +141,17 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **api** : Suivi du proche à l'ouverture d'un lien (ligne 57)
 - **web** : Reprendre une écoute là où elle s'était arrêtée
 - **ecoutes** : Écran 16, accueillir le proche qui revient
+- **statistiques** : Timeline vivante au plus près de la maquette
+- **statistiques** : Commentaires et comparaison de l'écran 3
+- **statistiques** : En-tête et mise en page de l'écran 3
+- **versions** : L'artiste écoute ses versions depuis le studio
+- **contrat** : URL d'écoute d'une version pour l'artiste (ligne 39)
+- **api** : URL d'écoute d'une version pour l'artiste (ligne 39)
+- **web** : Lecteur du studio en bas de page
+- **statistiques** : Écouter le pic et chaque version (écran 3)
+- **web** : Menu du studio de la maquette
+- **partages** : Page Partages du studio
+- **statistiques** : Page Statistiques du studio
 
 ### Corrections
 
@@ -172,6 +183,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : Garder les tracés d'icônes privés au composant
 - **web** : Partager les libellés de visibilité et de genre
 - **web** : Retirer la borne d'image devenue inutile
+- **web** : Partager la forme d'onde entre l'écoute et les statistiques
 
 ### Documentation
 
@@ -230,6 +242,10 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Fiche d'anomalie A-007
 - Audit écran par écran de la maquette
 - Écran 16, écarts M7a-M7b et recette RM-01 à RM-06
+- Journal des versions, écran 16 et pochettes
+- **adr** : 0024, le suivi du proche joint à l'ouverture du lien
+- **adr** : L'artiste écoute ses versions dans le studio
+- Audit, écart M7c et recette du studio
 
 ### Tests
 

@@ -25,6 +25,10 @@
   --primary-text: #ffc27a;
   --primary-soft: rgb(255 179 92 / 0.14);
   --success-text: #7ee2b8;
+  /* Échelle des réécoutes (écran 3) : peu, souvent, beaucoup rejoué. */
+  --chaleur-0: #707ca0;
+  --chaleur-1: #a880e6;
+  --chaleur-2: #ffb35c;
   --success-soft: rgb(126 226 184 / 0.14);
   --success-line: rgb(126 226 184 / 0.38);
   --danger-text: #ff9c94;
@@ -53,6 +57,9 @@
   --primary-text: #9a4a00;
   --primary-soft: rgb(255 150 40 / 0.16);
   --success-text: #0e7a4d;
+  --chaleur-0: #868da6;
+  --chaleur-1: #6e3fbf;
+  --chaleur-2: #7c3b00;
   --success-soft: rgb(16 150 100 / 0.12);
   --success-line: rgb(16 150 100 / 0.36);
   --danger-text: #b3261e;

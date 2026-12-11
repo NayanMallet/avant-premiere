@@ -78,6 +78,7 @@ export function presenterVersion(detail: VersionDetaillee): CorpsReponse<"lireVe
     statut: version.statut,
     dureeMs: version.dureeMs,
     formeOndeUrl: detail.formeOnde?.url ?? null,
+    ecouteUrl: detail.ecoute?.url ?? null,
     ajouteeLe: version.ajouteeLe.toISOString(),
   };
 }

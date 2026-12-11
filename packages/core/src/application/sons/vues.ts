@@ -55,17 +55,22 @@ export interface VersionDetaillee {
   readonly version: Version;
   readonly principale: boolean;
   readonly formeOnde: UrlSignee | null;
+  /**
+   * Le fichier d'écoute, pour l'artiste seul (écran 3, mini-lecteur du studio) :
+   * un proche passe toujours par une écoute comptée (lignes 61 à 64, R10).
+   */
+  readonly ecoute: UrlSignee | null;
 }
 
 export async function detaillerVersion(
   stockage: StockageFichiers,
   version: Version,
   son: Son,
+  proprietaire: boolean,
 ): Promise<VersionDetaillee> {
-  return {
-    version,
-    principale: version.id === son.versionPrincipaleId,
-    formeOnde:
-      version.cleFormeOnde === null ? null : await stockage.urlSignee(version.cleFormeOnde),
-  };
+  const [formeOnde, ecoute] = await Promise.all([
+    version.cleFormeOnde === null ? null : stockage.urlSignee(version.cleFormeOnde),
+    proprietaire && version.cleEcoute !== null ? stockage.urlSignee(version.cleEcoute) : null,
+  ]);
+  return { version, principale: version.id === son.versionPrincipaleId, formeOnde, ecoute };
 }
