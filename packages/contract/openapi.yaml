@@ -2644,7 +2644,8 @@ paths:
       operationId: lireVersion
       summary: Lire une version
       description: |-
-        Le client interroge cette ressource pendant le traitement.
+        Le client interroge cette ressource pendant le traitement. `ecouteUrl` n'est rempli que pour
+        l'artiste : un proche écoute par une écoute comptée (lignes 61 à 64).
 
         **Qui :** qui a accès. Session, jeton d'invité, ou personne pour un son public.
 
@@ -2686,6 +2687,7 @@ paths:
                 statut: pret
                 dureeMs: 192000
                 formeOndeUrl: https://media.avant-premiere.example/formes/v_01jfq8m4w6x2t9r3k5n7p00022.json
+                ecouteUrl: https://media.avant-premiere.example/ecoutes/v_01jfq8m4w6x2t9r3k5n7p00022.m4a?signature=3f9a
                 ajouteeLe: '2026-12-06T18:20:00+01:00'
         '404':
           $ref: '#/components/responses/RessourceIntrouvable'
@@ -2743,6 +2745,7 @@ paths:
                 statut: pret
                 dureeMs: 192000
                 formeOndeUrl: https://media.avant-premiere.example/formes/v_01jfq8m4w6x2t9r3k5n7p00022.json
+                ecouteUrl: https://media.avant-premiere.example/ecoutes/v_01jfq8m4w6x2t9r3k5n7p00022.m4a?signature=3f9a
                 ajouteeLe: '2026-12-06T18:20:00+01:00'
         '400':
           $ref: '#/components/responses/RequeteIllisible'
@@ -8757,6 +8760,7 @@ components:
         - statut
         - dureeMs
         - formeOndeUrl
+        - ecouteUrl
         - ajouteeLe
       properties:
         id:
@@ -8781,6 +8785,13 @@ components:
             - string
             - 'null'
           description: Forme d'onde (JSON audiowaveform), URL signée.
+          format: uri
+          maxLength: 2048
+        ecouteUrl:
+          type:
+            - string
+            - 'null'
+          description: Fichier d'écoute (AAC), URL signée de 5 minutes, pour l'artiste seul (écran 3, lecteur du studio). null pour un proche, qui écoute par une écoute comptée (lignes 61 à 64), ou tant que la version n'est pas prête.
           format: uri
           maxLength: 2048
         ajouteeLe:

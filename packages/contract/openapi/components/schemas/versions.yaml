@@ -109,6 +109,7 @@ Version:
     - statut
     - dureeMs
     - formeOndeUrl
+    - ecouteUrl
     - ajouteeLe
   properties:
     id:
@@ -133,6 +134,16 @@ Version:
         - string
         - "null"
       description: Forme d'onde (JSON audiowaveform), URL signée.
+      format: uri
+      maxLength: 2048
+    ecouteUrl:
+      type:
+        - string
+        - "null"
+      description:
+        Fichier d'écoute (AAC), URL signée de 5 minutes, pour l'artiste seul (écran 3, lecteur du
+        studio). null pour un proche, qui écoute par une écoute comptée (lignes 61 à 64), ou tant que
+        la version n'est pas prête.
       format: uri
       maxLength: 2048
     ajouteeLe:
