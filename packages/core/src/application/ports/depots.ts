@@ -160,6 +160,8 @@ export interface DepotEcoutes {
     tri: TriBibliotheque,
     page: Page,
   ): Promise<PageDe<ElementBibliotheque>>;
+  /** Les écoutes de cette personne par ce lien, des plus anciennes aux plus récentes (écran 16). */
+  duVotant(partageId: IdPartage, votant: Votant): Promise<readonly Ecoute[]>;
 }
 
 /** Résultat d'un envoi de segment : nouveau, ou déjà reçu (avec ce qui l'avait été). */
@@ -208,6 +210,8 @@ export interface DepotCommentaires {
   ): Promise<readonly Commentaire[]>;
   /** R4 : a-t-il déjà commenté ce son ? */
   aCommente(sonId: IdSon, votant: Votant): Promise<boolean>;
+  /** Combien de commentaires cette personne a laissés sur chacun de ces sons (écran 16). */
+  compterDuVotant(sonIds: readonly IdSon[], votant: Votant): Promise<ReadonlyMap<IdSon, number>>;
 }
 
 /** Une ligne de l'écran 14 : le sondage et son nombre de votants. */
