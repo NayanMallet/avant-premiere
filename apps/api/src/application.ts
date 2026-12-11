@@ -43,6 +43,12 @@ import type {
 const PREFIXE_VERSION = "/v1";
 /** Un corps JSON de l'API tient en quelques kilo-octets (OWASP API4). */
 const TAILLE_CORPS_MAX_OCTETS = 16 * 1024;
+/**
+ * Une requête reçue en entier en 5 minutes au plus (OWASP API4) : Fastify n'en
+ * fixe aucune, un client lent garderait une connexion ouverte sans fin. Cinq
+ * minutes laissent passer un fichier audio de 200 Mo sur une connexion modeste.
+ */
+export const DELAI_REQUETE_MAX_MS = 5 * 60_000;
 
 export interface LimitesDebit {
   /** Toutes les routes, par adresse IP. */
@@ -93,13 +99,6 @@ export interface OptionsApplication {
   readonly derriereProxy?: boolean;
 }
 
-/** Données personnelles et secrets jamais écrits dans les journaux. */
-export const CHAMPS_MASQUES = [
-  "req.headers.cookie",
-  "req.headers.authorization",
-  'res.headers["set-cookie"]',
-];
-
 async function enregistrerPlugins(
   application: FastifyInstance,
   options: OptionsApplication,
@@ -139,6 +138,7 @@ export async function construireApplication(options: OptionsApplication): Promis
     logger: options.journal ?? false,
     genReqId: () => randomUUID(),
     bodyLimit: TAILLE_CORPS_MAX_OCTETS,
+    requestTimeout: DELAI_REQUETE_MAX_MS,
     trustProxy: options.derriereProxy ?? false,
     // Les chemins du contrat sont sensibles à la casse et sans barre finale. Un
     // paramètre de chemin trop long est validé comme les autres (404), pas

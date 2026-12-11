@@ -1,9 +1,10 @@
 import { verifierOutilsAudio } from "@avant-premiere/infra";
 
-import { CHAMPS_MASQUES, construireApplication, LIMITES_FUZZING } from "./application.js";
+import { construireApplication, LIMITES_FUZZING } from "./application.js";
 import { composer } from "./composition.js";
 import { lireConfig } from "./config.js";
 import { chargerContrat } from "./contrat/contrat.js";
+import { configurerJournal } from "./journal.js";
 
 /** Point d'entrée de l'API : configuration, composition, écoute, arrêt propre. */
 const config = lireConfig(process.env);
@@ -17,7 +18,7 @@ const application = await construireApplication({
   originesAutorisees: config.originesAutorisees,
   ...(config.limitesDebit === "fuzzing" ? { limites: LIMITES_FUZZING } : {}),
   derriereProxy: config.environnement === "production",
-  journal: { level: config.niveauJournal, redact: CHAMPS_MASQUES },
+  journal: configurerJournal(config.niveauJournal),
 });
 
 async function arreter(signal: string): Promise<void> {
