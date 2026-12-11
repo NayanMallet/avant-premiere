@@ -87,6 +87,22 @@ describe("chemins et méthodes", () => {
     expect(reponse.headers["content-type"]).toContain("application/problem+json");
   });
 
+  it("404 pour les opérations V2 documentées mais non exposées (OWASP API9)", async () => {
+    const { application } = await creerApi();
+
+    const essais = [
+      { method: "POST", url: "/v1/abonnements" },
+      { method: "GET", url: "/v1/comptes/moi/notifications" },
+      { method: "GET", url: "/v1/comptes/moi/sessions" },
+      { method: "GET", url: "/v1/sons/so_01jfq8m4w6x2t9r3k5n7p00012/telechargement" },
+      { method: "POST", url: "/v1/soirees-ecoute" },
+    ] as const;
+    for (const essai of essais) {
+      const reponse = await application.inject({ ...essai, headers: { origin: ORIGINE_WEB } });
+      expect(reponse.statusCode, `${essai.method} ${essai.url}`).toBe(404);
+    }
+  });
+
   it("405 methode-non-autorisee, avec l'en-tête Allow", async () => {
     const { application } = await creerApi();
 
