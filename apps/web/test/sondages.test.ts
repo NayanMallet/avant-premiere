@@ -93,6 +93,8 @@ function api(surcharges: ApiSimulee = {}): ApiSimulee {
         pagination: { page: 1, limit: 50, total: 1 },
       },
     }),
+    [`GET /sons/${ID_SON}`]: () => ({ statut: 200, corps: { id: ID_SON, titre: "Minuit" } }),
+    [`GET /versions/${MIX1}`]: () => ({ statut: 200, corps: { id: MIX1, sonId: ID_SON } }),
     [`GET /sons/${ID_SON}/versions`]: () => ({
       statut: 200,
       corps: {
@@ -118,6 +120,13 @@ describe("Écran 14 : les sondages de l'artiste", () => {
     expect(await within(resultatsOuvert).findByText("62 %")).toBeDefined();
     expect(within(resultatsOuvert).getByText("· en tête")).toBeDefined();
     expect(within(resultatsOuvert).getByText("extrait 1:52–2:14")).toBeDefined();
+    expect(
+      (
+        await screen.findByRole("link", {
+          name: "Statistiques du son de « Quel mix préfères-tu ? »",
+        })
+      ).getAttribute("href"),
+    ).toBe(`/sons/${ID_SON}/statistiques`);
 
     await fireEvent.click(screen.getByRole("button", { name: /^Clos/u }));
     await waitFor(() => {

@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Avant-première
-  version: 1.1.0
+  version: 1.2.0
   summary: Faire écouter ses sons inédits à ses proches, puis décider quoi sortir.
   description: |
     Avant-première permet à un artiste de faire écouter ses sons inédits à ses proches
@@ -10,7 +10,7 @@ info:
 
     Ce document est le **contrat** de l'API : il est écrit avant le code, et le code
     est vérifié contre lui (validation des requêtes, sérialisation des réponses, tests).
-    Il reprend la table des points d'entrée v1.1 du 9 décembre 2026.
+    Il reprend la table des points d'entrée v1.2 du 11 décembre 2026.
 
     ## Conventions
 

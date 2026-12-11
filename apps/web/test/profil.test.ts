@@ -48,6 +48,30 @@ function api(): { routes: ApiSimulee; envois: unknown[] } {
     }),
     "GET /artistes/lea-nova": () => ({ statut: 200, corps: ARTISTE }),
     "GET /artistes/lea-nova/sons": () => ({ statut: 200, corps: SONS }),
+    "GET /sons": () => ({
+      statut: 200,
+      corps: {
+        elements: [{ apercu: { ecoutes: 12 } }, { apercu: { ecoutes: 30 } }],
+        pagination: { page: 1, limit: 50, total: 2 },
+      },
+    }),
+    "GET /projets": () => ({
+      statut: 200,
+      corps: {
+        elements: [
+          { id: "p_1", type: "ep", titre: "Avant l’aube", sons: 6, pochetteUrl: null },
+          { id: "p_2", type: "album", titre: "Rive gauche", sons: 3, pochetteUrl: null },
+        ],
+        pagination: { page: 1, limit: 50, total: 2 },
+      },
+    }),
+    "GET /partages": () => ({
+      statut: 200,
+      corps: {
+        elements: [{ statut: "actif", cible: { type: "projet", id: "p_1" } }],
+        pagination: { page: 1, limit: 50, total: 1 },
+      },
+    }),
     "PATCH /artistes/moi": async (requete) => {
       const corps = (await requete.json()) as Partial<Artiste>;
       envois.push(corps);
@@ -90,8 +114,19 @@ describe("écran 11 : mon profil", () => {
     await monterApplication("/profil", routes);
 
     await screen.findByRole("heading", { name: "Léa Nova" });
+    const proches = await screen.findByRole("region", { name: "Partagé avec tes proches" });
+    expect(await within(proches).findByText("EP · 6 sons · 1 lien actif")).toBeTruthy();
+    expect(within(proches).getByRole("link", { name: "Gérer « Avant l’aube »" })).toBeTruthy();
+    expect(
+      within(proches).getByRole("link", { name: "Partager « Rive gauche »" }).getAttribute("href"),
+    ).toBe("/partages?projet=p_2");
+    expect(screen.getByText("42")).toBeTruthy();
+    expect(screen.getByText("Chiffres visibles seulement par toi", { exact: false })).toBeTruthy();
+
     await fireEvent.click(screen.getByRole("button", { name: "Visiteur" }));
     expect(screen.getByText(/telle qu’un visiteur la voit/u)).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Partagé avec tes proches" })).toBeNull();
+    expect(screen.queryByText("Chiffres visibles seulement par toi", { exact: false })).toBeNull();
 
     await fireEvent.click(screen.getByRole("button", { name: "Modifier le profil" }));
     const dialogue = await screen.findByRole("dialog", { name: "Modifier ton profil" });

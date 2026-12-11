@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { RouterLink } from "vue-router";
 
 import { formaterPosition } from "@/shared/lib/temps";
 import Icone from "@/shared/ui/Icone.vue";
 import Pochette from "@/shared/ui/Pochette.vue";
 
 import { dateSortie, hote, joursAvant } from "../format";
+
+import CoulissesProfil from "./CoulissesProfil.vue";
+import PartageAvecProches from "./PartageAvecProches.vue";
 
 import type { Artiste, PointDeVue, SonPublic } from "../types";
 
@@ -70,6 +74,7 @@ const moi = computed(() => props.pointDeVue === "moi");
           </h2>
           <p v-if="details" class="m-0 mt-0.5 text-[15px] text-foreground-2">{{ details }}</p>
         </div>
+        <CoulissesProfil v-if="moi" />
       </div>
       <div class="flex flex-col gap-3.5 px-7 pt-4.5 pb-6.5">
         <p v-if="artiste.bio" class="m-0 max-w-[720px] text-base whitespace-pre-line">
@@ -78,8 +83,9 @@ const moi = computed(() => props.pointDeVue === "moi");
         <ul aria-label="Liens de l’artiste" class="m-0 flex list-none flex-wrap gap-2 p-0">
           <li>
             <span
-              class="inline-flex min-h-9 items-center gap-1.5 rounded-[18px] bg-muted px-3 text-sm text-foreground-2"
+              class="inline-flex min-h-9 items-center gap-1.5 rounded-[18px] bg-muted px-3 text-sm font-bold text-foreground-2"
             >
+              <Icone nom="lien" :taille="14" />
               avant-premiere/a/{{ artiste.slug }}
             </span>
           </li>
@@ -92,6 +98,7 @@ const moi = computed(() => props.pointDeVue === "moi");
             >
               {{ lien.libelle }}
               <span class="font-medium text-muted-foreground">{{ hote(lien.url) }}</span>
+              <Icone nom="externe" :taille="14" />
               <span class="sr-only">(nouvel onglet)</span>
             </a>
           </li>
@@ -104,7 +111,15 @@ const moi = computed(() => props.pointDeVue === "moi");
         aria-labelledby="titre-sortie"
         class="flex flex-col gap-4 rounded-[22px] border border-border bg-card p-5"
       >
-        <h2 id="titre-sortie" class="m-0 text-xl font-extrabold">Prochaine sortie</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="titre-sortie" class="m-0 text-xl font-extrabold">Prochaine sortie</h2>
+          <span
+            v-if="moi"
+            class="inline-flex h-7 items-center gap-1.5 rounded-full bg-muted-2 px-3 text-xs font-bold text-foreground-2"
+          >
+            <Icone nom="monde" :taille="12" /> Visible par tout le monde
+          </span>
+        </div>
         <div v-if="sortie" class="flex items-center gap-4.5">
           <Pochette
             :graine="sortie.projetId"
@@ -123,7 +138,16 @@ const moi = computed(() => props.pointDeVue === "moi");
           </div>
         </div>
         <p v-else class="m-0 text-muted-foreground">Aucune sortie annoncée pour l’instant.</p>
+        <RouterLink
+          v-if="moi && sortie"
+          :to="`/projets/${sortie.projetId}`"
+          class="inline-flex min-h-11 items-center self-start rounded-[22px] border border-input bg-muted px-4 text-sm font-bold text-foreground no-underline hover:bg-muted-2"
+        >
+          Gérer le projet
+        </RouterLink>
       </section>
+
+      <PartageAvecProches v-if="moi" />
 
       <section
         aria-labelledby="titre-sons-publics"

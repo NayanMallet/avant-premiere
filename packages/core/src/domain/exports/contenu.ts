@@ -32,6 +32,7 @@ export function partageExporte(partage: Partage): PartageExporte {
     expireLe: partage.expireLe,
     revoqueLe: partage.revoqueLe,
     motifRevocation: partage.motifRevocation,
+    masqueLe: partage.masqueLe,
     ecoutesMax: partage.ecoutesMax,
     ecoutesUtilisees: partage.ecoutesUtilisees,
     anonymatAutorise: partage.anonymatAutorise,

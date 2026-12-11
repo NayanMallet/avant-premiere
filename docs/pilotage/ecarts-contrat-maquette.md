@@ -138,6 +138,7 @@ test de conformité.
 | M7b | Plusieurs listes du contrat ne portaient pas la pochette que la maquette affiche (sons, projets, liens, profil).                                     | `pochetteUrl` obligatoire et nullable sur `SonResume`, `ProjetResume`, `SonDuProjet`, `SonPartage`, `CibleSon`, `CibleProjet`, `SonPublic`, `ProjetPublic`, `ProchaineSortie`.                          |
 | M7c | Écran 3 et mini-lecteur : l'artiste écoute ses versions, mais aucune opération V1 ne lui donne d'URL audio (le téléchargement, ligne 85, est en V2). | `Version.ecouteUrl` obligatoire et nullable (ligne 39 et suivantes) : URL signée de courte durée pour le propriétaire seulement, null pour un proche, qui écoute par son lien.                          |
 | M7d | Écran 6 : chiffres, forme d'onde, pic et projet de chaque son ; EP et albums mêlés aux sons par date.                                                | `SonResume.creeLe` et `SonResume.apercu` (ligne 30), `ProjetResume.visibilite` et `ProjetResume.creeLe` (ligne 46), obligatoires (ADR 0026).                                                            |
+| M7e | Nayan : les liens désactivés, expirés ou épuisés restent dans la liste ; aucune opération ne les supprime.                                           | `DELETE /partages/{jeton}` (ligne 87, table v1.2) : suppression logique d'un lien inactif, 409 `partage-encore-valide` sinon ; écoutes, avis et 410 du proche conservés (ADR 0027).                     |
 
 ## 10. Cohérences vérifiées (pas d'écart)
 

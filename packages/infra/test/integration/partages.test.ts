@@ -120,6 +120,7 @@ async function partage(
     expireLe: PLUS_TARD,
     revoqueLe: null,
     motifRevocation: null,
+    masqueLe: null,
     ecoutesMax: 50,
     ecoutesUtilisees: 0,
     commentairesAutorises: true,
@@ -183,6 +184,25 @@ describe("dépôt des partages", () => {
     expect(resultats.toSorted()).toEqual([false, true]);
     const relu = await depots.partages.trouverParId(ajoute.id);
     expect(relu?.revoqueLe).toEqual(MAINTENANT);
+  });
+
+  it("ligne 87 — masque un lien une seule fois, hors de la liste mais pas de l'export", async () => {
+    const nayan = await artiste();
+    const expire = await partage(nayan.id, await son(nayan.id), { expireLe: MAINTENANT });
+    const garde = await partage(nayan.id, await son(nayan.id));
+
+    const resultats = await Promise.all([
+      depots.partages.masquer(expire.id, MAINTENANT),
+      depots.partages.masquer(expire.id, MAINTENANT),
+    ]);
+
+    expect(resultats.toSorted()).toEqual([false, true]);
+    expect((await depots.partages.trouverParId(expire.id))?.masqueLe).toEqual(MAINTENANT);
+    const liste = await depots.partages.lister(nayan.id, {}, MAINTENANT, PAGE);
+    expect(liste.elements.map((element) => element.id)).toEqual([garde.id]);
+    expect(liste.total).toBe(1);
+    const tout = await depots.partages.lister(nayan.id, { avecMasques: true }, MAINTENANT, PAGE);
+    expect(tout.total).toBe(2);
   });
 
   it("ne dépasse jamais ecoutesMax, même sous des écoutes simultanées", async () => {

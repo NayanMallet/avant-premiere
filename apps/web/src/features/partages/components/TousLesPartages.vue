@@ -9,6 +9,7 @@ import Pochette from "@/shared/ui/Pochette.vue";
 import { useCiblesDuStudio, useTousLesPartages } from "../api/requetes";
 import { LIBELLES_STATUT, urlPartage } from "../format";
 
+import ActionsLien from "./ActionsLien.vue";
 import CopierLien from "./CopierLien.vue";
 import PanneauPartages from "./PanneauPartages.vue";
 
@@ -155,6 +156,12 @@ watch(
             :etiquette="`Lien ${String(index + 1)} : ${parCible.get(partage.cible.id)?.titre ?? ''}`"
           />
         </div>
+        <ActionsLien
+          :jeton="partage.jeton"
+          :statut="partage.statut"
+          :nom="`le lien ${String(index + 1)} : ${parCible.get(partage.cible.id)?.titre ?? ''}`"
+          :nature="partage.cible.type === 'son' ? 'son' : 'projet'"
+        />
       </li>
     </ul>
 

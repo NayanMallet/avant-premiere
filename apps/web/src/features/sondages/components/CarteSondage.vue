@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { RouterLink } from "vue-router";
 
 import { ProblemeApi } from "@/shared/api/probleme";
 import { formaterPosition } from "@/shared/lib/temps";
 import { annoncer } from "@/shared/ui/annonce";
 import { Button } from "@/shared/ui/button";
+import Icone from "@/shared/ui/Icone.vue";
 
-import { useCloreSondage, useResultats, useSondage } from "../api/requetes";
+import { useCloreSondage, useResultats, useSondage, useSonDuSondage } from "../api/requetes";
 import { LETTRES } from "../brouillon";
 
 import type { OptionSondage, SondageResume } from "../types";
@@ -19,6 +21,21 @@ const resultats = useResultats(() => props.resume.id);
 const clore = useCloreSondage();
 
 const ouvert = computed(() => props.resume.statut === "ouvert");
+const son = useSonDuSondage(() => detail.data.value?.options[0]);
+const sonId = computed(() => son.data.value?.id);
+/** « Minuit sur la Garonne · à l'aveugle · résultats après le vote ». */
+const contexte = computed(() => {
+  const sondage = detail.data.value;
+  return [
+    son.data.value?.titre,
+    sondage?.aveugle === true ? "à l’aveugle" : undefined,
+    sondage?.resultatsVisibles === "artiste"
+      ? "résultats pour toi seul"
+      : "résultats après le vote",
+  ]
+    .filter((partie) => partie !== undefined)
+    .join(" · ");
+});
 const votants = computed(() => resultats.data.value?.votants ?? props.resume.votants);
 
 const votes = computed(() => {
@@ -56,8 +73,6 @@ const meta = computed(() => {
   return [
     `${String(votants.value)} votant${votants.value > 1 ? "s" : ""}`,
     dateDe(sondage?.clotureLe),
-    sondage?.aveugle === true ? "à l’aveugle" : undefined,
-    sondage?.resultatsVisibles === "artiste" ? "résultats pour toi seul" : undefined,
   ]
     .filter((partie) => partie !== undefined)
     .join(" · ");
@@ -94,6 +109,9 @@ async function cloreMaintenant(): Promise<void> {
             />
             {{ ouvert ? "Ouvert" : "Clos" }}
           </span>
+          <span v-if="detail.data.value" class="font-medium text-muted-foreground">{{
+            contexte
+          }}</span>
         </p>
         <h2
           :id="`titre-${resume.id}`"
@@ -104,16 +122,27 @@ async function cloreMaintenant(): Promise<void> {
         </h2>
         <p class="mt-1 mb-0 text-[13px] text-muted-foreground">{{ meta }}</p>
       </div>
-      <Button
-        v-if="ouvert"
-        type="button"
-        variante="secondaire"
-        :aria-label="`Clore maintenant le sondage « ${resume.question} »`"
-        :disabled="clore.isPending.value"
-        @click="cloreMaintenant"
-      >
-        Clore maintenant
-      </Button>
+      <div class="flex flex-wrap gap-2">
+        <RouterLink
+          v-if="sonId"
+          :to="`/sons/${sonId}/statistiques`"
+          :aria-label="`Statistiques du son de « ${resume.question} »`"
+          class="inline-flex min-h-11 items-center gap-2 rounded-[22px] border border-input bg-muted px-4 text-sm font-bold text-foreground no-underline hover:bg-muted-2"
+        >
+          <Icone nom="statistiques" :taille="16" />
+          Statistiques
+        </RouterLink>
+        <Button
+          v-if="ouvert"
+          type="button"
+          variante="secondaire"
+          :aria-label="`Clore maintenant le sondage « ${resume.question} »`"
+          :disabled="clore.isPending.value"
+          @click="cloreMaintenant"
+        >
+          Clore maintenant
+        </Button>
+      </div>
     </div>
 
     <ul
@@ -131,10 +160,16 @@ async function cloreMaintenant(): Promise<void> {
           </span>
           <span class="font-bold">{{ option.libelle }}</span>
           <span class="text-muted-foreground">{{ precision(option) }}</span>
-          <span v-if="enTete === option.id" class="font-bold text-primary-text">· en tête</span>
+          <span v-if="enTete === option.id" class="text-xs font-bold text-success-text"
+            >· en tête</span
+          >
           <span class="ml-auto font-extrabold tabular-nums">
             {{ pourcentage(option) }} %
-            <span class="font-medium text-muted-foreground">({{ votes.get(option.id) ?? 0 }})</span>
+            <span class="text-xs font-medium text-muted-foreground"
+              >({{ votes.get(option.id) ?? 0 }} vote{{
+                (votes.get(option.id) ?? 0) > 1 ? "s" : ""
+              }})</span
+            >
           </span>
         </span>
         <span

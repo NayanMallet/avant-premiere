@@ -159,6 +159,19 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **partages** : Ouvrir « Créer un partage » depuis un lien
 - **web** : Forme d'onde par URL signée et icônes de l'écran 6
 - **sons** : Écran 6 au niveau de la maquette
+- **projets** : Tracklist rangée avec les flèches (écran 2)
+- **projets** : Classement des candidats de la maquette (écran 2)
+- **projets** : Actions du tableau de bord (écran 2)
+- **web** : Réglages en lignes libellé et choix (écran 12)
+- **web** : Jauge de stockage en couleurs (écran 12)
+- **web** : Sommaire et section Bientôt des réglages (écran 12)
+- **artistes** : Chiffres réservés et « Partagé avec tes proches » (écran 11)
+- **sondages** : Son concerné et statistiques sur chaque carte (écran 14)
+- **contrat** : Ligne 87, supprimer un lien de partage inactif (v1.2)
+- **partages** : Supprimer un lien inactif sans perdre ses statistiques (ligne 87)
+- **infra** : Colonne masque_le et masquage conditionnel des partages (migration 0010)
+- **api** : Route DELETE /partages/{jeton} (ligne 87)
+- **web** : Supprimer un lien inactif depuis Partages et l'onglet Partages d'un son (ligne 87)
 
 ### Corrections
 
@@ -192,6 +205,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : Partager les libellés de visibilité et de genre
 - **web** : Retirer la borne d'image devenue inutile
 - **web** : Partager la forme d'onde entre l'écoute et les statistiques
+- **web** : Écoute dans le lecteur du studio partagée entre écrans
 
 ### Documentation
 
@@ -257,6 +271,11 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Matrice et CHANGELOG à jour
 - **adr** : Aperçu des chiffres d'un son joint à la liste
 - Écran 6, écart M7d et recette RM-10 à RM-11
+- CHANGELOG à jour
+- Écran 2 dans l'audit et la recette (RM-12)
+- Écran 12 corrigé dans l'audit
+- **adr** : 0027, supprimer un lien le masque sans effacer ses écoutes
+- Écart M7e, recette RM-13 à RM-16, audit des écrans 11 et 14
 
 ### Tests
 
@@ -278,6 +297,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : PochetteUrl dans les données simulées
 - **partages** : Parcours du proche qui revient sur un lien (écran 16)
 - **web** : Dates, pic et mois des cartes de l'écran 6
+- **partages** : En e2e, le lien désactivé se supprime et répond toujours au proche
 
 ### Intégration continue
 

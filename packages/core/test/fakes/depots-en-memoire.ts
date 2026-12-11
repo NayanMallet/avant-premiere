@@ -247,6 +247,7 @@ export class PartagesEnMemoire implements DepotPartages {
       .filter(
         (partage) =>
           partage.artisteId === artisteId &&
+          (filtres.avecMasques === true || partage.masqueLe === null) &&
           (filtres.cibleType === undefined || partage.cible.type === filtres.cibleType) &&
           (filtres.cibleId === undefined || partage.cible.id === filtres.cibleId) &&
           (filtres.actif === undefined ||
@@ -258,6 +259,13 @@ export class PartagesEnMemoire implements DepotPartages {
       elements: retenus.slice(debut, debut + page.limit),
       total: retenus.length,
     });
+  }
+
+  masquer(id: IdPartage, masqueLe: Date): Promise<boolean> {
+    const partage = this.parId(id);
+    if (partage?.masqueLe !== null) return Promise.resolve(false);
+    this.lignes.set(partage.empreinteJeton, { ...partage, masqueLe });
+    return Promise.resolve(true);
   }
 
   revoquer(id: IdPartage, revoqueLe: Date, motif: string | null): Promise<boolean> {

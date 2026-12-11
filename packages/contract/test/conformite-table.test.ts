@@ -1,5 +1,5 @@
 /**
- * Le contrat OpenAPI est-il fidèle à la table des points d'entrée (v1.1) ?
+ * Le contrat OpenAPI est-il fidèle à la table des points d'entrée (v1.2) ?
  *
  * La table (CSV dans table/) est la source de vérité tenue avec le cours ; ce test
  * empêche openapi.yaml de s'en écarter sans que l'écart soit écrit ici.
@@ -60,11 +60,11 @@ function erreursDeclarees(op: Operation): string[] {
     );
 }
 
-describe("conformité du contrat à la table v1.1", () => {
-  it("décrit les 86 lignes de la table, dont 78 en V1", () => {
-    expect(table).toHaveLength(86);
-    expect(table.filter((ligne) => ligne.version === "V1")).toHaveLength(78);
-    expect([...operations(contrat)]).toHaveLength(86);
+describe("conformité du contrat à la table v1.2", () => {
+  it("décrit les 87 lignes de la table, dont 79 en V1", () => {
+    expect(table).toHaveLength(87);
+    expect(table.filter((ligne) => ligne.version === "V1")).toHaveLength(79);
+    expect([...operations(contrat)]).toHaveLength(87);
   });
 
   it.each(table)("ligne $numero : $methode $chemin existe avec sa version", (ligne) => {

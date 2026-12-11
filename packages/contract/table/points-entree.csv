@@ -85,3 +85,4 @@
 84,POST,/comptes/moi/double-authentification,artiste,code,201,422 code-invalide,V2,non / non,Comptes,Bloc « Bientôt »,12
 85,GET,/sons/{id}/telechargement,qui a accès,aucun,302 vers une URL signée,403 telechargement-desactive · 404 ressource-introuvable,V2,oui / oui,Sons,Coupé par défaut : « tes sons peuvent fuiter »,"8, 12"
 86,POST,/soirees-ecoute,artiste,"projetId, debutLe",201 + code à 6 chiffres pour la tablette,404 ressource-introuvable · 422 valeurs-invalides,V2,non / non,Soirées d'écoute,La tablette vote avec un jeton d'appareil,—
+87,DELETE,/partages/{jeton},propriétaire,aucun,204,401 non-authentifie · 404 partage-inconnu · 409 partage-encore-valide,V1,non / oui,Partages,"Ajout v1.2 : retire de la liste un lien expiré, révoqué ou épuisé ; ses écoutes, commentaires et votes restent dans les statistiques",4

@@ -84,6 +84,12 @@ export function routesPartages(
     return reponse.code(201).send(representation);
   });
 
+  routeDuContrat(application, contexte, "supprimerPartage", async (requete, reponse) => {
+    const { jeton } = requete.params as { jeton: string };
+    await casDUsage.supprimerPartage.executer(requete.identite, jeton);
+    return reponse.code(204).send();
+  });
+
   routesDemandesLien(application, casDUsage, contexte);
 }
 

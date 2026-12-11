@@ -69,6 +69,11 @@ export interface Partage extends AccesPartage {
   /** R4 : les avis des autres restent masqués tant qu'on n'a pas donné le sien. */
   readonly aveugle: boolean;
   readonly motifRevocation: string | null;
+  /**
+   * Retiré de la liste de l'artiste (ligne 87, ADR 0027) : suppression logique,
+   * pour que les écoutes, commentaires et votes du lien restent comptés.
+   */
+  readonly masqueLe: Date | null;
   readonly creeLe: Date;
 }
 

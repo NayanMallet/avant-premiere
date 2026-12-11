@@ -1,0 +1,1 @@
+ALTER TABLE "partages" ADD COLUMN "masque_le" timestamp with time zone;

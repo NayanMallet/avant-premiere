@@ -54,6 +54,20 @@ export function useRevoquerPartage() {
   });
 }
 
+/**
+ * DELETE /partages/{jeton} (ligne 87, v1.2) : retire de la liste un lien qui
+ * ne donne plus accès ; ses écoutes restent dans les statistiques (ADR 0027).
+ */
+export function useSupprimerPartage() {
+  const client = utiliserClientApi();
+  const cache = useQueryClient();
+  return useMutation({
+    mutationFn: (jeton: string) =>
+      appeler(client.DELETE("/partages/{jeton}", { params: { path: { jeton } } })),
+    onSuccess: () => cache.invalidateQueries({ queryKey: clesPartages.tout }),
+  });
+}
+
 /** GET /sondages?statut=ouvert (ligne 68) : les sondages qu'un lien peut emporter. */
 export function useSondagesOuverts() {
   const client = utiliserClientApi();

@@ -18,7 +18,7 @@ beforeEach(async () => {
 });
 
 function requete(
-  method: "GET" | "POST" | "PUT" | "PATCH",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   url: string,
   payload?: object,
   cookies: Record<string, string> = { session },
@@ -149,6 +149,33 @@ describe("POST /v1/partages/{jeton}/revocation (ligne 58)", () => {
     const seconde = await requete("POST", `/v1/partages/${jeton}/revocation`, {});
     expect(problemeDe(seconde).type).toBe(TYPE("partage-deja-revoque"));
     verifierContrat("revoquerPartage", seconde);
+  });
+});
+
+describe("DELETE /v1/partages/{jeton} (ligne 87)", () => {
+  it("409 tant que le lien est valide, puis 204 ; il sort de la liste et répond toujours 410", async () => {
+    const jeton = await partager();
+    const anonyme = await requete("DELETE", `/v1/partages/${jeton}`, undefined, {});
+    expect(problemeDe(anonyme).type).toBe(TYPE("non-authentifie"));
+    verifierContrat("supprimerPartage", anonyme);
+
+    const valide = await requete("DELETE", `/v1/partages/${jeton}`);
+    expect(problemeDe(valide).type).toBe(TYPE("partage-encore-valide"));
+    verifierContrat("supprimerPartage", valide);
+
+    await requete("POST", `/v1/partages/${jeton}/revocation`, {});
+    const supprime = await requete("DELETE", `/v1/partages/${jeton}`);
+    expect(supprime.statusCode).toBe(204);
+    verifierContrat("supprimerPartage", supprime);
+
+    const liste = await requete("GET", "/v1/partages");
+    expect(liste.json()).toMatchObject({ elements: [], pagination: { total: 0 } });
+    const ouvert = await requete("GET", `/v1/partages/${jeton}`, undefined, {});
+    expect(problemeDe(ouvert).type).toBe(TYPE("partage-revoque"));
+
+    const encore = await requete("DELETE", `/v1/partages/${jeton}`);
+    expect(problemeDe(encore).type).toBe(TYPE("partage-inconnu"));
+    verifierContrat("supprimerPartage", encore);
   });
 });
 

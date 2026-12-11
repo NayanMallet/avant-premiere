@@ -98,6 +98,7 @@ export class DepotPartagesDrizzle implements DepotPartages {
     const actif = estActif(maintenant) ?? sql`true`;
     const conditions = and(
       eq(partages.artisteId, artisteId),
+      filtres.avecMasques === true ? undefined : isNull(partages.masqueLe),
       filtres.cibleType === undefined ? undefined : eq(partages.cibleType, filtres.cibleType),
       filtres.cibleId === undefined
         ? undefined
@@ -116,6 +117,15 @@ export class DepotPartagesDrizzle implements DepotPartages {
       this.executeur.select({ total: count() }).from(partages).where(conditions),
     ]);
     return { elements: lignes.map(versPartage), total: total?.total ?? 0 };
+  }
+
+  async masquer(id: IdPartage, masqueLe: Date): Promise<boolean> {
+    const modifies = await this.executeur
+      .update(partages)
+      .set({ masqueLe })
+      .where(and(eq(partages.id, id), isNull(partages.masqueLe)))
+      .returning({ id: partages.id });
+    return modifies.length > 0;
   }
 
   async revoquer(id: IdPartage, revoqueLe: Date, motif: string | null): Promise<boolean> {

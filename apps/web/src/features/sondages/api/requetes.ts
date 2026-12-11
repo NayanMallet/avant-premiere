@@ -101,3 +101,34 @@ export function useVersionsDuSon(sonId: MaybeRefOrGetter<string>) {
     enabled: computed(() => toValue(sonId) !== ""),
   });
 }
+
+/**
+ * Le son sur lequel porte un sondage : celui d'un extrait, ou celui d'une
+ * version (GET /versions/{id}, ligne 39), puis son titre (GET /sons/{id}, ligne 31).
+ */
+export function useSonDuSondage(
+  option: MaybeRefOrGetter<{ readonly sonId?: string; readonly versionId?: string } | undefined>,
+) {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: computed(() => {
+      const choix = toValue(option);
+      return ["sondages", "son", choix?.sonId ?? choix?.versionId] as const;
+    }),
+    enabled: computed(() => toValue(option) !== undefined),
+    staleTime: 60_000,
+    queryFn: async (): Promise<{ id: string; titre: string } | null> => {
+      const choix = toValue(option);
+      let sonId = choix?.sonId;
+      if (sonId === undefined && choix?.versionId !== undefined) {
+        const version = await appeler(
+          client.GET("/versions/{id}", { params: { path: { id: choix.versionId } } }),
+        );
+        sonId = version.sonId;
+      }
+      if (sonId === undefined) return null;
+      const son = await appeler(client.GET("/sons/{id}", { params: { path: { id: sonId } } }));
+      return { id: son.id, titre: son.titre };
+    },
+  });
+}

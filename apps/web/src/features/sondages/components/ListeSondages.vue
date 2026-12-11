@@ -54,11 +54,11 @@ async function surCreation(id: string): Promise<void> {
         :key="choix.valeur"
         type="button"
         :aria-pressed="filtre === choix.valeur"
-        class="inline-flex min-h-11 items-center gap-1.5 rounded-[22px] px-4 text-sm font-bold"
+        class="inline-flex min-h-11 items-center gap-1.5 rounded-[22px] border px-4 text-sm font-bold"
         :class="
           filtre === choix.valeur
-            ? 'bg-inverse text-inverse-foreground'
-            : 'bg-muted-2 text-foreground'
+            ? 'border-primary bg-primary-soft text-primary-text'
+            : 'border-input bg-muted text-foreground hover:bg-muted-2'
         "
         @click="filtre = choix.valeur"
       >

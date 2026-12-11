@@ -32,5 +32,6 @@ Une décision acceptée ne se modifie pas : on en écrit une nouvelle qui la rem
 | [0024](0024-suivi-du-proche-a-l-ouverture-du-lien.md)        | L'écran 16 : le suivi du proche joint à l'ouverture du lien      | accepté |
 | [0025](0025-l-artiste-ecoute-ses-versions-dans-le-studio.md) | L'artiste écoute ses versions par une URL signée réservée        | accepté |
 | [0026](0026-apercu-des-sons-dans-la-liste.md)                | L'aperçu des chiffres d'un son joint à la liste                  | accepté |
+| [0027](0027-suppression-logique-des-liens.md)                | Supprimer un lien de partage le masque, sans effacer ses écoutes | accepté |
 
 À venir avec les jalons suivants : stratégie de tests.

@@ -274,6 +274,47 @@ partages-jeton:
         $ref: ../components/responses/problemes.yaml#/TropDeRequetes
       "500":
         $ref: ../components/responses/problemes.yaml#/ErreurInterne
+  delete:
+    operationId: supprimerPartage
+    summary: Supprimer un lien de partage
+    description: |-
+      Retire de la liste de l'artiste un lien qui ne donne plus accès (expiré,
+      révoqué ou épuisé). Les écoutes, commentaires et votes passés par ce lien
+      restent comptés dans les statistiques ; le proche qui rouvre le lien voit
+      toujours la même réponse 410. Un lien encore valide se révoque d'abord
+      (ligne 58). Ajout de la v1.2 (écart M7e, ADR 0027).
+
+      **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+      **Écrans de la maquette :** 4.
+    tags:
+      - Partages
+    x-version: V1
+    x-ligne-contrat: 87
+    responses:
+      "204":
+        description: Lien retiré de la liste ; ses statistiques restent.
+        headers:
+          Access-Control-Allow-Origin:
+            $ref: ../components/headers.yaml#/AccessControlAllowOrigin
+          RateLimit-Limit:
+            $ref: ../components/headers.yaml#/RateLimitLimit
+          RateLimit-Remaining:
+            $ref: ../components/headers.yaml#/RateLimitRemaining
+          RateLimit-Reset:
+            $ref: ../components/headers.yaml#/RateLimitReset
+      "401":
+        $ref: ../components/responses/problemes.yaml#/NonAuthentifie
+      "404":
+        $ref: ../components/responses/problemes.yaml#/PartageInconnu
+      "406":
+        $ref: ../components/responses/problemes.yaml#/FormatNonAcceptable
+      "409":
+        $ref: ../components/responses/problemes.yaml#/PartageEncoreValide
+      "429":
+        $ref: ../components/responses/problemes.yaml#/TropDeRequetes
+      "500":
+        $ref: ../components/responses/problemes.yaml#/ErreurInterne
   parameters:
     - $ref: ../components/parameters.yaml#/JetonPartageChemin
 partages-jeton-revocation:
