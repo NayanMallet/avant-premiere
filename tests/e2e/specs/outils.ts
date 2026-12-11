@@ -92,7 +92,10 @@ export async function sonAvecDeuxVersions(page: Page, titre: string): Promise<vo
   await expect(page.getByText("C’est enregistré.")).toBeVisible();
   await page.getByRole("link", { name: "Voir mes sons" }).click();
   const article = page.getByRole("article", { name: titre });
-  await expect(article.getByText("Prêt")).toBeVisible({ timeout: 30_000 });
+  // Prêt : le bouton d'écoute de la carte s'active (le badge ne reste qu'en traitement).
+  await expect(article.getByRole("button", { name: `Écouter « ${titre} »` })).toBeEnabled({
+    timeout: 30_000,
+  });
 
   await page.getByRole("link", { name: `Modifier « ${titre} »` }).click();
   await page.getByRole("tab", { name: /Versions/u }).click();

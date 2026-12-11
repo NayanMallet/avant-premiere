@@ -8,6 +8,9 @@ export type Visibilite = Schemas["Visibilite"];
 export type Genre = Schemas["Genre"];
 export type StatutTraitement = Schemas["StatutTraitement"];
 export type ModificationSon = Schemas["ModificationSon"];
+export type SonResume = Schemas["SonResume"];
+export type ProjetResume = Schemas["ProjetResume"];
+export type SonDuProjet = Schemas["SonDuProjet"];
 
 type ParametresListe = NonNullable<paths["/sons"]["get"]["parameters"]["query"]>;
 export type TriSons = NonNullable<ParametresListe["tri"]>;
@@ -18,4 +21,5 @@ export interface FiltresSons {
   readonly q?: string | undefined;
   readonly tri?: TriSons | undefined;
   readonly page?: number | undefined;
+  readonly limit?: number | undefined;
 }

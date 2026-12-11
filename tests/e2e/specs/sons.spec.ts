@@ -36,9 +36,24 @@ test.describe("Écrans 6 à 9 : importer, compléter et modifier un son", () => 
     // Écran 6 : la liste, jusqu'à la fin du traitement.
     await page.getByRole("link", { name: "Voir mes sons" }).click();
     const article = page.getByRole("article", { name: "Nuit blanche (démo)" });
-    await expect(article.getByText("Prêt")).toBeVisible({ timeout: 30_000 });
+    const ecouter = article.getByRole("button", { name: "Écouter « Nuit blanche (démo) »" });
+    await expect(ecouter).toBeEnabled({ timeout: 30_000 });
     await expect(article.getByText("0:06")).toBeVisible();
+    await expect(article.getByText("Single · hors projet", { exact: false })).toBeVisible();
+    await expect(article.getByText("0 écoute", { exact: true })).toBeVisible();
     await verifierAccessibilite(page, "Sons");
+    await ecouter.click();
+    await expect(
+      page.getByRole("region", { name: "Lecteur" }).getByText("Nuit blanche (démo)"),
+    ).toBeVisible();
+    await article.getByRole("link", { name: "Partager « Nuit blanche (démo) »" }).click();
+    const fenetre = page.getByRole("dialog", { name: "Créer un partage" });
+    await expect(fenetre.getByLabel("Son à partager")).toHaveValue(/^so_/);
+    await expect(fenetre.getByLabel("Son à partager").locator("option:checked")).toHaveText(
+      "Nuit blanche (démo)",
+    );
+    await fenetre.getByRole("button", { name: "Fermer" }).click();
+    await page.getByRole("link", { name: "Sons", exact: true }).click();
     await page.getByRole("button", { name: "Passer en mode clair" }).click();
     await verifierAccessibilite(page, "Sons (clair)");
     await page.getByRole("button", { name: "Passer en mode sombre" }).click();

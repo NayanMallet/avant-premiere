@@ -8,6 +8,7 @@ import type { components } from "@avant-premiere/contract";
 
 type Son = components["schemas"]["Son"];
 type SonResume = components["schemas"]["SonResume"];
+type ProjetResume = components["schemas"]["ProjetResume"];
 type VersionListee = components["schemas"]["VersionListee"];
 
 const ID_SON = "so_01m9fhpmnxen99ac0d589mj9z0";
@@ -46,6 +47,15 @@ function resume(surcharges: Partial<SonResume> = {}): SonResume {
     dureeMs: 192_000,
     versions: 1,
     pochetteUrl: null,
+    creeLe: "2026-12-10T08:00:00Z",
+    apercu: {
+      ecoutes: 0,
+      commentaires: 0,
+      tauxEcouteComplete: null,
+      pic: null,
+      formeOndeUrl: null,
+      projet: null,
+    },
     ...surcharges,
   };
 }
@@ -68,81 +78,155 @@ function wav(nom: string, taille = 1024): File {
   return new File([new Uint8Array(taille)], nom, { type: "audio/wav" });
 }
 
-describe("Écran 6 : la liste des sons", () => {
-  it("liste les sons avec leur statut, leur visibilité, leur durée et un lien pour les modifier", async () => {
+const ID_PROJET = "p_01m9fhpmnxen99ac0d589mj9z0";
+
+function projetResume(surcharges: Partial<ProjetResume> = {}): ProjetResume {
+  return {
+    id: ID_PROJET,
+    type: "ep",
+    titre: "Avant l'aube",
+    sons: 1,
+    placesVisees: null,
+    valide: false,
+    pochetteUrl: null,
+    visibilite: "privee",
+    creeLe: "2026-11-21T10:00:00Z",
+    ...surcharges,
+  };
+}
+
+function bibliotheque(
+  sons: SonResume[],
+  projets: ProjetResume[] = [],
+  autres: ApiSimulee = {},
+): ApiSimulee {
+  return avecCompte({
+    "GET /sons": () => liste(sons),
+    "GET /projets": () => ({
+      statut: 200,
+      corps: { elements: projets, pagination: { page: 1, limit: 50, total: projets.length } },
+    }),
+    [`GET /projets/${ID_PROJET}/sons`]: () => ({
+      statut: 200,
+      corps: {
+        elements: [
+          {
+            position: 1,
+            sonId: ID_SON,
+            titre: "Nuit blanche",
+            decision: "retenu",
+            ecoutes: 12,
+            tauxEcouteComplete: 0.5,
+            reecoutes: 0,
+            votes: 0,
+            pochetteUrl: null,
+          },
+        ],
+      },
+    }),
+    ...autres,
+  });
+}
+
+describe("Écran 6 : sons, EP et albums", () => {
+  it("mêle sons et projets par mois, avec chiffres, pic et actions", async () => {
     await monterApplication(
       "/sons",
-      avecCompte({
-        "GET /sons": () =>
-          liste([
-            resume(),
-            resume({
-              id: "so_01m9fhpmnxen99ac0d589mj9z1",
-              titre: "Brouillon",
-              statut: "en_traitement",
-              dureeMs: null,
-              versions: 2,
-            }),
-          ]),
-      }),
+      bibliotheque(
+        [
+          resume({
+            apercu: {
+              ecoutes: 212,
+              commentaires: 7,
+              tauxEcouteComplete: 0.82,
+              pic: { debutMs: 72_000, finMs: 87_000 },
+              formeOndeUrl: null,
+              projet: { id: ID_PROJET, titre: "Avant l'aube", type: "ep" },
+            },
+            versions: 2,
+          }),
+          resume({
+            id: "so_01m9fhpmnxen99ac0d589mj9z1",
+            titre: "Brouillon",
+            statut: "en_traitement",
+            dureeMs: null,
+            creeLe: "2026-11-03T08:00:00Z",
+          }),
+        ],
+        [projetResume()],
+      ),
     );
 
-    const sons = await screen.findByRole("list", { name: "Mes sons" });
-    const articles = within(sons).getAllByRole("article");
-    expect(articles).toHaveLength(2);
-    const [premier = sons, second = sons] = articles;
-    expect(within(premier).getByText("Prêt")).toBeDefined();
-    expect(within(premier).getByText("Privé")).toBeDefined();
-    expect(within(premier).getByText("3:12")).toBeDefined();
-    expect(within(second).getByText("Préparation de l'écoute")).toBeDefined();
-    expect(within(second).getByText("2 versions")).toBeDefined();
+    const decembre = await screen.findByRole("region", { name: "Décembre 2026" });
+    const carte = within(decembre).getByRole("article");
+    expect(within(carte).getByText("· Dans l'EP Avant l'aube")).toBeDefined();
+    expect(within(carte).getByText("2 versions")).toBeDefined();
+    expect(within(carte).getByText("212 écoutes")).toBeDefined();
+    expect(within(carte).getByText("7 commentaires")).toBeDefined();
+    expect(within(carte).getByText("82 % d'écoute complète")).toBeDefined();
+    expect(within(carte).getByText("Passage le plus écouté : de 1:12 à 1:27.")).toBeDefined();
+    expect(
+      within(carte).getByRole("link", { name: "Partager « Nuit blanche »" }).getAttribute("href"),
+    ).toBe(`/partages?son=${ID_SON}`);
     expect(
       screen.getByRole("link", { name: "Modifier « Nuit blanche »" }).getAttribute("href"),
     ).toBe(`/sons/${ID_SON}`);
+
+    const novembre = screen.getByRole("region", { name: "Novembre 2026" });
+    const [ep, brouillon] = within(novembre).getAllByRole("article");
+    expect(ep?.textContent).toContain("Avant l'aube");
+    expect(await within(ep ?? novembre).findByText("Nuit blanche")).toBeDefined();
+    expect(within(ep ?? novembre).getByText("12 écoutes")).toBeDefined();
+    expect(within(brouillon ?? novembre).getByText("Préparation de l'écoute")).toBeDefined();
+    expect(
+      within(brouillon ?? novembre).getByText("Single · hors projet", { exact: false }),
+    ).toBeDefined();
     expect(document.title).toBe("Sons · Avant-première");
   });
 
-  it("filtre par visibilité et trie par l'API, et invite à importer quand la liste est vide", async () => {
+  it("filtre par type avec les nombres, et trie la liste", async () => {
     const demandes: URLSearchParams[] = [];
     await monterApplication(
       "/sons",
-      avecCompte({
+      bibliotheque([resume()], [projetResume()], {
         "GET /sons": (requete) => {
-          const parametres = new URL(requete.url).searchParams;
-          demandes.push(parametres);
-          return liste(parametres.get("visibilite") === "publique" ? [] : [resume()]);
+          demandes.push(new URL(requete.url).searchParams);
+          return liste([resume()]);
         },
       }),
     );
-    await screen.findByRole("list", { name: "Mes sons" });
+    await screen.findByRole("region", { name: "Décembre 2026" });
+    expect(screen.getByRole("button", { name: "Tout 2" })).toBeDefined();
 
-    await fireEvent.click(screen.getByRole("button", { name: "Publics" }));
-    expect(await screen.findByText("Aucun son ne correspond.")).toBeDefined();
-    expect(screen.getByRole("button", { name: "Publics" }).getAttribute("aria-pressed")).toBe(
-      "true",
-    );
+    await fireEvent.click(screen.getByRole("button", { name: "EP 1" }));
+    expect(screen.getByRole("button", { name: "EP 1" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("region", { name: "Décembre 2026" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Novembre 2026" })).toBeDefined();
+
+    await fireEvent.click(screen.getByRole("button", { name: "Albums 0" }));
+    expect(await screen.findByText("Rien dans cette catégorie.")).toBeDefined();
 
     await fireEvent.update(screen.getByLabelText("Trier par"), "titre");
     await waitFor(() => {
       expect(demandes.at(-1)?.get("tri")).toBe("titre");
     });
-    expect(demandes.at(-1)?.get("visibilite")).toBe("publique");
+    expect(demandes.at(-1)?.get("limit")).toBe("50");
   });
 
-  it("affiche un état vide sans filtre", async () => {
-    await monterApplication("/sons", avecCompte({ "GET /sons": () => liste([]) }));
+  it("affiche un état vide sans son ni projet", async () => {
+    await monterApplication("/sons", bibliotheque([]));
 
     expect(await screen.findByText("Aucun son pour l'instant.")).toBeDefined();
   });
 
-  it("pagine quand il y a plus d'une page", async () => {
+  it("pagine les sons quand il y en a plus de 50", async () => {
     const pages: (string | null)[] = [];
     await monterApplication(
       "/sons",
-      avecCompte({
+      bibliotheque([], [], {
         "GET /sons": (requete) => {
           pages.push(new URL(requete.url).searchParams.get("page"));
-          return liste([resume()], 45);
+          return liste([resume()], 120);
         },
       }),
     );

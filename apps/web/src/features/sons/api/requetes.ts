@@ -6,7 +6,7 @@ import { usePreferences } from "@/shared/api/preferences";
 import { appeler } from "@/shared/api/probleme";
 
 import type { TypeAudio } from "../format";
-import type { FiltresSons, ModificationSon, Son, VersionListee } from "../types";
+import type { FiltresSons, ModificationSon, Son, SonDuProjet, VersionListee } from "../types";
 import type { MaybeRefOrGetter } from "vue";
 
 /** Clés de requête du domaine « sons », centralisées. */
@@ -30,7 +30,7 @@ export function useSons(filtres: MaybeRefOrGetter<FiltresSons>) {
   return useQuery({
     queryKey: computed(() => clesSons.liste(toValue(filtres))),
     queryFn: () => {
-      const { visibilite, q, tri, page } = toValue(filtres);
+      const { visibilite, q, tri, page, limit } = toValue(filtres);
       return appeler(
         client.GET("/sons", {
           params: {
@@ -39,6 +39,7 @@ export function useSons(filtres: MaybeRefOrGetter<FiltresSons>) {
               ...(q === undefined || q === "" ? {} : { q }),
               ...(tri === undefined ? {} : { tri }),
               ...(page === undefined ? {} : { page }),
+              ...(limit === undefined ? {} : { limit }),
             },
           },
         }),
@@ -47,6 +48,30 @@ export function useSons(filtres: MaybeRefOrGetter<FiltresSons>) {
     placeholderData: keepPreviousData,
     refetchInterval: (requete) =>
       enTraitement(requete.state.data?.elements ?? []) ? INTERVALLE_SUIVI_MS : false,
+  });
+}
+
+/** GET /projets (ligne 46) : les EP et albums mêlés aux sons de l'écran 6. */
+export function useProjetsDeLaBibliotheque() {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: [...clesSons.tout, "projets"] as const,
+    queryFn: () =>
+      appeler(client.GET("/projets", { params: { query: { limit: 50, tri: "-creeLe" } } })),
+  });
+}
+
+/** GET /projets/{id}/sons (ligne 49) : les premiers sons d'une carte de projet. */
+export function useSonsDuProjet(id: MaybeRefOrGetter<string>) {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: computed(() => [...clesSons.tout, "projet", toValue(id)] as const),
+    queryFn: async (): Promise<readonly SonDuProjet[]> => {
+      const liste = await appeler(
+        client.GET("/projets/{id}/sons", { params: { path: { id: toValue(id) } } }),
+      );
+      return liste.elements;
+    },
   });
 }
 
