@@ -7,6 +7,33 @@ import { tailleLisible } from "../octets";
 /** Écran 12, section « Stockage » : la jauge et sa répartition (ligne 15). */
 const stockage = useStockage();
 
+/** Part de la limite prise par chaque type de fichier, pour la jauge en couleurs. */
+const parts = computed(() => {
+  const donnees = stockage.data.value;
+  if (donnees === undefined || donnees.limiteOctets === 0) return [];
+  const part = (octets: number): number => Math.min(100, (octets / donnees.limiteOctets) * 100);
+  return [
+    {
+      cle: "originaux",
+      libelle: "Sons originaux",
+      octets: donnees.detail.originaux,
+      couleur: "bg-chaleur-2",
+    },
+    {
+      cle: "versions",
+      libelle: "Versions",
+      octets: donnees.detail.versions,
+      couleur: "bg-chaleur-1",
+    },
+    {
+      cle: "pochettes",
+      libelle: "Pochettes",
+      octets: donnees.detail.pochettes,
+      couleur: "bg-success-text",
+    },
+  ].map((ligne) => ({ ...ligne, largeur: part(ligne.octets) }));
+});
+
 const pourcentage = computed(() => {
   const donnees = stockage.data.value;
   if (donnees === undefined || donnees.limiteOctets === 0) return 0;
@@ -41,14 +68,21 @@ const pourcentage = computed(() => {
         aria-valuemin="0"
         aria-valuemax="100"
         :aria-valuetext="`${pourcentage} %`"
-        class="h-2.5 overflow-hidden rounded-full bg-muted-2"
+        class="flex h-2.5 overflow-hidden rounded-full bg-muted-2"
       >
-        <div class="h-full rounded-full bg-primary" :style="{ width: `${pourcentage}%` }" />
+        <div
+          v-for="ligne in parts"
+          :key="ligne.cle"
+          class="h-full min-w-[3px]"
+          :class="ligne.couleur"
+          :style="{ width: `${ligne.largeur}%` }"
+        />
       </div>
       <ul class="m-0 flex list-none flex-wrap gap-x-5 gap-y-1 p-0 text-sm text-foreground-2">
-        <li>Sons originaux · {{ tailleLisible(stockage.data.value.detail.originaux) }}</li>
-        <li>Versions · {{ tailleLisible(stockage.data.value.detail.versions) }}</li>
-        <li>Pochettes · {{ tailleLisible(stockage.data.value.detail.pochettes) }}</li>
+        <li v-for="ligne in parts" :key="ligne.cle" class="flex items-center gap-1.5">
+          <span class="size-2.5 rounded-[3px]" :class="ligne.couleur" aria-hidden="true" />
+          {{ ligne.libelle }} · {{ tailleLisible(ligne.octets) }}
+        </li>
       </ul>
     </template>
   </section>
