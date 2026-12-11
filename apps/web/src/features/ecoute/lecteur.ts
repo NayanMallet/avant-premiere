@@ -6,7 +6,7 @@ import { appeler, ProblemeApi } from "@/shared/api/probleme";
 import { FileSegments } from "./segments";
 import { SuiviPassages } from "./suivi";
 
-import type { CibleSon, Ecoute } from "./types";
+import type { CibleSon, Ecoute, Reprise } from "./types";
 import type { ClientApi } from "@/shared/api/client";
 import type { Ref, ShallowRef } from "vue";
 
@@ -18,6 +18,8 @@ export interface OptionsLecteur {
   readonly jeton: string;
   readonly son: CibleSon;
   readonly audio: Ref<HTMLAudioElement | null>;
+  /** Là où la dernière écoute s'est arrêtée (écran 16, « Reprendre »). */
+  readonly reprise?: Reprise | undefined;
 }
 
 /** L'état du lecteur, lu par l'écran. */
@@ -48,9 +50,14 @@ export class Lecteur {
     private readonly client: ClientApi,
     private readonly options: OptionsLecteur,
   ) {
+    const { son, reprise } = options;
+    // Une version retirée depuis : on repart de la principale, au début.
+    const repriseValide = son.versions.some(({ id }) => id === reprise?.versionId)
+      ? reprise
+      : undefined;
     this.etat = {
-      versionId: ref(options.son.versions[0]?.id ?? ""),
-      positionMs: ref(0),
+      versionId: ref(repriseValide?.versionId ?? son.versions[0]?.id ?? ""),
+      positionMs: ref(Math.min(repriseValide?.positionMs ?? 0, son.dureeMs)),
       enLecture: ref(false),
       chargement: ref(false),
       erreur: ref<string>(),
