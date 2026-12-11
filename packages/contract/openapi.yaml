@@ -1469,6 +1469,7 @@ paths:
                   projetId: p_01jfq8m4w6x2t9r3k5n7p00003
                   titre: Avant l'aube
                   sortieLe: '2027-03-27'
+                  pochetteUrl: null
                 liensHypermedia:
                   sons:
                     href: /v1/artistes/nayan/sons
@@ -1674,6 +1675,7 @@ paths:
                   projetId: p_01jfq8m4w6x2t9r3k5n7p00003
                   titre: Avant l'aube
                   sortieLe: '2027-03-27'
+                  pochetteUrl: null
                 liensHypermedia:
                   sons:
                     href: /v1/artistes/nayan/sons
@@ -1753,6 +1755,7 @@ paths:
                   projetId: p_01jfq8m4w6x2t9r3k5n7p00003
                   titre: Avant l'aube
                   sortieLe: '2027-03-27'
+                  pochetteUrl: null
                 liensHypermedia:
                   sons:
                     href: /v1/artistes/nayan/sons
@@ -1826,6 +1829,7 @@ paths:
                   projetId: p_01jfq8m4w6x2t9r3k5n7p00003
                   titre: Avant l'aube
                   sortieLe: '2027-03-27'
+                  pochetteUrl: null
                 liensHypermedia:
                   sons:
                     href: /v1/artistes/nayan/sons
@@ -8004,6 +8008,7 @@ components:
             - projetId
             - titre
             - sortieLe
+            - pochetteUrl
           properties:
             projetId:
               $ref: '#/components/schemas/IdProjet'
@@ -8016,6 +8021,13 @@ components:
               type: string
               format: date
               maxLength: 10
+            pochetteUrl:
+              description: URL signée de la pochette du projet (5 min), ou null.
+              type:
+                - string
+                - 'null'
+              format: uri
+              maxLength: 2048
           additionalProperties: false
         liensHypermedia:
           $ref: '#/components/schemas/Liens'

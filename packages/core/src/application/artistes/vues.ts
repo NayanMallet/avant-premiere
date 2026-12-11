@@ -11,6 +11,7 @@ export interface ProchaineSortie {
   readonly titre: string;
   /** AAAA-MM-JJ. */
   readonly sortieLe: string;
+  readonly pochetteUrl: string | null;
 }
 
 /** La page d'un artiste (écran 11) : son profil, ses images signées, sa prochaine sortie. */
@@ -67,6 +68,11 @@ export async function presenterArtiste(
   const prochaineSortie =
     prochain === undefined || sortieLe === null
       ? null
-      : { projetId: prochain.id, titre: prochain.titre, sortieLe };
+      : {
+          projetId: prochain.id,
+          titre: prochain.titre,
+          sortieLe,
+          pochetteUrl: await signer(prochain.pochetteCle),
+        };
   return { profil, photoUrl, banniereUrl, prochaineSortie };
 }

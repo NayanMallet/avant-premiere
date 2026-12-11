@@ -79,6 +79,7 @@ Artiste:
         - projetId
         - titre
         - sortieLe
+        - pochetteUrl
       properties:
         projetId:
           $ref: ./communs.yaml#/IdProjet
@@ -91,6 +92,13 @@ Artiste:
           type: string
           format: date
           maxLength: 10
+        pochetteUrl:
+          description: URL signée de la pochette du projet (5 min), ou null.
+          type:
+            - string
+            - "null"
+          format: uri
+          maxLength: 2048
       additionalProperties: false
     liensHypermedia:
       $ref: ./communs.yaml#/Liens

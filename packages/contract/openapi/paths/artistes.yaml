@@ -54,6 +54,7 @@ artistes-slug:
                 projetId: p_01jfq8m4w6x2t9r3k5n7p00003
                 titre: Avant l'aube
                 sortieLe: "2027-03-27"
+                pochetteUrl: null
               liensHypermedia:
                 sons:
                   href: /v1/artistes/nayan/sons
@@ -259,6 +260,7 @@ artistes-moi:
                 projetId: p_01jfq8m4w6x2t9r3k5n7p00003
                 titre: Avant l'aube
                 sortieLe: "2027-03-27"
+                pochetteUrl: null
               liensHypermedia:
                 sons:
                   href: /v1/artistes/nayan/sons
@@ -338,6 +340,7 @@ artistes-moi-photo:
                 projetId: p_01jfq8m4w6x2t9r3k5n7p00003
                 titre: Avant l'aube
                 sortieLe: "2027-03-27"
+                pochetteUrl: null
               liensHypermedia:
                 sons:
                   href: /v1/artistes/nayan/sons
@@ -411,6 +414,7 @@ artistes-moi-banniere:
                 projetId: p_01jfq8m4w6x2t9r3k5n7p00003
                 titre: Avant l'aube
                 sortieLe: "2027-03-27"
+                pochetteUrl: null
               liensHypermedia:
                 sons:
                   href: /v1/artistes/nayan/sons
