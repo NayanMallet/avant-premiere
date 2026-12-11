@@ -109,6 +109,24 @@ export function useEnregistrerProjet() {
   });
 }
 
+/** PUT /projets/{id}/pochette (ligne 48) : l'image recadrée, en JPEG. */
+export function useDeposerPochetteProjet() {
+  const client = utiliserClientApi();
+  const invalider = useInvaliderProjets();
+  return useMutation({
+    mutationFn: ({ id, image }: { id: string; image: Blob }) =>
+      appeler(
+        client.PUT("/projets/{id}/pochette", {
+          params: { path: { id } },
+          body: image as unknown as string,
+          bodySerializer: (corps: unknown) => corps as BodyInit,
+          headers: { "content-type": image.type },
+        }),
+      ),
+    onSuccess: invalider,
+  });
+}
+
 /** PUT /projets/{id}/sons (ligne 50) : la liste complète, dans l'ordre. */
 export function useRemplacerSons() {
   const client = utiliserClientApi();
