@@ -39,7 +39,8 @@ stockage S3, envoi d'e-mails (à nommer au déploiement).
 | Archive d'export                         | 7 jours                                                                  | Tâche `effacer-exports-expires`               | `core/exports/exports.test.ts`                                         |
 | Compte supprimé                          | 30 jours annulables, puis effacé avec ses sons, fichiers, partages, avis | Tâche `effacer-comptes-echus` (R17, ADR 0022) | `core/comptes/suppression.test.ts`, `api/securite-compte.test.ts`      |
 | Invités, écoutes, avis d'un lien         | Tant que le son ou le compte de l'artiste existe                         | Suppression en cascade                        | `infra/partages.test.ts`                                               |
-| Journaux techniques                      | 30 jours chez l'hébergeur (à régler au déploiement, M10)                 | Rotation                                      | Manuel d'exploitation (M10)                                            |
+| Journaux techniques                      | 30 jours au plus                                                         | Rotation des journaux Docker                  | `docs/exploitation/README.md` § 5                                      |
+| Sauvegardes (base et stockage)           | 30 jours au plus : une donnée effacée en sort à la rotation              | 7 quotidiennes, 4 hebdomadaires               | `docs/exploitation/README.md` § 7                                      |
 
 Écart au brief : les segments bruts d'écoute ne sont pas agrégés puis effacés ;
 les statistiques sont recalculées depuis les passages à chaque lecture
