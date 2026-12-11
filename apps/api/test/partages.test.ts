@@ -104,8 +104,9 @@ describe("GET /v1/partages/{jeton} (ligne 57)", () => {
     expect(reponse.statusCode).toBe(200);
     expect(reponse.json()).toMatchObject({
       artiste: { nomScene: "Nayan" },
-      cible: { type: "son", id: son.id, titre: son.titre, dureeMs: 192_000 },
+      cible: { type: "son", id: son.id, titre: son.titre, dureeMs: 192_000, commentaires: 0 },
       liens: { ecouter: { href: "/v1/ecoutes", methode: "POST" } },
+      sondage: null,
       suivi: null,
     });
     expect(reponse.headers["cache-control"]).toBeUndefined();
