@@ -90,6 +90,7 @@ export * from "./application/ecoutes/changer-version-ecoute.js";
 export * from "./application/ecoutes/enregistrer-segment.js";
 export * from "./application/ecoutes/lire-ecoute.js";
 export * from "./application/ecoutes/ouvrir-ecoute.js";
+export * from "./application/ecoutes/suivi-du-partage.js";
 export type * from "./application/ecoutes/acces.js";
 export * from "./application/commentaires/commenter-son.js";
 export * from "./application/commentaires/lister-commentaires.js";

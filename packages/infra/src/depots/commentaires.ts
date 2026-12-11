@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, isNull, lte, or } from "drizzle-orm";
+import { and, asc, count, eq, gt, gte, inArray, isNull, lte, or } from "drizzle-orm";
 
 import { commentaires } from "../base/schema.js";
 
@@ -120,5 +120,20 @@ export class DepotCommentairesDrizzle implements DepotCommentaires {
       .where(and(eq(commentaires.sonId, sonId), condition))
       .limit(1);
     return ligne !== undefined;
+  }
+
+  /** Écran 16 : combien de commentaires la personne a laissés sur chaque son. */
+  async compterDuVotant(
+    sonIds: readonly IdSon[],
+    votant: Votant,
+  ): Promise<ReadonlyMap<IdSon, number>> {
+    const condition = deCeVotant(votant);
+    if (condition === undefined || sonIds.length === 0) return new Map();
+    const lignes = await this.executeur
+      .select({ sonId: commentaires.sonId, nombre: count() })
+      .from(commentaires)
+      .where(and(inArray(commentaires.sonId, [...sonIds]), condition))
+      .groupBy(commentaires.sonId);
+    return new Map(lignes.map((ligne) => [ligne.sonId as IdSon, ligne.nombre]));
   }
 }

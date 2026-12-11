@@ -55,6 +55,7 @@ import type {
   LienConnexion,
   Session,
   UniteDeTravail,
+  Votant,
 } from "../../src/index.js";
 
 /**
@@ -366,6 +367,20 @@ export class EcoutesEnMemoire implements DepotEcoutes {
       elements: elements.slice(decalage(page), decalage(page) + page.limit),
       total: elements.length,
     });
+  }
+
+  duVotant(partageId: IdPartage, votant: Votant): Promise<readonly Ecoute[]> {
+    return Promise.resolve(
+      [...this.lignes.values()]
+        .filter(
+          (e) =>
+            e.partageId === partageId &&
+            (votant.compteId === null
+              ? e.inviteId === votant.inviteId
+              : e.compteId === votant.compteId),
+        )
+        .toSorted((a, b) => a.ouverteLe.getTime() - b.ouverteLe.getTime()),
+    );
   }
 
   ajouter(ecoute: Ecoute): Promise<void> {

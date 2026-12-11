@@ -95,3 +95,38 @@ export function useFormeOnde(versionId: MaybeRefOrGetter<string>) {
     },
   });
 }
+
+/** GET /sondages/{id} (ligne 69) : le libellé du vote rappelé sur l'écran 16. */
+export function useSondageDuVote(id: MaybeRefOrGetter<string | undefined>) {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: computed(() => ["ecoute", "sondage", toValue(id)] as const),
+    enabled: computed(() => toValue(id) !== undefined),
+    retry: false,
+    queryFn: () =>
+      appeler(client.GET("/sondages/{id}", { params: { path: { id: toValue(id) ?? "" } } })),
+  });
+}
+
+/** Ce qu'il faut pour « Garde tes sons » : POST /comptes en auditeur (ligne 1, écran 16). */
+export interface DemandeGarderSons {
+  readonly email: string;
+  readonly prenom: string;
+  readonly inviteId: string;
+}
+
+/**
+ * Crée un compte auditeur rattaché à l'invité : ses écoutes, commentaires et
+ * vote le suivent. Pas de mot de passe : un lien de connexion part par e-mail (202).
+ */
+export function useGarderMesSons() {
+  const client = utiliserClientApi();
+  return useMutation({
+    mutationFn: ({ email, prenom, inviteId }: DemandeGarderSons) =>
+      appeler(
+        client.POST("/comptes", {
+          body: { email, prenom, role: "auditeur", jetonInvite: inviteId },
+        }),
+      ),
+  });
+}

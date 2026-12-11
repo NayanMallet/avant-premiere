@@ -19,7 +19,7 @@ test de conformité.
 | Q8  | Ligne 1 : `jetonInvite` dans le corps, alors que le jeton d'appareil vit dans un cookie httpOnly que le front ne peut pas lire.                              | Le contrat le décrit comme l'identifiant de l'invité (`i_…`), pris en compte seulement s'il correspond au cookie présenté. |
 | Q9  | Licence du projet : à choisir (le contrat et `package.json` disent « tous droits réservés » en attendant).                                                   | Ajouter un fichier `LICENSE`.                                                                                              |
 | Q10 | Lignes 69 à 71 : un proche ne peut pas savoir pour quelle option il a voté (le `Vote` n'est rendu qu'à la création).                                         | Ajouter `monVote` (`optionId`) à `GET /sondages/{id}` pour un votant.                                                      |
-| Q11 | Ligne 16 et écran 16 (bibliothèque) : un élément ne porte ni jeton ni lien de partage, alors que l'écoute passe par le lien (R10, R11).                      | Ajouter `liens.ecouter` (le lien encore valide) à `ElementBibliotheque` ; d'ici là l'écran 16 n'est pas branché.           |
+| Q11 | Ligne 16 et écran 16 (bibliothèque) : un élément ne porte ni jeton ni lien de partage, alors que l'écoute passe par le lien (R10, R11).                      | Résolu autrement (M7a) : l'écran 16 est l'accueil du proche sur son lien, pas la bibliothèque d'un compte.                 |
 
 ## 2. Précisions apportées par le contrat OpenAPI (à reporter en v1.2)
 
@@ -128,9 +128,16 @@ test de conformité.
 | M6i | Ligne 23 : `?jeton=` « voir comme un invité ».                                                                          | Accepté mais sans effet en V1 : la page ne montre que ce qui est public ; l'aperçu de l'écran 11 propose « Moi » et « Visiteur ». L'écoute d'un inédit passe toujours par son lien. |
 | M6j | Lignes 27 et 28 : pas de 403 pour un auditeur.                                                                          | `403 acces-refuse` (comme la ligne 26), seule réponse honnête pour un compte sans page ; à ajouter au contrat en v1.2.                                                              |
 | M6k | Ligne 24 : `publieLe` obligatoire, alors qu'un son public peut ne pas avoir de date.                                    | Date de création à défaut ; seuls les sons publics, ou programmés et arrivés à date, dont la version principale est prête, sont listés.                                             |
-| M6l | Ligne 16 : bibliothèque d'un auditeur (écran 16).                                                                       | Livrée côté API (sons écoutés, dernière position, tri) ; l'écran attend Q11.                                                                                                        |
+| M6l | Ligne 16 : bibliothèque d'un auditeur (écran 16).                                                                       | Livrée côté API (sons écoutés, dernière position, tri) ; l'écran 16 est servi par M7a, la ligne 16 reste sans écran en V1.                                                          |
 
-## 9. Cohérences vérifiées (pas d'écart)
+## 9. Choix faits en rapprochant l'application de la maquette
+
+| #   | Écart                                                                                                                         | Choix                                                                                                                                                                                                   |
+| --- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M7a | Écran 16 : « Invité qui revient » est un proche sans compte qui rouvre son lien ; la ligne 16 (bibliothèque) exige un compte. | `PartageOuvert.suivi` (ligne 57, ADR 0024) : reprise, écoute complète, commentaires et vote de la personne reconnue par son cookie d'invité ou sa session ; null sinon. Réponse en `private, no-store`. |
+| M7b | Plusieurs listes du contrat ne portaient pas la pochette que la maquette affiche (sons, projets, liens, profil).              | `pochetteUrl` obligatoire et nullable sur `SonResume`, `ProjetResume`, `SonDuProjet`, `SonPartage`, `CibleSon`, `CibleProjet`, `SonPublic`, `ProjetPublic`, `ProchaineSortie`.                          |
+
+## 10. Cohérences vérifiées (pas d'écart)
 
 - Les ressources privées sans 401 dans la table répondent 404 à un anonyme :
   c'est la règle « 404 jamais 403 », pas un oubli.

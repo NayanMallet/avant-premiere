@@ -63,9 +63,13 @@ export function routesPartages(
     return representation;
   });
 
-  routeDuContrat(application, contexte, "ouvrirPartage", async (requete) => {
+  routeDuContrat(application, contexte, "ouvrirPartage", async (requete, reponse) => {
     const { jeton } = requete.params as { jeton: string };
-    return presenterPartageOuvert(await casDUsage.ouvrirPartage.executer(jeton));
+    const vue = await casDUsage.ouvrirPartage.executer(jeton);
+    const suivi = await casDUsage.lireSuiviDuPartage.executer(jeton, requete.identite);
+    // La réponse dépend du cookie : aucun cache partagé ne doit la servir à quelqu'un d'autre.
+    if (suivi !== null) void reponse.header("cache-control", "private, no-store");
+    return presenterPartageOuvert(vue, suivi);
   });
 
   routeDuContrat(application, contexte, "revoquerPartage", async (requete, reponse) => {
@@ -80,6 +84,15 @@ export function routesPartages(
     return reponse.code(201).send(representation);
   });
 
+  routesDemandesLien(application, casDUsage, contexte);
+}
+
+/** Lignes 59 et 60 : demander un nouveau lien, puis l'artiste les relit (écran 13). */
+function routesDemandesLien(
+  application: FastifyInstance,
+  casDUsage: CasDUsage,
+  contexte: ContexteRoutes,
+): void {
   routeDuContrat(application, contexte, "demanderNouveauLien", async (requete, reponse) => {
     const { jeton } = requete.params as { jeton: string };
     const corps = requete.body as CorpsRequete<"demanderNouveauLien">;

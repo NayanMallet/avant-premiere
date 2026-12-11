@@ -7,7 +7,7 @@ import { useLecteur } from "../lecteur";
 
 import FrisePlayer from "./FrisePlayer.vue";
 
-import type { CibleSon, PartageOuvert, PorteeLecteur } from "../types";
+import type { CibleSon, PartageOuvert, PorteeLecteur, Reprise } from "../types";
 
 /**
  * Écran 1, partie lecteur : écouter, changer de version au même moment du
@@ -25,14 +25,21 @@ const props = withDefaults(
     demarrer?: boolean;
     /** Le pied de page dit d'où vient le lien ; un projet partagé l'affiche déjà. */
     piedDePage?: boolean;
+    /** Reprendre là où la dernière écoute s'est arrêtée (écran 16). */
+    reprise?: Reprise | undefined;
   }>(),
-  { niveauTitre: "h1", demarrer: false, piedDePage: true },
+  { niveauTitre: "h1", demarrer: false, piedDePage: true, reprise: undefined },
 );
 const emit = defineEmits<{ indisponible: [slug: string]; termine: [] }>();
 defineSlots<{ avis?: (portee: PorteeLecteur) => unknown }>();
 
 const audio = ref<HTMLAudioElement | null>(null);
-const lecteur = useLecteur({ jeton: props.jeton, son: props.son, audio });
+const lecteur = useLecteur({
+  jeton: props.jeton,
+  son: props.son,
+  audio,
+  reprise: props.reprise,
+});
 const { versionId, positionMs, enLecture, chargement, erreur, indisponible, ecoute } = lecteur.etat;
 
 onMounted(() => {

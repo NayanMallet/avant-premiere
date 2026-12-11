@@ -6,6 +6,15 @@ export type CibleProjet = components["schemas"]["CibleProjet"];
 export type SonPartage = components["schemas"]["SonPartage"];
 export type Ecoute = components["schemas"]["Ecoute"];
 export type Passage = components["schemas"]["Passage"];
+export type SuiviPartage = components["schemas"]["SuiviPartage"];
+export type SuiviSon = components["schemas"]["SuiviSon"];
+export type Reprise = NonNullable<SuiviSon["reprise"]>;
+
+/** « Reprendre » sur l'écran 16 : le son à relancer et où. */
+export interface Depart {
+  readonly sonId: string;
+  readonly reprise: Reprise | null;
+}
 
 /** Ce que donne l'ouverture d'un lien : la cible, ou pourquoi il ne mène plus à rien. */
 export type EtatLien =

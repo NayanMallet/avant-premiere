@@ -33,6 +33,7 @@ import type {
   ListerPartages,
   OuvrirEcoute,
   OuvrirPartage,
+  LireSuiviDuPartage,
   RevoquerPartage,
   CreerCompte,
   CreerInvite,
@@ -123,6 +124,7 @@ export interface CasDUsage {
   readonly creerPartage: CreerPartage;
   readonly listerPartages: ListerPartages;
   readonly ouvrirPartage: OuvrirPartage;
+  readonly lireSuiviDuPartage: LireSuiviDuPartage;
   readonly revoquerPartage: RevoquerPartage;
   readonly demanderNouveauLien: DemanderNouveauLien;
   readonly listerDemandesLien: ListerDemandesLien;

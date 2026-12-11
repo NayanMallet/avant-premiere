@@ -97,6 +97,15 @@ export class CommentairesEnMemoire implements DepotCommentaires {
       ),
     );
   }
+
+  compterDuVotant(sonIds: readonly IdSon[], votant: Votant): Promise<ReadonlyMap<IdSon, number>> {
+    const resultat = new Map<IdSon, number>();
+    for (const commentaire of this.lignes.values()) {
+      if (!sonIds.includes(commentaire.sonId) || !memeVotant(commentaire, votant)) continue;
+      resultat.set(commentaire.sonId, (resultat.get(commentaire.sonId) ?? 0) + 1);
+    }
+    return Promise.resolve(resultat);
+  }
 }
 
 export class VotesEnMemoire implements DepotVotes {

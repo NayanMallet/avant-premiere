@@ -16,7 +16,7 @@ de contrat.
 | La page d'écoute d'un lien (écran 1) et le projet partagé (écran 5) sans pochette | ✅   |
 | Pas d'image pour un projet                                                        | ✅   |
 | Pas de recadrage ni de zoom à l'import d'une image                                | ✅   |
-| Écran Bibliothèque absent (Q11)                                                   | 🟡   |
+| Écran Bibliothèque absent (Q11)                                                   | ✅   |
 | Statistiques loin de la maquette                                                  | ⬜   |
 
 ## Cadre commun du studio (tous les écrans ordinateur)
@@ -44,6 +44,6 @@ de contrat.
 | 11 · Profil                   | chiffres réservés à l'artiste ; « Partagé avec tes proches » ; vue « Léa, invitée »                                                                                                                                                                               | ⬜   |
 | 12 · Réglages                 | sommaire à gauche ; jauge de stockage en couleurs ; section « Bientôt »                                                                                                                                                                                           | ⬜   |
 | 14 · Sondages                 | son concerné et « résultats après le vote » ; date de clôture ; bouton Statistiques                                                                                                                                                                               | ⬜   |
-| 16 · Invité qui revient       | absent : c'est la bibliothèque du proche (reprendre, tes écoutes, garder ses sons avec un e-mail)                                                                                                                                                                 | 🟡   |
+| 16 · Invité qui revient       | branché sur l'ouverture du lien (`suivi`, écart M7a) : bon retour, reprendre, garde tes sons, tes écoutes, voir tout le projet                                                                                                                                    | ✅   |
 
 Les écrans 4, 7, 8, 13, 15 et 15 bis sont alignés depuis la PR 9.

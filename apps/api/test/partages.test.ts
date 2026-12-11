@@ -106,7 +106,9 @@ describe("GET /v1/partages/{jeton} (ligne 57)", () => {
       artiste: { nomScene: "Nayan" },
       cible: { type: "son", id: son.id, titre: son.titre, dureeMs: 192_000 },
       liens: { ecouter: { href: "/v1/ecoutes", methode: "POST" } },
+      suivi: null,
     });
+    expect(reponse.headers["cache-control"]).toBeUndefined();
     verifierContrat("ouvrirPartage", reponse);
   });
 
@@ -227,6 +229,17 @@ describe("écoutes (lignes 61 à 64)", () => {
     );
     expect(problemeDe(different).type).toBe(TYPE("segment-different"));
     verifierContrat("enregistrerSegment", different);
+
+    const retour = await requete("GET", `/v1/partages/${jeton}`, undefined, { invite });
+    expect(retour.json()).toMatchObject({
+      suivi: {
+        sons: [{ sonId: son.id, reprise: { versionId: mix2.id, positionMs: 72_000 } }],
+        dernierSonId: son.id,
+        vote: null,
+      },
+    });
+    expect(retour.headers["cache-control"]).toBe("private, no-store");
+    verifierContrat("ouvrirPartage", retour);
   });
 
   it("401 sans identité, 410 au-delà des écoutes permises, 404 pour l'écoute d'un autre", async () => {

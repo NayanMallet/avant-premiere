@@ -7,20 +7,36 @@ import Pochette from "@/shared/ui/Pochette.vue";
 
 import LecteurEcoute from "./LecteurEcoute.vue";
 
-import type { CibleProjet, CibleSon, PartageOuvert, PorteeAvis, SonPartage } from "../types";
+import type {
+  CibleProjet,
+  CibleSon,
+  Depart,
+  PartageOuvert,
+  PorteeAvis,
+  SonPartage,
+} from "../types";
 
 /**
  * Écran 5 : un projet partagé. Le proche voit les sons dans l'ordre de
  * l'artiste, en choisit un ou les écoute tous à la suite ; le lecteur et les
  * avis de l'écran 1 s'ouvrent pour le son choisi.
  */
-const props = defineProps<{ jeton: string; partage: PartageOuvert; projet: CibleProjet }>();
+const props = defineProps<{
+  jeton: string;
+  partage: PartageOuvert;
+  projet: CibleProjet;
+  /** « Reprendre » (écran 16) : le son à relancer, là où son écoute s'est arrêtée. */
+  depart?: Depart | undefined;
+}>();
 const emit = defineEmits<{ indisponible: [slug: string] }>();
 defineSlots<{ avis?: (portee: PorteeAvis) => unknown }>();
 
 const TYPES = { ep: "EP", album: "Album" } as const;
 
-const courant = ref<number>();
+const indexDepart = props.projet.sons.findIndex(({ id }) => id === props.depart?.sonId);
+const courant = ref<number | undefined>(indexDepart === -1 ? undefined : indexDepart);
+/** La reprise ne vaut que pour le premier son relancé, pas pour ceux qu'on choisit ensuite. */
+const reprise = ref(props.depart?.reprise ?? undefined);
 /** « Tout écouter dans l'ordre » : à la fin d'un son, le suivant démarre. */
 const enchainer = ref(false);
 
@@ -36,6 +52,7 @@ const sonCourant = computed<CibleSon | undefined>(() => {
 });
 
 function ecouter(index: number, suite = false): void {
+  reprise.value = undefined;
   enchainer.value = suite;
   courant.value = index;
   const son = props.projet.sons[index];
@@ -111,6 +128,7 @@ const expiration = computed(() =>
       :jeton="jeton"
       :partage="partage"
       :son="sonCourant"
+      :reprise="reprise"
       niveau-titre="h2"
       demarrer
       :pied-de-page="false"

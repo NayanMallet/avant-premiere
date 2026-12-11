@@ -128,6 +128,19 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **infra** : Profil d'artiste complet, sons et projets publics
 - **api** : Page publique de l'artiste, profil, photo et bannière
 - **web** : Page d'artiste publique et mon profil (écran 11)
+- **sons** : Pochettes dans les listes et les liens partagés
+- **contrat** : PochetteUrl dans les listes et les liens ouverts
+- **api** : Présenter les pochettes des listes et des liens ouverts
+- **artistes** : Pochette de la prochaine sortie
+- **web** : Recadrer et zoomer une image avant l'envoi
+- **projets** : Importer la pochette d'un projet
+- **artistes** : Recadrer la photo et la bannière
+- **ecoutes** : Suivi d'un proche sur un lien (écran 16)
+- **infra** : Écoutes et commentaires d'un proche sur un lien
+- **contrat** : Suivi d'un proche à l'ouverture d'un lien (écran 16)
+- **api** : Suivi du proche à l'ouverture d'un lien (ligne 57)
+- **web** : Reprendre une écoute là où elle s'était arrêtée
+- **ecoutes** : Écran 16, accueillir le proche qui revient
 
 ### Corrections
 
@@ -145,6 +158,10 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : La navigation du studio occupe toute la hauteur de l'écran
 - **contrat** : Accepter l'identifiant d'un projet comme cible de partage
 - **comptes** : Suivre un export sans session répond 404
+- **infra** : Écouter les erreurs des connexions au repos
+- **web** : Afficher les pochettes déposées hors de l'écran de modification
+- **web** : Ouvrir chaque page en haut
+- **ecoutes** : Ne reconnaître un invité que sur son propre lien
 
 ### Remaniements
 
@@ -154,6 +171,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **core** : Garder interne la recherche des partages d'un proche
 - **web** : Garder les tracés d'icônes privés au composant
 - **web** : Partager les libellés de visibilité et de genre
+- **web** : Retirer la borne d'image devenue inutile
 
 ### Documentation
 
@@ -208,6 +226,10 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Écarts M6a à M6l et question Q11 (bibliothèque)
 - Recette RC-01 à RC-13 (M6)
 - Matrice des compétences à la fin de M6
+- Journal des versions du jalon M6
+- Fiche d'anomalie A-007
+- Audit écran par écran de la maquette
+- Écran 16, écarts M7a-M7b et recette RM-01 à RM-06
 
 ### Tests
 
@@ -225,6 +247,9 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **comptes** : Changement d'adresse par Mailpit, puis de mot de passe
 - **comptes** : Export par l'e-mail reçu, suppression puis annulation
 - **artistes** : L'artiste complète sa page, un visiteur la voit
+- **projets** : Pochette recadrée dans les parcours projet et profil
+- **web** : PochetteUrl dans les données simulées
+- **partages** : Parcours du proche qui revient sur un lien (écran 16)
 
 ### Intégration continue
 

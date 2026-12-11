@@ -1,5 +1,5 @@
 import { decalage } from "@avant-premiere/core";
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 
 import { ecoutes, segmentsEcoute } from "../base/schema.js";
 
@@ -21,6 +21,7 @@ import type {
   Segment,
   Slug,
   TriBibliotheque,
+  Votant,
 } from "@avant-premiere/core";
 
 interface LigneBibliotheque extends Record<string, unknown> {
@@ -90,6 +91,20 @@ export class DepotEcoutesDrizzle implements DepotEcoutes {
         ajouteLe: new Date(ligne.ajoute_le),
       })),
     };
+  }
+
+  /** Écran 16 : les écoutes de la personne par ce lien, de la plus ancienne à la plus récente. */
+  async duVotant(partageId: IdPartage, votant: Votant): Promise<readonly Ecoute[]> {
+    const qui =
+      votant.compteId === null
+        ? eq(ecoutes.inviteId, votant.inviteId ?? "")
+        : eq(ecoutes.compteId, votant.compteId);
+    const lignes = await this.executeur
+      .select()
+      .from(ecoutes)
+      .where(and(eq(ecoutes.partageId, partageId), qui))
+      .orderBy(asc(ecoutes.ouverteLe), asc(ecoutes.id));
+    return lignes.map(versEcoute);
   }
 
   async ajouter(ecoute: Ecoute): Promise<void> {
