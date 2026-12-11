@@ -84,6 +84,14 @@ describe("POST /v1/comptes (ligne 1)", () => {
     verifierContrat("creerCompte", reponse);
   });
 
+  it("422 : un texte qui porte le caractère nul est refusé, pas un 500 de PostgreSQL (M7)", async () => {
+    const reponse = await inscrire({ ...ARTISTE, role: "artiste", prenom: "Ma\u0000x" });
+
+    expect(reponse.statusCode).toBe(422);
+    expect(reponse.json()).toMatchObject({ errors: [{ pointer: "#/prenom" }] });
+    verifierContrat("creerCompte", reponse);
+  });
+
   it("422 : au plus 50 erreurs, comme le contrat (M7)", async () => {
     const champs = Object.fromEntries(
       Array.from({ length: 80 }, (_, index) => [`champ${String(index)}`, 1]),

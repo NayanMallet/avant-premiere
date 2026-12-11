@@ -22,6 +22,7 @@ const MESSAGES: Readonly<Record<string, (params: Parametres) => string>> = {
   maxLength: (params) => `${texte(params.limit)} caractères au plus.`,
   enum: (params) => `Valeur attendue : ${texte(params.allowedValues)}.`,
   const: (params) => `Valeur attendue : ${texte(params.allowedValue)}.`,
+  caractereNul: () => "Le caractère nul (U+0000) n'est pas accepté.",
   format: (params) =>
     params.format === "email"
       ? "Adresse invalide, par exemple prenom@exemple.fr."
