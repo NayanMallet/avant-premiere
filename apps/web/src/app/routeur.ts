@@ -61,6 +61,11 @@ const ROUTES_STUDIO: RouteRecordRaw[] = [
     meta: { titre: "Partages", connexionRequise: true },
   },
   {
+    path: "statistiques",
+    component: () => import("@/pages/StatistiquesPage.vue"),
+    meta: { titre: "Statistiques", connexionRequise: true },
+  },
+  {
     path: "sons/:id/statistiques",
     component: () => import("@/pages/StatistiquesSonPage.vue"),
     props: true,

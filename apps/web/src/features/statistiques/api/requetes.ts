@@ -95,3 +95,12 @@ export function useLiensActifs(id: MaybeRefOrGetter<string>) {
     retry: false,
   });
 }
+
+/** GET /sons (ligne 30) : les sons dont on peut lire les statistiques. */
+export function useSonsPourStatistiques() {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: ["statistiques", "sons"] as const,
+    queryFn: () => appeler(client.GET("/sons", { params: { query: { limit: 50 } } })),
+  });
+}
