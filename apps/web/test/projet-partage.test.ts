@@ -25,12 +25,16 @@ const PARTAGE = {
         titre: "Minuit",
         dureeMs: 192_000,
         versions: [{ id: V_MINUIT, libelle: "Mix 1" }],
+        pochetteUrl: null,
+        commentaires: 6,
       },
       {
         id: BRUME,
         titre: "Brume",
         dureeMs: 238_000,
         versions: [{ id: V_BRUME, libelle: "Mix 1" }],
+        pochetteUrl: null,
+        commentaires: 0,
       },
     ],
   },
@@ -42,6 +46,8 @@ const PARTAGE = {
     ecouter: { href: "/v1/ecoutes", methode: "POST" },
     commentaires: { href: "/v1/sons/{sonId}/commentaires" },
   },
+  sondage: null,
+  suivi: null,
 };
 
 function ecoute(sonId: string, versionId: string): components["schemas"]["Ecoute"] {
@@ -128,5 +134,56 @@ describe("Écran 5 : un projet partagé", () => {
     });
     document.querySelector("audio")?.dispatchEvent(new Event("ended"));
     expect(screen.getByRole("heading", { level: 2, name: "Brume" })).toBeDefined();
+  });
+
+  it("montre les commentaires de chaque son, la carte du sondage et « Changer »", async () => {
+    let identite: unknown;
+    await monterApplication(`/p/${JETON}`, {
+      [`GET /partages/${JETON}`]: () => ({
+        statut: 200,
+        corps: {
+          ...PARTAGE,
+          sondage: {
+            id: "sd_01m9fhpmnxen99ac0qmjxvr9f1",
+            question: "Quel mix pour Minuit ?",
+            statut: "ouvert",
+            clotureLe: "2026-12-15T22:59:00Z",
+          },
+          suivi: {
+            prenom: "Léa",
+            anonyme: false,
+            inviteId: null,
+            sons: [],
+            vote: null,
+            dernierSonId: null,
+          },
+        },
+      }),
+      "PATCH /invites/moi": async (requete) => {
+        identite = await requete.json();
+        return {
+          statut: 200,
+          corps: { id: "i_01m9fhpmnxen99ac0qmjxvr9d1", prenom: null, anonyme: true },
+        };
+      },
+    });
+
+    expect(await screen.findByText("3:12 · 6 commentaires")).toBeDefined();
+    expect(screen.getByText("3:58 · aucun commentaire")).toBeDefined();
+    const carte = screen.getByRole("button", { name: /Quel mix pour Minuit/u });
+    expect(within(carte).getByText("Sondage · ouvert jusqu’au 15 déc.")).toBeDefined();
+
+    const bandeau = screen.getByRole("region", { name: "Comment l’artiste te voit" });
+    expect(within(bandeau).getByText("sous ton prénom")).toBeDefined();
+    await fireEvent.click(
+      within(bandeau).getByRole("button", { name: "Changer comment l’artiste te voit" }),
+    );
+    await fireEvent.click(within(bandeau).getByRole("radio", { name: "En anonyme" }));
+    await fireEvent.click(within(bandeau).getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => {
+      expect(identite).toEqual({ anonyme: true });
+    });
+    expect(await within(bandeau).findByText("en anonyme")).toBeDefined();
   });
 });

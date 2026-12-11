@@ -27,6 +27,7 @@ const SONS = [
     titre: "Minuit sur la Garonne",
     dureeMs: 192_000,
     pochetteUrl: null,
+    commentaires: null,
     versions: [
       { id: V_MINUIT, libelle: "Mix 1" },
       { id: V_MINUIT_2, libelle: "Mix 2" },
@@ -37,6 +38,7 @@ const SONS = [
     titre: "Brume",
     dureeMs: 238_000,
     pochetteUrl: null,
+    commentaires: null,
     versions: [{ id: V_BRUME, libelle: "Mix 1" }],
   },
   {
@@ -44,6 +46,7 @@ const SONS = [
     titre: "Retour",
     dureeMs: 200_000,
     pochetteUrl: null,
+    commentaires: null,
     versions: [{ id: V_RETOUR, libelle: "Mix 1" }],
   },
 ];

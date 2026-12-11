@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/vue-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, toValue } from "vue";
 
 import { utiliserClientApi } from "@/shared/api/client";
@@ -103,5 +103,33 @@ export function useGarderMesSons() {
           body: { email, prenom, role: "auditeur", jetonInvite: inviteId },
         }),
       ),
+  });
+}
+
+/**
+ * PATCH /invites/moi (ligne 22) : « Changer » sur le bandeau de l'écran 5,
+ * sous son prénom ou en anonyme. Le suivi du lien est mis à jour sur place.
+ */
+export function useChangerIdentite(jeton: MaybeRefOrGetter<string>) {
+  const client = utiliserClientApi();
+  const cache = useQueryClient();
+  return useMutation({
+    mutationFn: (corps: { prenom: string; anonyme: false } | { anonyme: true }) =>
+      appeler(client.PATCH("/invites/moi", { body: corps })),
+    onSuccess: async (invite) => {
+      cache.setQueryData<EtatLien>(["lien", toValue(jeton)], (etat) =>
+        etat?.etat === "ouvert" && etat.partage.suivi !== null
+          ? {
+              ...etat,
+              partage: {
+                ...etat.partage,
+                suivi: { ...etat.partage.suivi, prenom: invite.prenom, anonyme: invite.anonyme },
+              },
+            }
+          : etat,
+      );
+      // Le choix sert aussi sous le lecteur (« Ton avis ») : on le relit.
+      await cache.invalidateQueries({ queryKey: ["avis", "invite", toValue(jeton)] });
+    },
   });
 }
