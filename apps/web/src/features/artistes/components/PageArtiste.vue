@@ -83,7 +83,7 @@ const moi = computed(() => props.pointDeVue === "moi");
         <ul aria-label="Liens de l’artiste" class="m-0 flex list-none flex-wrap gap-2 p-0">
           <li>
             <span
-              class="inline-flex min-h-9 items-center gap-1.5 rounded-[18px] bg-muted px-3 text-sm font-bold text-foreground-2"
+              class="inline-flex min-h-11 items-center gap-2 rounded-[22px] border border-input bg-muted px-4 text-sm font-bold text-foreground-2"
             >
               <Icone nom="lien" :taille="14" />
               avant-premiere/a/{{ artiste.slug }}
