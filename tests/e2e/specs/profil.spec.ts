@@ -1,12 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { adresseUnique, inscrireArtiste, verifierAccessibilite } from "./outils.js";
-
-/** Un vrai PNG de 1 × 1 pixel : le navigateur sait l'afficher. */
-const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-  "base64",
-);
+import { adresseUnique, inscrireArtiste, PNG, verifierAccessibilite } from "./outils.js";
 
 test.describe("Écran 11 : profil de l'artiste", () => {
   test("l'artiste complète sa page, qu'un visiteur sans compte voit ensuite", async ({
@@ -26,11 +20,15 @@ test.describe("Écran 11 : profil de l'artiste", () => {
     await expect(dialogue.getByLabel(/Nom d.artiste/u)).toBeFocused();
     await verifierAccessibilite(page, "Modifier ton profil");
     const photo = page.waitForResponse((r) => r.url().endsWith("/artistes/moi/photo"));
-    await dialogue.getByLabel("Photo de profil").setInputFiles({
+    await dialogue.getByLabel("Choisir une photo").setInputFiles({
       name: "photo.png",
       mimeType: "image/png",
       buffer: PNG,
     });
+    const recadrage = page.getByRole("dialog", { name: "Recadrer ta photo" });
+    await expect(recadrage.getByRole("button", { name: "Valider le cadrage" })).toBeEnabled();
+    await verifierAccessibilite(page, "Recadrer ta photo");
+    await recadrage.getByRole("button", { name: "Valider le cadrage" }).click();
     expect((await photo).status()).toBe(200);
     await dialogue.getByLabel("Adresse de ta page").fill(slug);
     await dialogue.getByLabel("Ville").fill("Toulouse");

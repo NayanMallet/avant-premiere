@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   adresseUnique,
   inscrireArtiste,
+  PNG,
   sonAvecDeuxVersions,
   verifierAccessibilite,
 } from "./outils.js";
@@ -28,7 +29,19 @@ test.describe("Écrans 10, 2, 5 et 3 : projet, tracklist, partage et statistique
       page.getByRole("button", { name: "Retirer « Nocturne » du projet" }),
     ).toBeVisible();
     await verifierAccessibilite(page, "Nouveau projet");
+    // La pochette se recadre avant l'envoi, puis part avec le projet.
+    await page.getByLabel("Importer une image").setInputFiles({
+      name: "pochette.png",
+      mimeType: "image/png",
+      buffer: PNG,
+    });
+    await page
+      .getByRole("dialog", { name: "Recadrer la pochette du projet" })
+      .getByRole("button", { name: "Valider le cadrage" })
+      .click();
+    const pochette = page.waitForResponse((r) => r.url().endsWith("/pochette"));
     await page.getByRole("button", { name: "Enregistrer le projet" }).click();
+    expect((await pochette).status()).toBe(200);
 
     // Écran 2 : le tableau de bord, la décision, puis le verrou (R8).
     await expect(page.getByRole("heading", { level: 1, name: "Avant l’aube" })).toBeVisible();
