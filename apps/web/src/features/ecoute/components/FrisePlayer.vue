@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
+import { useFormeOnde } from "@/shared/api/forme-onde";
+import { barresDepuisFormeOnde } from "@/shared/lib/forme-onde";
 import { formaterPosition, positionParlee } from "@/shared/lib/temps";
-
-import { useFormeOnde } from "../api/requetes";
-import { barresDepuisFormeOnde } from "../forme-onde";
 
 /**
  * La frise du lecteur (écran 1) : des barres, la tête de lecture et, par-dessus,

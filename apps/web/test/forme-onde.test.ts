@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { barresDepuisFormeOnde } from "@/features/ecoute/forme-onde";
+import { barresDepuisFormeOnde } from "@/shared/lib/forme-onde";
 
 describe("forme d'onde de la frise (écart M5k)", () => {
   it("réduit les paires min/max en barres, la plus forte à 100 %", () => {
