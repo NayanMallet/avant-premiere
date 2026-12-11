@@ -1,3 +1,4 @@
+import { sansParametresSql } from "@avant-premiere/infra";
 import { stdSerializers } from "pino";
 
 import type { FastifyServerOptions } from "fastify";
@@ -44,11 +45,6 @@ interface RequeteJournalisee {
   readonly ip?: string;
 }
 
-/** Une erreur SQL de Drizzle recopie les valeurs de la requête : elles restent hors du journal. */
-function sansParametresSql(texte: string | undefined): string | undefined {
-  return texte?.replaceAll(/\nparams: [^\n]*/gu, "\nparams: [masqués]");
-}
-
 interface ErreurJournalisee {
   readonly type: string;
   readonly message: string;
@@ -66,8 +62,9 @@ export const SERIALISEURS = {
     const serialisee = stdSerializers.err(erreur);
     return {
       ...serialisee,
-      message: sansParametresSql(serialisee.message) ?? "",
-      stack: sansParametresSql(serialisee.stack) ?? "",
+      // Une erreur SQL de Drizzle recopie les valeurs de la requête : elles restent hors du journal.
+      message: sansParametresSql(serialisee.message),
+      stack: sansParametresSql(serialisee.stack),
     };
   },
 };

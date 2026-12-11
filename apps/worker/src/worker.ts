@@ -1,6 +1,6 @@
 import { TACHE_EXPORT } from "@avant-premiere/core";
-import { REGLAGES_FILES, verifierOutilsAudio } from "@avant-premiere/infra";
-import { pino } from "pino";
+import { REGLAGES_FILES, sansParametresSql, verifierOutilsAudio } from "@avant-premiere/infra";
+import { pino, stdSerializers } from "pino";
 
 import { composer } from "./composition.js";
 import { lireConfig } from "./config.js";
@@ -15,7 +15,20 @@ import {
 const config = lireConfig(process.env);
 // Sans ffmpeg ni ffprobe, toutes les conversions échoueraient : refus de démarrer, message clair.
 await verifierOutilsAudio();
-const journal = pino({ level: config.niveauJournal });
+// Une erreur SQL de Drizzle recopie les valeurs de la requête : elles restent hors du journal.
+const journal = pino({
+  level: config.niveauJournal,
+  serializers: {
+    err: (erreur: Error) => {
+      const serialisee = stdSerializers.err(erreur);
+      return {
+        ...serialisee,
+        message: sansParametresSql(serialisee.message),
+        stack: sansParametresSql(serialisee.stack),
+      };
+    },
+  },
+});
 const { connexion, file, executants, exports, planifies } = composer(config);
 
 await file.demarrer();

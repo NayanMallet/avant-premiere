@@ -23,3 +23,12 @@ export function violeUnicite(erreur: unknown, contrainte: string): boolean {
       candidate.constraint === contrainte,
   );
 }
+
+/**
+ * Le texte d'une erreur de Drizzle (message ou pile) sans les valeurs de la
+ * requête qu'il recopie (« params: … ») : e-mails, titres, jetons restent
+ * hors des journaux (RGPD).
+ */
+export function sansParametresSql(texte: string): string {
+  return texte.replaceAll(/\nparams: [^\n]*/gu, "\nparams: [masqués]");
+}
