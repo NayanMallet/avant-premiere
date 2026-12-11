@@ -167,7 +167,10 @@ partages-jeton:
       **Règles métier :**
       - R10 : Un lien expiré, révoqué ou épuisé ne donne plus accès
 
-      **Écrans de la maquette :** 1, 5, 13.
+      `suivi` reprend ce que la personne reconnue a déjà fait par ce lien (écran 16) ; la réponse
+      dépend alors du cookie : `Cache-Control: private, no-store`.
+
+      **Écrans de la maquette :** 1, 5, 13, 16.
     tags:
       - Partages
     x-version: V1
@@ -188,6 +191,8 @@ partages-jeton:
             $ref: ../components/headers.yaml#/RateLimitRemaining
           RateLimit-Reset:
             $ref: ../components/headers.yaml#/RateLimitReset
+          Cache-Control:
+            $ref: ../components/headers.yaml#/CacheControl
         content:
           application/json:
             schema:
@@ -216,6 +221,21 @@ partages-jeton:
                   methode: POST
                 sondage:
                   href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00005
+              suivi:
+                prenom: Léa
+                anonyme: false
+                inviteId: i_01jfq8m4w6x2t9r3k5n7p00041
+                sons:
+                  - sonId: so_01jfq8m4w6x2t9r3k5n7p00012
+                    reprise:
+                      versionId: v_01jfq8m4w6x2t9r3k5n7p00021
+                      positionMs: 72000
+                    ecouteComplete: false
+                    commentaires: 1
+                vote:
+                  sondageId: sd_01jfq8m4w6x2t9r3k5n7p00005
+                  optionId: o_01jfq8m4w6x2t9r3k5n7p00051
+                dernierSonId: so_01jfq8m4w6x2t9r3k5n7p00012
       "404":
         $ref: ../components/responses/problemes.yaml#/PartageInconnu
       "406":

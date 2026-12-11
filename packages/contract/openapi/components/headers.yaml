@@ -60,7 +60,7 @@ ETag:
     maxLength: 100
     pattern: ^[^\x00-\x1F\x7F]*$
 CacheControl:
-  description: "Politique de cache : `private, max-age=60` pour les statistiques recalculées par le worker."
+  description: "Politique de cache : `private, max-age=60` pour les statistiques recalculées par le worker, `private, no-store` pour un lien ouvert par une personne reconnue."
   schema:
     type: string
     maxLength: 100

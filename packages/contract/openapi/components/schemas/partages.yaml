@@ -294,6 +294,7 @@ PartageOuvert:
     - aveugle
     - anonymatAutorise
     - liens
+    - suivi
   properties:
     artiste:
       $ref: ./communs.yaml#/ArtisteResume
@@ -318,6 +319,93 @@ PartageOuvert:
       type: boolean
     liens:
       $ref: ./communs.yaml#/Liens
+    suivi:
+      description: |-
+        Ce que la personne reconnue (cookie d'invité de ce lien ou session) a déjà fait par ce lien
+        (écran 16, « Invité qui revient »). null pour une requête anonyme ou un invité d'un autre lien.
+      oneOf:
+        - $ref: "#/SuiviPartage"
+        - type: "null"
+  additionalProperties: false
+SuiviPartage:
+  type: object
+  required:
+    - prenom
+    - anonyme
+    - inviteId
+    - sons
+    - vote
+    - dernierSonId
+  properties:
+    prenom:
+      oneOf:
+        - $ref: ./communs.yaml#/Prenom
+        - type: "null"
+    anonyme:
+      type:
+        - boolean
+        - "null"
+    inviteId:
+      description: L'invité à rattacher à un compte (« Garde tes sons ») ; null pour un compte ou un invité déjà rattaché.
+      oneOf:
+        - $ref: ./communs.yaml#/IdInvite
+        - type: "null"
+    sons:
+      type: array
+      maxItems: 100
+      items:
+        $ref: "#/SuiviSon"
+    vote:
+      type:
+        - object
+        - "null"
+      required:
+        - sondageId
+        - optionId
+      properties:
+        sondageId:
+          $ref: ./communs.yaml#/IdSondage
+        optionId:
+          $ref: ./communs.yaml#/IdOption
+      additionalProperties: false
+    dernierSonId:
+      description: Le dernier son écouté, celui que « Reprendre » relance.
+      oneOf:
+        - $ref: ./communs.yaml#/IdSon
+        - type: "null"
+  additionalProperties: false
+SuiviSon:
+  type: object
+  required:
+    - sonId
+    - reprise
+    - ecouteComplete
+    - commentaires
+  properties:
+    sonId:
+      $ref: ./communs.yaml#/IdSon
+    reprise:
+      type:
+        - object
+        - "null"
+      description: Là où la dernière écoute s'est arrêtée.
+      required:
+        - versionId
+        - positionMs
+      properties:
+        versionId:
+          $ref: ./communs.yaml#/IdVersion
+        positionMs:
+          $ref: ./communs.yaml#/PositionMs
+      additionalProperties: false
+    ecouteComplete:
+      type: boolean
+      description: Une écoute couvre au moins 90 % du son, comme dans les statistiques.
+    commentaires:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 10000
   additionalProperties: false
 DemandeRevocation:
   type: object

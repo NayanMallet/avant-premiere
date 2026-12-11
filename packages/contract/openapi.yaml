@@ -3830,7 +3830,10 @@ paths:
         **Règles métier :**
         - R10 : Un lien expiré, révoqué ou épuisé ne donne plus accès
 
-        **Écrans de la maquette :** 1, 5, 13.
+        `suivi` reprend ce que la personne reconnue a déjà fait par ce lien (écran 16) ; la réponse
+        dépend alors du cookie : `Cache-Control: private, no-store`.
+
+        **Écrans de la maquette :** 1, 5, 13, 16.
       tags:
         - Partages
       x-version: V1
@@ -3851,6 +3854,8 @@ paths:
               $ref: '#/components/headers/RateLimitRemaining'
             RateLimit-Reset:
               $ref: '#/components/headers/RateLimitReset'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
           content:
             application/json:
               schema:
@@ -3879,6 +3884,21 @@ paths:
                     methode: POST
                   sondage:
                     href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00005
+                suivi:
+                  prenom: Léa
+                  anonyme: false
+                  inviteId: i_01jfq8m4w6x2t9r3k5n7p00041
+                  sons:
+                    - sonId: so_01jfq8m4w6x2t9r3k5n7p00012
+                      reprise:
+                        versionId: v_01jfq8m4w6x2t9r3k5n7p00021
+                        positionMs: 72000
+                      ecouteComplete: false
+                      commentaires: 1
+                  vote:
+                    sondageId: sd_01jfq8m4w6x2t9r3k5n7p00005
+                    optionId: o_01jfq8m4w6x2t9r3k5n7p00051
+                  dernierSonId: so_01jfq8m4w6x2t9r3k5n7p00012
         '404':
           $ref: '#/components/responses/PartageInconnu'
         '406':
@@ -9496,6 +9516,92 @@ components:
           maxLength: 140
           pattern: ^[^\x00-\x1F\x7F]*$
       additionalProperties: false
+    SuiviSon:
+      type: object
+      required:
+        - sonId
+        - reprise
+        - ecouteComplete
+        - commentaires
+      properties:
+        sonId:
+          $ref: '#/components/schemas/IdSon'
+        reprise:
+          type:
+            - object
+            - 'null'
+          description: Là où la dernière écoute s'est arrêtée.
+          required:
+            - versionId
+            - positionMs
+          properties:
+            versionId:
+              $ref: '#/components/schemas/IdVersion'
+            positionMs:
+              $ref: '#/components/schemas/PositionMs'
+          additionalProperties: false
+        ecouteComplete:
+          type: boolean
+          description: Une écoute couvre au moins 90 % du son, comme dans les statistiques.
+        commentaires:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 10000
+      additionalProperties: false
+    IdOption:
+      type: string
+      description: 'Identifiant d''une option de sondage : TypeID préfixé « o_ », non devinable.'
+      minLength: 28
+      maxLength: 28
+      pattern: ^o_[0-7][0-9a-hjkmnp-tv-z]{25}$
+    SuiviPartage:
+      type: object
+      required:
+        - prenom
+        - anonyme
+        - inviteId
+        - sons
+        - vote
+        - dernierSonId
+      properties:
+        prenom:
+          oneOf:
+            - $ref: '#/components/schemas/Prenom'
+            - type: 'null'
+        anonyme:
+          type:
+            - boolean
+            - 'null'
+        inviteId:
+          description: L'invité à rattacher à un compte (« Garde tes sons ») ; null pour un compte ou un invité déjà rattaché.
+          oneOf:
+            - $ref: '#/components/schemas/IdInvite'
+            - type: 'null'
+        sons:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/SuiviSon'
+        vote:
+          type:
+            - object
+            - 'null'
+          required:
+            - sondageId
+            - optionId
+          properties:
+            sondageId:
+              $ref: '#/components/schemas/IdSondage'
+            optionId:
+              $ref: '#/components/schemas/IdOption'
+          additionalProperties: false
+        dernierSonId:
+          description: Le dernier son écouté, celui que « Reprendre » relance.
+          oneOf:
+            - $ref: '#/components/schemas/IdSon'
+            - type: 'null'
+      additionalProperties: false
     PartageOuvert:
       type: object
       description: Ce qu'un proche voit en ouvrant le lien. Un GET ne modifie rien (aucune écoute n'est comptée).
@@ -9506,6 +9612,7 @@ components:
         - aveugle
         - anonymatAutorise
         - liens
+        - suivi
       properties:
         artiste:
           $ref: '#/components/schemas/ArtisteResume'
@@ -9530,6 +9637,13 @@ components:
           type: boolean
         liens:
           $ref: '#/components/schemas/Liens'
+        suivi:
+          description: |-
+            Ce que la personne reconnue (cookie d'invité de ce lien ou session) a déjà fait par ce lien
+            (écran 16, « Invité qui revient »). null pour une requête anonyme ou un invité d'un autre lien.
+          oneOf:
+            - $ref: '#/components/schemas/SuiviPartage'
+            - type: 'null'
       additionalProperties: false
     DemandeRevocation:
       type: object
@@ -9953,12 +10067,6 @@ components:
             - artiste
             - apres_vote
       additionalProperties: false
-    IdOption:
-      type: string
-      description: 'Identifiant d''une option de sondage : TypeID préfixé « o_ », non devinable.'
-      minLength: 28
-      maxLength: 28
-      pattern: ^o_[0-7][0-9a-hjkmnp-tv-z]{25}$
     OptionSondage:
       type: object
       required:
@@ -10577,7 +10685,7 @@ components:
         maxLength: 100
         pattern: ^[^\x00-\x1F\x7F]*$
     CacheControl:
-      description: 'Politique de cache : `private, max-age=60` pour les statistiques recalculées par le worker.'
+      description: 'Politique de cache : `private, max-age=60` pour les statistiques recalculées par le worker, `private, no-store` pour un lien ouvert par une personne reconnue.'
       schema:
         type: string
         maxLength: 100
