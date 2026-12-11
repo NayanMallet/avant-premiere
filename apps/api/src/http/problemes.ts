@@ -1,4 +1,9 @@
-import { ErreurMetier, PartageIndisponible, ValeursInvalides } from "@avant-premiere/core";
+import {
+  ErreurMetier,
+  PartageIndisponible,
+  TropDeRequetes,
+  ValeursInvalides,
+} from "@avant-premiere/core";
 
 import { CATALOGUE_PROBLEMES } from "./catalogue-problemes.js";
 import { traduireErreursValidation } from "./validation.js";
@@ -111,6 +116,12 @@ function depuisErreurMetier(erreur: ErreurMetier): ProblemeAEnvoyer {
     return { slug, detail: erreur.message, champs: erreur.erreurs };
   if (erreur instanceof PartageIndisponible)
     return { slug, detail: erreur.message, nomScene: erreur.nomScene };
+  if (erreur instanceof TropDeRequetes)
+    return {
+      slug,
+      detail: erreur.message,
+      entetes: { "retry-after": String(erreur.reessaiDansSecondes) },
+    };
   return { slug, detail: erreur.message };
 }
 

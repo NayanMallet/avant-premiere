@@ -90,6 +90,8 @@ export interface DepotInvites {
   trouverParId(id: IdInvite): Promise<Invite | null>;
   trouverParEmpreinte(empreinteJeton: string): Promise<Invite | null>;
   enregistrer(invite: Invite): Promise<void>;
+  /** Les invités créés par ce partage depuis cette date (limite d'API6). */
+  compterDepuis(partageId: IdPartage, depuis: Date): Promise<number>;
 }
 
 export interface FiltresPartages {

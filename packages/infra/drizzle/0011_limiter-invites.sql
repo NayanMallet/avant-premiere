@@ -1,0 +1,1 @@
+CREATE INDEX "invites_partage_id_cree_le_index" ON "invites" USING btree ("partage_id","cree_le");

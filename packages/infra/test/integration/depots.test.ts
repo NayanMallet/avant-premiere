@@ -215,6 +215,30 @@ describe("dépôts des partages et des invités", () => {
     await expect(depots.invites.trouverParId(invite.id)).resolves.toEqual(modifie);
     await expect(depots.invites.trouverParEmpreinte("inconnu")).resolves.toBeNull();
   });
+
+  it("compte les invités récents d'un partage, pas ceux d'avant ni d'un autre lien", async () => {
+    const nayan = compte();
+    await depots.comptes.ajouter(nayan);
+    const [premier, second] = [await partage(nayan.id), await partage(nayan.id)];
+    const invite = (partageId: IdPartage, creeLe: Date, empreinteJeton: string): Invite => ({
+      id: ids.generer("invite"),
+      empreinteJeton,
+      partageId,
+      prenom: null,
+      anonyme: null,
+      compteId: null,
+      creeLe,
+    });
+    const ilYADeuxHeures = new Date(MAINTENANT.getTime() - 2 * 60 * 60_000);
+    await depots.invites.ajouter(invite(premier, MAINTENANT, "a"));
+    await depots.invites.ajouter(invite(premier, MAINTENANT, "b"));
+    await depots.invites.ajouter(invite(premier, ilYADeuxHeures, "c"));
+    await depots.invites.ajouter(invite(second, MAINTENANT, "d"));
+
+    const ilYAUneHeure = new Date(MAINTENANT.getTime() - 60 * 60_000);
+    await expect(depots.invites.compterDepuis(premier, ilYAUneHeure)).resolves.toBe(2);
+    await expect(depots.invites.compterDepuis(second, ilYAUneHeure)).resolves.toBe(1);
+  });
 });
 
 describe("sessions et confirmations d'adresse", () => {

@@ -78,6 +78,13 @@
       "when": 1796994208346,
       "tag": "0010_masquer-partages",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797011101349,
+      "tag": "0011_limiter-invites",
+      "breakpoints": true
     }
   ]
 }

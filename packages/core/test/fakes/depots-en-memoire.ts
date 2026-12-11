@@ -207,6 +207,13 @@ export class InvitesEnMemoire implements DepotInvites {
     this.lignes.set(invite.id, invite);
     return Promise.resolve();
   }
+
+  compterDepuis(partageId: IdPartage, depuis: Date): Promise<number> {
+    const recents = [...this.lignes.values()].filter(
+      (ligne) => ligne.partageId === partageId && ligne.creeLe >= depuis,
+    );
+    return Promise.resolve(recents.length);
+  }
 }
 
 export class PartagesEnMemoire implements DepotPartages {

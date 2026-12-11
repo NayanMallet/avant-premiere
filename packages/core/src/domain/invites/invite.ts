@@ -5,6 +5,14 @@ import type { Prenom } from "../valeurs/prenom.js";
 export const OCTETS_JETON_INVITE = 32;
 
 /**
+ * Nouveaux invités d'un même partage sur une heure glissante (OWASP API6) :
+ * assez pour une famille ou un public de concert, pas pour bourrer les votes
+ * d'un sondage depuis plusieurs adresses IP.
+ */
+export const INVITES_MAX_PAR_HEURE = 100;
+export const FENETRE_INVITES_MS = 60 * 60_000;
+
+/**
  * Un proche sans compte, reconnu par le jeton d'appareil gardé dans un cookie
  * httpOnly. C'est cette identité qui rend « un vote par personne » vérifiable.
  */

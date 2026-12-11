@@ -1,9 +1,11 @@
+import { INVITES_MAX_PAR_HEURE } from "@avant-premiere/core";
 import { JETON_PARTAGE_TEST } from "@avant-premiere/core/fakes";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { cookie, creerApi, enteteCookie, problemeDe, TYPE, verifierContrat } from "./outils.js";
 
 import type { Api } from "./outils.js";
+import type { IdPartage } from "@avant-premiere/core";
 
 const HIER = new Date("2026-12-10T09:00:00.000Z");
 
@@ -45,6 +47,32 @@ describe("POST /v1/invites (ligne 21)", () => {
     expect(seconde.statusCode).toBe(201);
     expect(seconde.json<{ id: string }>().id).toBe(premiere.json<{ id: string }>().id);
     expect(cookie(seconde, "invite")).toBeUndefined();
+  });
+
+  it("429 : trop de nouveaux invités sur ce lien en une heure (OWASP API6)", async () => {
+    api.monde.partage();
+    const partage = await api.monde.depots.partages.trouverParEmpreinte(
+      api.monde.jetons.empreinte(JETON_PARTAGE_TEST),
+    );
+    const partageId = partage?.id ?? ("" as IdPartage);
+    for (let index = 0; index < INVITES_MAX_PAR_HEURE; index += 1) {
+      await api.monde.depots.invites.ajouter({
+        id: `i_${String(index)}`,
+        empreinteJeton: `appareil-${String(index)}`,
+        partageId,
+        prenom: null,
+        anonyme: null,
+        compteId: null,
+        creeLe: api.monde.horloge.maintenant(),
+      });
+    }
+
+    const reponse = await devenirInvite({ jetonPartage: JETON_PARTAGE_TEST });
+
+    expect(reponse.statusCode).toBe(429);
+    expect(reponse.headers["retry-after"]).toBe("900");
+    expect(problemeDe(reponse).type).toBe(TYPE("trop-de-requetes"));
+    verifierContrat("creerInvite", reponse);
   });
 
   it("404 partage-inconnu", async () => {
