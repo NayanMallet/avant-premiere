@@ -1,7 +1,7 @@
 openapi: 3.1.1
 info:
   title: Avant-première
-  version: 1.1.0
+  version: 1.2.0
   summary: Faire écouter ses sons inédits à ses proches, puis décider quoi sortir.
   description: |
     Avant-première permet à un artiste de faire écouter ses sons inédits à ses proches
@@ -10,7 +10,7 @@ info:
 
     Ce document est le **contrat** de l'API : il est écrit avant le code, et le code
     est vérifié contre lui (validation des requêtes, sérialisation des réponses, tests).
-    Il reprend la table des points d'entrée v1.1 du 9 décembre 2026.
+    Il reprend la table des points d'entrée v1.2 du 11 décembre 2026.
 
     ## Conventions
 
@@ -3957,6 +3957,47 @@ paths:
                   $ref: '#/components/examples/PartageRevoque'
                 ecoutes-max-atteint:
                   $ref: '#/components/examples/EcoutesMaxAtteint'
+        '429':
+          $ref: '#/components/responses/TropDeRequetes'
+        '500':
+          $ref: '#/components/responses/ErreurInterne'
+    delete:
+      operationId: supprimerPartage
+      summary: Supprimer un lien de partage
+      description: |-
+        Retire de la liste de l'artiste un lien qui ne donne plus accès (expiré,
+        révoqué ou épuisé). Les écoutes, commentaires et votes passés par ce lien
+        restent comptés dans les statistiques ; le proche qui rouvre le lien voit
+        toujours la même réponse 410. Un lien encore valide se révoque d'abord
+        (ligne 58). Ajout de la v1.2 (écart M7e, ADR 0027).
+
+        **Qui :** propriétaire. Session (cookie `session`) obligatoire.
+
+        **Écrans de la maquette :** 4.
+      tags:
+        - Partages
+      x-version: V1
+      x-ligne-contrat: 87
+      responses:
+        '204':
+          description: Lien retiré de la liste ; ses statistiques restent.
+          headers:
+            Access-Control-Allow-Origin:
+              $ref: '#/components/headers/AccessControlAllowOrigin'
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+            RateLimit-Reset:
+              $ref: '#/components/headers/RateLimitReset'
+        '401':
+          $ref: '#/components/responses/NonAuthentifie'
+        '404':
+          $ref: '#/components/responses/PartageInconnu'
+        '406':
+          $ref: '#/components/responses/FormatNonAcceptable'
+        '409':
+          $ref: '#/components/responses/PartageEncoreValide'
         '429':
           $ref: '#/components/responses/TropDeRequetes'
         '500':
@@ -11116,14 +11157,6 @@ components:
             href: /v1/partages/Xk9fQ2vR7tLm4NaB8cWz3Q/demandes
             methode: POST
         instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
-    PartageDejaRevoque:
-      summary: 409 partage-deja-revoque
-      value:
-        type: https://api.avant-premiere.example/problemes/partage-deja-revoque
-        title: Partage déjà révoqué
-        status: 409
-        detail: Le partage est déjà coupé
-        instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
     PartageEncoreValide:
       summary: 409 partage-encore-valide
       value:
@@ -11131,6 +11164,14 @@ components:
         title: Lien encore valide
         status: 409
         detail: 'Ce lien marche encore : pas besoin d''en demander un nouveau'
+        instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
+    PartageDejaRevoque:
+      summary: 409 partage-deja-revoque
+      value:
+        type: https://api.avant-premiere.example/problemes/partage-deja-revoque
+        title: Partage déjà révoqué
+        status: 409
+        detail: Le partage est déjà coupé
         instance: urn:uuid:3b1f6c2e-8a4d-4e7b-9c1a-5d2e7f0a9b34
     VersionInconnue:
       summary: 422 version-inconnue
