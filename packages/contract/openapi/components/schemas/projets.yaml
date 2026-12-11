@@ -145,6 +145,8 @@ ProjetResume:
     - sons
     - valide
     - pochetteUrl
+    - visibilite
+    - creeLe
   properties:
     id:
       $ref: ./communs.yaml#/IdProjet
@@ -177,6 +179,13 @@ ProjetResume:
         - "null"
       format: uri
       maxLength: 2048
+    visibilite:
+      $ref: ./communs.yaml#/Visibilite
+    creeLe:
+      description: Création du projet, pour le classer parmi les sons de l'écran 6 (écart M7d).
+      type: string
+      format: date-time
+      maxLength: 35
   additionalProperties: false
 ListeProjets:
   type: object

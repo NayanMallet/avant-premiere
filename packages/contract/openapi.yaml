@@ -3043,6 +3043,8 @@ paths:
                     sons: 6
                     placesVisees: 4
                     valide: false
+                    visibilite: privee
+                    creeLe: '2026-12-05T18:30:00Z'
                 pagination:
                   page: 1
                   limit: 20
@@ -8934,6 +8936,8 @@ components:
         - sons
         - valide
         - pochetteUrl
+        - visibilite
+        - creeLe
       properties:
         id:
           $ref: '#/components/schemas/IdProjet'
@@ -8966,6 +8970,13 @@ components:
             - 'null'
           format: uri
           maxLength: 2048
+        visibilite:
+          $ref: '#/components/schemas/Visibilite'
+        creeLe:
+          description: Création du projet, pour le classer parmi les sons de l'écran 6 (écart M7d).
+          type: string
+          format: date-time
+          maxLength: 35
       additionalProperties: false
     ListeProjets:
       type: object
