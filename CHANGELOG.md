@@ -192,6 +192,8 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **invites** : Au plus 100 nouveaux invités par lien et par heure (OWASP API6)
 - **api** : Journaux pseudonymisés, sans jeton ni valeur SQL (RGPD, M1h)
 - **comptes** : Sessions, liens de connexion et confirmations périmés effacés chaque nuit
+- **contrat** : 304 et If-None-Match sur les statistiques (lignes 51, 52, 75, 76)
+- **statistiques** : 304 Not Modified quand l'ETag correspond encore
 
 ### Corrections
 
@@ -224,6 +226,10 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **deps** : Uuid 11.1.1 sous typeid-js (GHSA-w5hq-g745-h8pq)
 - **worker** : Erreurs SQL journalisées sans les valeurs de la requête
 - **web** : La CSP autorise l'origine du stockage pour images, audio et formes d'onde
+
+### Performances
+
+- **infra** : Index des écoutes par compte et par invité
 
 ### Remaniements
 
@@ -318,6 +324,9 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **api** : API_LIMITES_DEBIT dans .env.example
 - **adr** : 0030 limite par lien, journaux pseudonymisés, purge des jetons
 - Dossier OWASP API Top 10, registre RGPD, audit croisé, A-014, recette RS
+- CHANGELOG à jour
+- **adr** : 0031 charge mesurée avec k6, budgets bloquants en CI
+- Budgets et résultats de performance, écart M9a, recette RPF
 
 ### Tests
 
@@ -345,6 +354,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **sons** : En e2e, quitter l'écran plein par ✕ avant le menu du studio
 - **api** : Campagne de fuzzing du contrat avec Schemathesis
 - **api** : Les opérations V2 du contrat ne sont pas exposées (OWASP API9)
+- **ecoutes** : Campagne de charge k6, 500 auditeurs
 
 ### Intégration continue
 
@@ -355,6 +365,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Lancer les parcours Playwright et la passe d'accessibilité
 - Job de fuzzing du contrat
 - Analyses de sécurité (gitleaks, pnpm audit, osv-scanner, CodeQL, Trivy)
+- Job de charge réduite (k6, 200 auditeurs)
 
 ### Maintenance
 
@@ -367,4 +378,5 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **deploy** : Poser le docker compose de développement
 - **deploy** : SMTP et adresse web pour le worker
 - **tooling** : Seuils de couverture relevés pour le front et le worker
+- **tooling** : K6 sans rapport d'usage anonyme
 
