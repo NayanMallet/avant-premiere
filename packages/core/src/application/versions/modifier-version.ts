@@ -21,6 +21,6 @@ export class ModifierVersion {
     const { version, son } = await versionDuProprietaire(this.dependances, identite, id);
     const renommee = { ...version, libelle: libelle.trim() };
     await this.dependances.versions.enregistrer(renommee);
-    return detaillerVersion(this.dependances.stockage, renommee, son);
+    return detaillerVersion(this.dependances.stockage, renommee, son, true);
   }
 }

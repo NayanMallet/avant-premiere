@@ -40,6 +40,6 @@ export class LireVersion {
     const acces = await accesAuSon(this.dependances, identite, version.sonId, maintenant);
     exigerLecture(acces, maintenant);
     if (!acces.proprietaire && version.statut !== "pret") throw new RessourceIntrouvable();
-    return detaillerVersion(this.dependances.stockage, version, acces.son);
+    return detaillerVersion(this.dependances.stockage, version, acces.son, acces.proprietaire);
   }
 }

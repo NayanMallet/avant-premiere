@@ -182,6 +182,7 @@ describe("gérer les versions (lignes 36, 37, 39 à 42)", () => {
     expect(detail.formeOnde?.expireLe.getTime()).toBe(
       monde.horloge.maintenant().getTime() + 5 * 60 * 1000,
     );
+    expect(detail.ecoute?.url).toContain(mix2.cleEcoute ?? "absente");
   });
 
   it("renomme une version", async () => {
@@ -247,6 +248,8 @@ describe("lire une version en proche (ligne 39, écart M5k)", () => {
 
     expect(vue.principale).toBe(true);
     expect(vue.formeOnde?.url).toContain("formes/v.json");
+    // Le proche écoute par une écoute comptée (R10), jamais par le fichier direct.
+    expect(vue.ecoute).toBeNull();
   });
 
   it("404 pour une version en traitement, ou pour le son d'un autre lien", async () => {
