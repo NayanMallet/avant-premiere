@@ -9,6 +9,8 @@ dist/
 coverage/
 reports/
 playwright-report/
+.schemathesis/
+tests/fuzz/rapports/
 test-results/
 *.tsbuildinfo
 
