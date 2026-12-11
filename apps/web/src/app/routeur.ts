@@ -13,6 +13,11 @@ declare module "vue-router" {
     /** Page de connexion : une personne déjà connectée va à son studio. */
     invitesSeulement?: boolean;
     titre: string;
+    /**
+     * Écrans 9 et 10 : la page occupe tout l'écran, sous une barre « logo ·
+     * titre · ✕ » ; ✕ ramène à l'adresse donnée (`:id` remplacé).
+     */
+    pleinEcran?: { readonly retour: string };
   }
 }
 
@@ -40,7 +45,7 @@ const ROUTES_STUDIO: RouteRecordRaw[] = [
     path: "sons/:id",
     component: () => import("@/pages/ModifierSonPage.vue"),
     props: true,
-    meta: { titre: "Modifier le son", connexionRequise: true },
+    meta: { titre: "Modifier le son", connexionRequise: true, pleinEcran: { retour: "/sons" } },
   },
   {
     path: "importer",
@@ -79,7 +84,7 @@ const ROUTES_STUDIO: RouteRecordRaw[] = [
   {
     path: "projets/nouveau",
     component: () => import("@/pages/NouveauProjetPage.vue"),
-    meta: { titre: "Nouveau projet", connexionRequise: true },
+    meta: { titre: "Nouveau projet", connexionRequise: true, pleinEcran: { retour: "/projets" } },
   },
   {
     path: "projets/:id",
@@ -91,7 +96,11 @@ const ROUTES_STUDIO: RouteRecordRaw[] = [
     path: "projets/:id/modifier",
     component: () => import("@/pages/ModifierProjetPage.vue"),
     props: true,
-    meta: { titre: "Modifier le projet", connexionRequise: true },
+    meta: {
+      titre: "Modifier le projet",
+      connexionRequise: true,
+      pleinEcran: { retour: "/projets/:id" },
+    },
   },
   {
     path: "sondages",
