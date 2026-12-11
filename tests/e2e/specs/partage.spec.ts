@@ -86,5 +86,16 @@ test.describe("Écrans 4, 1, 16 et 13 : partager un son, l'écouter, y revenir, 
     await proche.getByRole("button", { name: "Envoyer la demande" }).click();
     await expect(proche.getByRole("status")).toContainText("Demande envoyée.");
     await verifierAccessibilite(proche, "Lien désactivé, demande envoyée");
+
+    // Ligne 87 : l'artiste retire le lien désactivé de sa liste ; le proche voit le même message.
+    await page.getByRole("link", { name: "Partages", exact: true }).click();
+    await page.getByRole("button", { name: "Supprimer le lien 1 : Minuit" }).click();
+    await verifierAccessibilite(page, "Partages, confirmer la suppression");
+    await page.getByRole("button", { name: "Confirmer la suppression" }).click();
+    await expect(page.getByText(/Aucun lien pour l’instant/u)).toBeVisible();
+    await proche.reload();
+    await expect(
+      proche.getByRole("heading", { level: 1, name: "Nayan a désactivé ce lien" }),
+    ).toBeVisible();
   });
 });
