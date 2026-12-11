@@ -122,6 +122,7 @@ async function partage(
     expireLe: PLUS_TARD,
     revoqueLe: null,
     motifRevocation: null,
+    masqueLe: null,
     ecoutesMax: 50,
     ecoutesUtilisees: 0,
     commentairesAutorises: true,

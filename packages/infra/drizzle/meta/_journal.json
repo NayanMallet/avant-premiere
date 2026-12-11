@@ -71,6 +71,13 @@
       "when": 1796921293437,
       "tag": "0009_completer-profils",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796994208346,
+      "tag": "0010_masquer-partages",
+      "breakpoints": true
     }
   ]
 }

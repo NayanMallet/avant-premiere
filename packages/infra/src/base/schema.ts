@@ -120,6 +120,11 @@ export const partages = pgTable(
     expireLe: date(),
     revoqueLe: date(),
     motifRevocation: text(),
+    /**
+     * Lien retiré de la liste par l'artiste (ligne 87, ADR 0027). Suppression
+     * logique : ses écoutes, commentaires et votes restent dans les statistiques.
+     */
+    masqueLe: date(),
     ecoutesMax: integer(),
     ecoutesUtilisees: integer().notNull().default(0),
     commentairesAutorises: boolean().notNull(),
