@@ -3,7 +3,7 @@ import { reactive, readonly } from "vue";
 import type { DeepReadonly } from "vue";
 
 /** Ce que joue le lecteur du studio : un son de l'artiste, à une version donnée. */
-export interface PisteStudio {
+interface PisteStudio {
   readonly sonId: string;
   readonly titre: string;
   /** « Nayan · Avant l'aube · inédit ». */
