@@ -85,6 +85,13 @@
       "when": 1797011101349,
       "tag": "0011_limiter-invites",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797013136721,
+      "tag": "0012_indexer-ecoutes",
+      "breakpoints": true
     }
   ]
 }

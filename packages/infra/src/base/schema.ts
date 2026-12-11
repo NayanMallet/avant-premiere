@@ -346,6 +346,10 @@ export const ecoutes = pgTable(
   (table) => [
     index("ecoutes_son_id_index").on(table.sonId),
     index("ecoutes_partage_id_index").on(table.partageId),
+    // Bibliothèque (ligne 16), suivi du proche (écran 16) et effacement en cascade
+    // d'un compte ou d'un invité : sans index, un parcours complet des écoutes (M9).
+    index("ecoutes_compte_id_index").on(table.compteId),
+    index("ecoutes_invite_id_index").on(table.inviteId),
     check("ecoutes_une_identite", sql`num_nonnulls(${table.compteId}, ${table.inviteId}) = 1`),
     check("ecoutes_position_positive", sql`${table.positionMs} >= 0`),
   ],
