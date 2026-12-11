@@ -5,6 +5,7 @@ import { ProblemeApi } from "@/shared/api/probleme";
 import { annoncer } from "@/shared/ui/annonce";
 import { Button } from "@/shared/ui/button";
 import ChampFormulaire from "@/shared/ui/ChampFormulaire.vue";
+import ChoisirImage from "@/shared/ui/ChoisirImage.vue";
 import { Input } from "@/shared/ui/input";
 
 import { useModifierProfil, useRemplacerImage } from "../api/requetes";
@@ -50,9 +51,7 @@ function fermer(): void {
   emit("fermer");
 }
 
-async function envoyerImage(image: "photo" | "banniere", evenement: Event): Promise<void> {
-  const fichier = (evenement.target as HTMLInputElement).files?.[0];
-  if (fichier === undefined) return;
+async function envoyerImage(image: "photo" | "banniere", fichier: Blob): Promise<void> {
   erreurImage.value = undefined;
   try {
     await remplacerImage.mutateAsync({ image, fichier });
@@ -114,28 +113,35 @@ function ajouterLien(): void {
 
       <fieldset class="m-0 flex flex-wrap gap-4 border-0 p-0">
         <legend class="sr-only">Images</legend>
-        <label class="flex flex-col gap-1.5 text-sm font-bold">
-          Photo de profil
-          <input
-            type="file"
-            accept="image/jpeg,image/png"
-            class="text-sm font-normal"
-            @change="envoyerImage('photo', $event)"
+        <div class="flex flex-col gap-1.5">
+          <span class="text-sm font-bold">Photo de profil</span>
+          <ChoisirImage
+            id="profil-photo"
+            libelle="Choisir une photo"
+            titre-recadrage="Recadrer ta photo"
+            :sortie="800"
+            :en-cours="remplacerImage.isPending.value"
+            @choisie="envoyerImage('photo', $event)"
           />
-        </label>
-        <label class="flex flex-col gap-1.5 text-sm font-bold">
-          Bannière
-          <input
-            type="file"
-            accept="image/jpeg,image/png"
-            class="text-sm font-normal"
-            @change="envoyerImage('banniere', $event)"
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <span class="text-sm font-bold">Bannière</span>
+          <ChoisirImage
+            id="profil-banniere"
+            libelle="Choisir une bannière"
+            titre-recadrage="Recadrer ta bannière"
+            :ratio="3"
+            :sortie="1800"
+            :en-cours="remplacerImage.isPending.value"
+            @choisie="envoyerImage('banniere', $event)"
           />
-        </label>
+        </div>
         <p v-if="erreurImage" role="alert" class="m-0 w-full text-sm font-bold text-danger-text">
           {{ erreurImage }}
         </p>
-        <p class="m-0 w-full text-[13px] text-muted-foreground">JPEG ou PNG, 5 Mo au plus.</p>
+        <p class="m-0 w-full text-[13px] text-muted-foreground">
+          JPG, PNG ou WebP : tu recadres l’image avant l’envoi.
+        </p>
       </fieldset>
 
       <ChampFormulaire
