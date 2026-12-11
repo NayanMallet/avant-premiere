@@ -45,6 +45,7 @@ function resume(surcharges: Partial<SonResume> = {}): SonResume {
     visibilite: "privee",
     dureeMs: 192_000,
     versions: 1,
+    pochetteUrl: null,
     ...surcharges,
   };
 }
@@ -491,14 +492,14 @@ describe("Écran 9 : modifier un son et ses versions", () => {
     });
   });
 
-  it("refuse une pochette qui n'est ni JPG ni PNG", async () => {
+  it("refuse une pochette qui n’est ni JPG, ni PNG, ni WebP", async () => {
     await monterApplication(`/sons/${ID_SON}`, apiSon());
 
     const champ = await screen.findByLabelText("Importer une image");
     await choisirFichiers(champ, [new File(["x"], "pochette.gif", { type: "image/gif" })]);
 
     const message = document.getElementById(champ.getAttribute("aria-describedby") ?? "");
-    expect(message?.textContent).toBe("Format non pris en charge : JPG ou PNG.");
+    expect(message?.textContent).toBe("Format non pris en charge : JPG, PNG ou WebP.");
   });
 
   it("annonce un son introuvable", async () => {

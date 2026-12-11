@@ -1,9 +1,12 @@
+import { avecPochettes } from "../pochettes.js";
+
 import { jourDe, presenterArtiste, profilPublic } from "./vues.js";
 
 import type { Projet } from "../../domain/projets/projet.js";
 import type { Slug } from "../../domain/valeurs/slug.js";
 import type { Page, PageDe } from "../pagination.js";
 import type { DepotSons, SonPublie, TriSonsPublics } from "../ports/depots.js";
+import type { UrlSignee } from "../ports/services.js";
 import type { DependancesVueArtiste, VueArtiste } from "./vues.js";
 
 /**
@@ -23,10 +26,20 @@ export class LireArtiste {
 export class ListerSonsArtiste {
   constructor(private readonly dependances: DependancesVueArtiste & { readonly sons: DepotSons }) {}
 
-  async executer(slug: Slug, tri: TriSonsPublics, page: Page): Promise<PageDe<SonPublie>> {
+  async executer(
+    slug: Slug,
+    tri: TriSonsPublics,
+    page: Page,
+  ): Promise<PageDe<SonPublie & { readonly pochette: UrlSignee | null }>> {
     const profil = await profilPublic(this.dependances, slug);
-    const { sons, horloge } = this.dependances;
-    return sons.listerPublies(profil.compteId, horloge.maintenant(), tri, page);
+    const { sons, horloge, stockage } = this.dependances;
+    const resultat = await sons.listerPublies(profil.compteId, horloge.maintenant(), tri, page);
+    const elements = await avecPochettes(
+      stockage,
+      resultat.elements,
+      (publie) => publie.son.pochetteCle,
+    );
+    return { ...resultat, elements };
   }
 }
 
@@ -34,13 +47,23 @@ export class ListerSonsArtiste {
 export class ListerProjetsArtiste {
   constructor(private readonly dependances: DependancesVueArtiste) {}
 
-  async executer(slug: Slug, aVenir: boolean, page: Page): Promise<PageDe<Projet>> {
+  async executer(
+    slug: Slug,
+    aVenir: boolean,
+    page: Page,
+  ): Promise<PageDe<{ readonly projet: Projet; readonly pochette: UrlSignee | null }>> {
     const profil = await profilPublic(this.dependances, slug);
-    const { projets, horloge } = this.dependances;
-    return projets.listerPublics(
+    const { projets, horloge, stockage } = this.dependances;
+    const resultat = await projets.listerPublics(
       profil.compteId,
       aVenir ? jourDe(horloge.maintenant()) : null,
       page,
     );
+    const elements = await avecPochettes(
+      stockage,
+      resultat.elements.map((projet) => ({ projet })),
+      ({ projet }) => projet.pochetteCle,
+    );
+    return { ...resultat, elements };
   }
 }

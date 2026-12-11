@@ -172,6 +172,7 @@ SonPartage:
     - titre
     - dureeMs
     - versions
+    - pochetteUrl
   properties:
     id:
       $ref: ./communs.yaml#/IdSon
@@ -187,6 +188,13 @@ SonPartage:
       maxItems: 20
       items:
         $ref: "#/VersionPartagee"
+    pochetteUrl:
+      description: URL signée de la pochette (5 min), ou null sans image.
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
   additionalProperties: false
 CibleSon:
   type: object
@@ -196,6 +204,7 @@ CibleSon:
     - titre
     - dureeMs
     - versions
+    - pochetteUrl
   properties:
     type:
       type: string
@@ -214,6 +223,13 @@ CibleSon:
       maxItems: 20
       items:
         $ref: "#/VersionPartagee"
+    pochetteUrl:
+      description: URL signée de la pochette (5 min), ou null sans image.
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
   additionalProperties: false
 CibleProjet:
   type: object
@@ -223,6 +239,7 @@ CibleProjet:
     - titre
     - typeProjet
     - sons
+    - pochetteUrl
   properties:
     type:
       type: string
@@ -241,6 +258,13 @@ CibleProjet:
       maxItems: 40
       items:
         $ref: "#/SonPartage"
+    pochetteUrl:
+      description: URL signée de la pochette (5 min), ou null sans image.
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
   additionalProperties: false
 CibleSondage:
   type: object

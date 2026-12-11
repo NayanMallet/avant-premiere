@@ -73,7 +73,11 @@ const expiration = computed(() =>
 <template>
   <div class="flex flex-col gap-6">
     <header class="flex items-end gap-4">
-      <Pochette :graine="projet.id" class="size-[104px] shrink-0 rounded-2xl" />
+      <Pochette
+        :graine="projet.id"
+        :url="projet.pochetteUrl"
+        class="size-[104px] shrink-0 rounded-2xl"
+      />
       <div class="min-w-0">
         <p class="m-0 text-xs font-extrabold tracking-[0.07em] text-primary-text uppercase">
           Projet partagé · {{ TYPES[projet.typeProjet] }}
@@ -136,7 +140,7 @@ const expiration = computed(() =>
             >
               {{ index + 1 }}
             </span>
-            <Pochette :graine="son.id" class="size-11 shrink-0 rounded-lg" />
+            <Pochette :graine="son.id" :url="son.pochetteUrl" class="size-11 shrink-0 rounded-lg" />
             <span class="flex min-w-0 flex-auto flex-col">
               <span
                 class="text-[15px] leading-5 font-bold"

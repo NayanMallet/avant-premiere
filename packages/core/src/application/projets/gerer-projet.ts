@@ -1,5 +1,6 @@
 import { verifierInfosProjet } from "../../domain/projets/projet.js";
 import { exigerCompte } from "../identite.js";
+import { avecPochettes } from "../pochettes.js";
 import { exigerArtiste } from "../sons/acces.js";
 
 import { projetDuProprietaire } from "./acces.js";
@@ -11,7 +12,7 @@ import type { IdProjet } from "../../domain/valeurs/identifiants.js";
 import type { Identite } from "../identite.js";
 import type { Page, PageDe } from "../pagination.js";
 import type { FiltresProjets, ResumeProjet } from "../ports/depots.js";
-import type { GenerateurIds, Horloge } from "../ports/services.js";
+import type { GenerateurIds, Horloge, UrlSignee } from "../ports/services.js";
 import type { DependancesVuesProjet, ProjetDetaille } from "./vues.js";
 
 /** Champs d'un projet tels qu'ils arrivent de l'API (PATCH : tous facultatifs). */
@@ -71,15 +72,21 @@ export class CreerProjet {
 
 /** Contrat, ligne 44 (écrans 2 et 6) : mes projets, jamais ceux d'un autre. */
 export class ListerProjets {
-  constructor(private readonly dependances: Pick<DependancesVuesProjet, "projets">) {}
+  constructor(private readonly dependances: DependancesVuesProjet) {}
 
   async executer(
     identite: Identite,
     filtres: FiltresProjets,
     page: Page,
-  ): Promise<PageDe<ResumeProjet>> {
+  ): Promise<PageDe<ResumeProjet & { readonly pochette: UrlSignee | null }>> {
     const compte = exigerCompte(identite);
-    return await this.dependances.projets.lister(compte.id, filtres, page);
+    const resultat = await this.dependances.projets.lister(compte.id, filtres, page);
+    const elements = await avecPochettes(
+      this.dependances.stockage,
+      resultat.elements,
+      (resume) => resume.projet.pochetteCle,
+    );
+    return { ...resultat, elements };
   }
 }
 

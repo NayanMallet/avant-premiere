@@ -160,7 +160,7 @@ export function useDeposerPochette() {
   const client = utiliserClientApi();
   const invalider = useInvalidation();
   return useMutation({
-    mutationFn: (demande: { id: string; image: File }) =>
+    mutationFn: (demande: { id: string; image: Blob }) =>
       appeler(
         client.PUT("/sons/{id}/pochette", {
           params: { path: { id: demande.id } },

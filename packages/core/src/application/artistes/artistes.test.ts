@@ -51,7 +51,10 @@ describe("page publique d'un artiste (lignes 23 à 25)", () => {
     expect(vue.prochaineSortie).toMatchObject({ titre: "Avant l'aube", sortieLe: dans(30) });
 
     const aVenir = await monde.casDUsage.listerProjetsArtiste.executer(slug, true, PAGE);
-    expect(aVenir.elements.map((projet) => projet.titre)).toEqual(["Avant l'aube", "Plus tard"]);
+    expect(aVenir.elements.map(({ projet }) => projet.titre)).toEqual([
+      "Avant l'aube",
+      "Plus tard",
+    ]);
     const tous = await monde.casDUsage.listerProjetsArtiste.executer(slug, false, PAGE);
     expect(tous.total).toBe(3);
   });

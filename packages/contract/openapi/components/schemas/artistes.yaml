@@ -79,6 +79,7 @@ Artiste:
         - projetId
         - titre
         - sortieLe
+        - pochetteUrl
       properties:
         projetId:
           $ref: ./communs.yaml#/IdProjet
@@ -91,6 +92,13 @@ Artiste:
           type: string
           format: date
           maxLength: 10
+        pochetteUrl:
+          description: URL signée de la pochette du projet (5 min), ou null.
+          type:
+            - string
+            - "null"
+          format: uri
+          maxLength: 2048
       additionalProperties: false
     liensHypermedia:
       $ref: ./communs.yaml#/Liens
@@ -141,6 +149,7 @@ SonPublic:
     - titre
     - dureeMs
     - publieLe
+    - pochetteUrl
   properties:
     id:
       $ref: ./communs.yaml#/IdSon
@@ -155,6 +164,13 @@ SonPublic:
       type: string
       format: date-time
       maxLength: 35
+    pochetteUrl:
+      description: URL signée de la pochette (5 min), ou null sans image.
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
   additionalProperties: false
 ListeSonsPublics:
   type: object
@@ -177,6 +193,7 @@ ProjetPublic:
     - type
     - titre
     - sortiePrevueLe
+    - pochetteUrl
   properties:
     id:
       $ref: ./communs.yaml#/IdProjet
@@ -193,6 +210,13 @@ ProjetPublic:
         - "null"
       format: date
       maxLength: 10
+    pochetteUrl:
+      description: URL signée de la pochette (5 min), ou null sans image.
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
   additionalProperties: false
 ListeProjetsPublics:
   type: object

@@ -27,6 +27,12 @@ export function adresseUnique(prefixe: string): string {
 
 export const MOT_DE_PASSE = "une phrase de passe solide";
 
+/** Une image PNG de 1 × 1 px : de quoi exercer le recadrage et l'envoi d'une image. */
+export const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
 /**
  * Un WAV PCM 16 bits mono de `secondes` secondes (sinusoïde à 440 Hz) : de
  * quoi exercer la vraie chaîne ffprobe, ffmpeg et forme d'onde.

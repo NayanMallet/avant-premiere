@@ -2,7 +2,6 @@ import type { StatutTraitement } from "./types";
 
 /** Bornes reprises du contrat et du core (ADR 0012, 0013) pour prévenir avant l'envoi. */
 const TAILLE_AUDIO_MAX_OCTETS = 200 * 1024 * 1024;
-export const TAILLE_IMAGE_MAX_OCTETS = 5 * 1024 * 1024;
 export const TITRE_MAX = 100;
 
 /** Types acceptés par PUT /versions/{id}/audio, reconnus d'après l'extension du fichier. */

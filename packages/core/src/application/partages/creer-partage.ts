@@ -33,6 +33,7 @@ import type {
   GenerateurIds,
   GenerateurJetons,
   Horloge,
+  StockageFichiers,
 } from "../ports/services.js";
 import type { VuePartage } from "./vues.js";
 
@@ -69,6 +70,7 @@ export class CreerPartage {
       readonly jetons: GenerateurJetons;
       readonly chiffreur: ChiffreurJetons;
       readonly adresses: AdressesWeb;
+      readonly stockage: Pick<StockageFichiers, "urlSignee">;
     },
   ) {}
 

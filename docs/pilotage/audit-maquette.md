@@ -1,0 +1,49 @@
+# Audit maquette ou application (11 décembre 2026)
+
+Chaque écran de la maquette a été rendu et comparé à l'application, avec un
+jeu de données de démonstration : un artiste, six sons, un EP, un sondage, cinq
+proches qui ont écouté et commenté. Ce document liste les écarts et leur
+traitement. Il complète `ecarts-contrat-maquette.md`, qui consigne les choix
+de contrat.
+
+État : ✅ corrigé · 🟡 en cours · ⬜ à faire.
+
+## Signalé par Nayan
+
+| Écart                                                                             | État |
+| --------------------------------------------------------------------------------- | ---- |
+| La pochette n'apparaît que sur la page de modification d'un son                   | ✅   |
+| La page d'écoute d'un lien (écran 1) et le projet partagé (écran 5) sans pochette | ✅   |
+| Pas d'image pour un projet                                                        | ✅   |
+| Pas de recadrage ni de zoom à l'import d'une image                                | ✅   |
+| Écran Bibliothèque absent (Q11)                                                   | 🟡   |
+| Statistiques loin de la maquette                                                  | ⬜   |
+
+## Cadre commun du studio (tous les écrans ordinateur)
+
+| Maquette                                                          | Application                                | État |
+| ----------------------------------------------------------------- | ------------------------------------------ | ---- |
+| Menu : Projets, Sons, Partages, Sondages, Statistiques            | Accueil, Projets, Sons, Importer, Sondages | ⬜   |
+| « Projets récents » sous le menu, avec pochette                   | absent                                     | ⬜   |
+| Carte compte compacte (nom, Mon profil, réglages, thème)          | carte haute avec trois boutons             | ⬜   |
+| Menu latéral sur toute la hauteur                                 | s'arrête à 900 px                          | ⬜   |
+| Mini-lecteur en bas de page (son en cours, version, forme d'onde) | absent                                     | ⬜   |
+| Écran « Partages » : tous les liens de l'artiste                  | absent                                     | ⬜   |
+
+## Par écran
+
+| Écran                         | Écarts principaux                                                                                                                                                                                                                                                 | État |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 1 · Écoute invité             | pochette réelle ; nom du projet sous l'artiste ; description des versions                                                                                                                                                                                         | 🟡   |
+| 2 · Tableau de bord du projet | boutons Importer, Nouveau sondage, Partager (fenêtre) ; pochettes et lecture dans le classement ; barres d'écoute complète ; pastilles de décision ; tracklist ordonnable ; suggestion                                                                            | ⬜   |
+| 3 · Statistiques du son       | pochette ; chiffres dans l'en-tête ; vraie forme d'onde colorée par réécoutes ; avatars des commentaires sur la frise ; sections ; courbe de rétention avec axes ; carte du pic avec « Écouter » ; liste des commentaires ; comparaison des versions avec lecture | ⬜   |
+| 5 · Projet partagé            | pochettes ✅ ; bandeau d'anonymat « Changer » ; nombre de commentaires par son ; carte du sondage ; mini-lecteur flottant                                                                                                                                         | 🟡   |
+| 6 · Sons                      | pochettes ✅ ; EP et albums dans la liste avec leurs sons ; regroupement par mois ; forme d'onde et pic ; chiffres (écoutes, commentaires, écoute complète) ; filtres Tout, Sons, EP, Albums                                                                      | 🟡   |
+| 9 · Modifier un son           | écran plein sans menu, barre du haut ; onglet Versions : écoute comparée                                                                                                                                                                                          | ⬜   |
+| 10 · Créer un EP              | pochette ✅ ; écran plein, bibliothèque à droite avec pochettes et lecture ; visibilité en cartes ; barre d'enregistrement en bas                                                                                                                                 | 🟡   |
+| 11 · Profil                   | chiffres réservés à l'artiste ; « Partagé avec tes proches » ; vue « Léa, invitée »                                                                                                                                                                               | ⬜   |
+| 12 · Réglages                 | sommaire à gauche ; jauge de stockage en couleurs ; section « Bientôt »                                                                                                                                                                                           | ⬜   |
+| 14 · Sondages                 | son concerné et « résultats après le vote » ; date de clôture ; bouton Statistiques                                                                                                                                                                               | ⬜   |
+| 16 · Invité qui revient       | absent : c'est la bibliothèque du proche (reprendre, tes écoutes, garder ses sons avec un e-mail)                                                                                                                                                                 | 🟡   |
+
+Les écrans 4, 7, 8, 13, 15 et 15 bis sont alignés depuis la PR 9.

@@ -59,7 +59,7 @@ export function useRemplacerImage() {
   const client = utiliserClientApi();
   const cache = useQueryClient();
   return useMutation({
-    mutationFn: ({ image, fichier }: { image: "photo" | "banniere"; fichier: File }) => {
+    mutationFn: ({ image, fichier }: { image: "photo" | "banniere"; fichier: Blob }) => {
       const corps = {
         body: fichier as unknown as string,
         bodySerializer: (valeur: unknown) => valeur as BodyInit,

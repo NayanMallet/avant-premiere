@@ -49,7 +49,11 @@ const projets = useProjets();
         :key="projet.id"
         class="relative flex items-center gap-4 rounded-[22px] border border-border bg-card p-4"
       >
-        <Pochette :graine="projet.id" class="size-20 shrink-0 rounded-2xl" />
+        <Pochette
+          :graine="projet.id"
+          :url="projet.pochetteUrl"
+          class="size-20 shrink-0 rounded-2xl"
+        />
         <div class="flex min-w-0 flex-col gap-1">
           <p class="m-0 text-xs font-bold tracking-wider text-muted-foreground uppercase">
             {{ LIBELLES_TYPE[projet.type] }} · {{ projet.sons }}

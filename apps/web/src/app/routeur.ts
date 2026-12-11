@@ -165,5 +165,9 @@ export function creerRouteur(
     document.title = `${vers.meta.titre} · Avant-première`;
   });
 
+  // Une nouvelle page s'ouvre en haut, pas à la hauteur de la page quittée.
+  routeur.afterEach((vers, depuis) => {
+    if (vers.path !== depuis.path && typeof window.scrollTo === "function") window.scrollTo(0, 0);
+  });
   return routeur;
 }

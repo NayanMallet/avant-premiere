@@ -1,4 +1,5 @@
 import { trierVersions } from "../../domain/versions/version.js";
+import { urlImage } from "../pochettes.js";
 import { principaleDe } from "../sons/vues.js";
 
 import type { Partage } from "../../domain/partages/partage.js";
@@ -7,6 +8,7 @@ import type { Son } from "../../domain/sons/son.js";
 import type { IdSon } from "../../domain/valeurs/identifiants.js";
 import type { Version } from "../../domain/versions/version.js";
 import type { DepotProjets, DepotSons, DepotVersions } from "../ports/depots.js";
+import type { StockageFichiers, UrlSignee } from "../ports/services.js";
 
 /** Contrat (CibleProjet) : un projet partagé montre 40 sons au plus, la taille d'une tracklist. */
 export const SONS_MAX_PAR_PROJET_PARTAGE = 40;
@@ -17,12 +19,15 @@ export interface SonEcoutable {
   readonly dureeMs: number;
   /** La principale en tête : celles entre lesquelles on bascule. */
   readonly versions: readonly Version[];
+  /** La pochette que l'artiste a déposée : le proche la voit aussi. */
+  readonly pochette: UrlSignee | null;
 }
 
 export interface DepotsSonsDuPartage {
   readonly sons: DepotSons;
   readonly versions: DepotVersions;
   readonly projets: DepotProjets;
+  readonly stockage: Pick<StockageFichiers, "urlSignee">;
 }
 
 /**
@@ -43,10 +48,13 @@ export async function sonIdsDuPartage(
 
 /** Le son tel qu'un proche l'écoute, et si sa principale peut être jouée. */
 export async function decrireSon(
-  depots: Pick<DepotsSonsDuPartage, "versions">,
+  depots: Pick<DepotsSonsDuPartage, "versions" | "stockage">,
   son: Son,
 ): Promise<{ readonly vue: SonEcoutable; readonly pret: boolean }> {
-  const toutes = await depots.versions.listerDuSon(son.id);
+  const [toutes, pochette] = await Promise.all([
+    depots.versions.listerDuSon(son.id),
+    urlImage(depots.stockage, son.pochetteCle),
+  ]);
   const principale = principaleDe(son, toutes);
   return {
     pret: principale.statut === "pret",
@@ -56,6 +64,7 @@ export async function decrireSon(
       versions: trierVersions(toutes, son.versionPrincipaleId).filter(
         (version) => version.statut === "pret",
       ),
+      pochette,
     },
   };
 }

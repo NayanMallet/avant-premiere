@@ -144,6 +144,7 @@ ProjetResume:
     - titre
     - sons
     - valide
+    - pochetteUrl
   properties:
     id:
       $ref: ./communs.yaml#/IdProjet
@@ -169,6 +170,13 @@ ProjetResume:
       maximum: 40
     valide:
       type: boolean
+    pochetteUrl:
+      description: URL signée de la pochette (5 min), ou null sans image.
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
   additionalProperties: false
 ListeProjets:
   type: object
@@ -195,6 +203,7 @@ SonDuProjet:
     - tauxEcouteComplete
     - reecoutes
     - votes
+    - pochetteUrl
   properties:
     position:
       type: integer
@@ -232,6 +241,13 @@ SonDuProjet:
       format: int32
       minimum: 0
       maximum: 1000000000
+    pochetteUrl:
+      description: URL signée de la pochette (5 min), ou null sans image.
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
   additionalProperties: false
 SonsDuProjet:
   type: object

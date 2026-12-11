@@ -240,6 +240,13 @@ describe("PUT /v1/sons/{id}/pochette (ligne 34)", () => {
     expect(reponse.statusCode).toBe(200);
     expect(reponse.json<{ pochetteUrl: string }>().pochetteUrl).toContain("pochette");
     verifierContrat("remplacerPochetteSon", reponse);
+
+    const liste = await requete("GET", "/v1/sons");
+    verifierContrat("listerSons", liste);
+    const ligne = liste
+      .json<{ elements: { id: string; pochetteUrl: string | null }[] }>()
+      .elements.find((element) => element.id === son.id);
+    expect(ligne?.pochetteUrl).toContain(`sons/${son.id}/pochette`);
   });
 
   it("415 format-image-non-supporte : type annoncé hors contrat, ou faux PNG", async () => {

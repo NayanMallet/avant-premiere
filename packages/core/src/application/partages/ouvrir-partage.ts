@@ -1,5 +1,6 @@
 import { RessourceIntrouvable } from "../../domain/erreurs.js";
 import { exigerPartageAccessible } from "../../domain/partages/partage.js";
+import { urlImage } from "../pochettes.js";
 
 import { decrireSon, sonIdsDuPartage, sonsEcoutablesDuProjet } from "./sons-du-partage.js";
 import { partageDuJeton } from "./vues.js";
@@ -14,13 +15,18 @@ import type {
   DepotSons,
   DepotVersions,
 } from "../ports/depots.js";
-import type { GenerateurJetons, Horloge } from "../ports/services.js";
+import type { GenerateurJetons, Horloge, StockageFichiers, UrlSignee } from "../ports/services.js";
 import type { SonEcoutable } from "./sons-du-partage.js";
 
 /** La cible d'un lien ouvert : un son, ou un projet et ses sons dans l'ordre. */
 export type CibleOuverte =
   | ({ readonly type: "son" } & SonEcoutable)
-  | { readonly type: "projet"; readonly projet: Projet; readonly sons: readonly SonEcoutable[] };
+  | {
+      readonly type: "projet";
+      readonly projet: Projet;
+      readonly pochette: UrlSignee | null;
+      readonly sons: readonly SonEcoutable[];
+    };
 
 /** Ce qu'un proche voit en ouvrant le lien (PartageOuvert). */
 export interface VuePartageOuvert {
@@ -43,6 +49,7 @@ export class OuvrirPartage {
       readonly artistes: DepotArtistes;
       readonly horloge: Horloge;
       readonly jetons: GenerateurJetons;
+      readonly stockage: Pick<StockageFichiers, "urlSignee">;
     },
   ) {}
 
@@ -73,6 +80,7 @@ export class OuvrirPartage {
     return {
       type: "projet",
       projet,
+      pochette: await urlImage(this.dependances.stockage, projet.pochetteCle),
       sons: await sonsEcoutablesDuProjet(this.dependances, projet, ids),
     };
   }

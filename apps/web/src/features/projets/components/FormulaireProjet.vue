@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { RouterLink, useRouter } from "vue-router";
 
 import { ProblemeApi } from "@/shared/api/probleme";
@@ -7,9 +7,12 @@ import { LIBELLES_GENRE, LIBELLES_VISIBILITE } from "@/shared/lib/libelles";
 import { annoncer } from "@/shared/ui/annonce";
 import { Button } from "@/shared/ui/button";
 import ChampFormulaire from "@/shared/ui/ChampFormulaire.vue";
+import ChoisirImage from "@/shared/ui/ChoisirImage.vue";
 import { Input } from "@/shared/ui/input";
+import Pochette from "@/shared/ui/Pochette.vue";
 
 import {
+  useDeposerPochetteProjet,
   useEnregistrerProjet,
   useProjet,
   useRemplacerSons,
@@ -34,6 +37,23 @@ const projet = useProjet(() => props.projetId ?? "");
 const sonsDuProjet = useSonsDuProjet(() => props.projetId ?? "");
 const enregistrer = useEnregistrerProjet();
 const remplacer = useRemplacerSons();
+const deposerPochette = useDeposerPochetteProjet();
+
+/** L'image recadrée, envoyée avec le projet : un nouveau projet n'a pas encore d'identifiant. */
+const pochette = ref<Blob | null>(null);
+const apercu = ref<string | null>(null);
+function choisirPochette(image: Blob): void {
+  if (apercu.value !== null) URL.revokeObjectURL(apercu.value);
+  pochette.value = image;
+  apercu.value = URL.createObjectURL(image);
+}
+function retirerPochette(): void {
+  if (apercu.value !== null) URL.revokeObjectURL(apercu.value);
+  pochette.value = null;
+  apercu.value = null;
+}
+onBeforeUnmount(retirerPochette);
+const urlPochette = computed(() => apercu.value ?? projet.data.value?.pochetteUrl ?? null);
 
 const valeurs = reactive<{
   titre: string;
@@ -102,6 +122,8 @@ async function soumettre(): Promise<void> {
       corps: corps(),
     });
     if (!enregistre.valide) await remplacer.mutateAsync({ id: enregistre.id, sons: sons.value });
+    if (pochette.value !== null)
+      await deposerPochette.mutateAsync({ id: enregistre.id, image: pochette.value });
     annoncer("Projet enregistré.");
     await routeur.push(`/projets/${enregistre.id}`);
   } catch (probleme) {
@@ -139,6 +161,34 @@ const classePastille =
     </header>
 
     <div class="grid gap-5 rounded-[22px] border border-border bg-card p-5 sm:grid-cols-2 sm:p-6">
+      <div class="flex flex-wrap items-center gap-4 sm:col-span-2">
+        <Pochette
+          :graine="projetId ?? 'nouveau-projet'"
+          :url="urlPochette"
+          class="size-36 rounded-[18px] shadow-[0_30px_60px_-32px_rgba(0,0,0,0.5)]"
+        />
+        <div class="flex flex-col gap-2">
+          <span class="font-bold">Pochette du projet</span>
+          <span class="text-sm text-muted-foreground">
+            JPG, PNG ou WebP : tu la recadres avant l’envoi.
+          </span>
+          <div class="flex flex-wrap items-start gap-2">
+            <ChoisirImage
+              id="projet-pochette"
+              titre-recadrage="Recadrer la pochette du projet"
+              @choisie="choisirPochette"
+            />
+            <button
+              v-if="pochette !== null"
+              type="button"
+              class="inline-flex min-h-11 items-center rounded-[22px] border border-input px-4 text-sm font-bold hover:bg-muted"
+              @click="retirerPochette"
+            >
+              Retirer
+            </button>
+          </div>
+        </div>
+      </div>
       <ChampFormulaire
         id="projet-titre"
         etiquette="Titre du projet (obligatoire)"

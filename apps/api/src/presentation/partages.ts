@@ -49,12 +49,13 @@ export function presenterPartageResume({
 type CibleOuverteContrat = CorpsReponse<"ouvrirPartage", 200>["cible"];
 
 /** Un son tel que le proche le voit : titre, durée de la principale, versions prêtes. */
-function presenterSonOuvert({ son, dureeMs, versions }: SonEcoutable) {
+function presenterSonOuvert({ son, dureeMs, versions, pochette }: SonEcoutable) {
   return {
     id: son.id,
     titre: son.titre,
     dureeMs,
     versions: versions.map((version) => ({ id: version.id, libelle: version.libelle })),
+    pochetteUrl: pochette?.url ?? null,
   };
 }
 
@@ -67,6 +68,7 @@ function presenterCible(cible: CibleOuverte): CibleOuverteContrat {
           id: cible.projet.id,
           titre: cible.projet.titre,
           typeProjet: cible.projet.type,
+          pochetteUrl: cible.pochette?.url ?? null,
           sons: cible.sons.map(presenterSonOuvert),
         };
   // openapi-typescript type le discriminant d'après le nom du schéma (CibleSon) au lieu de
