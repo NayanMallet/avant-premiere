@@ -91,7 +91,7 @@ describe("projets (lignes 43 à 48)", () => {
       await requete("GET", "/v1/projets?type=ep&tri=titre"),
     );
     expect(liste.json()).toMatchObject({
-      elements: [{ id: projet.id, sons: 0, valide: false }],
+      elements: [{ id: projet.id, sons: 0, valide: false, visibilite: "privee" }],
       pagination: { page: 1, limit: 20, total: 1 },
     });
     const modifie = attendu(

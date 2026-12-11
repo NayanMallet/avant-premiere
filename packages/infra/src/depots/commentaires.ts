@@ -136,4 +136,13 @@ export class DepotCommentairesDrizzle implements DepotCommentaires {
       .groupBy(commentaires.sonId);
     return new Map(lignes.map((ligne) => [ligne.sonId as IdSon, ligne.nombre]));
   }
+  async compterParSon(sonIds: readonly IdSon[]): Promise<ReadonlyMap<IdSon, number>> {
+    if (sonIds.length === 0) return new Map();
+    const lignes = await this.executeur
+      .select({ sonId: commentaires.sonId, nombre: count() })
+      .from(commentaires)
+      .where(inArray(commentaires.sonId, [...sonIds]))
+      .groupBy(commentaires.sonId);
+    return new Map(lignes.map((ligne) => [ligne.sonId as IdSon, ligne.nombre]));
+  }
 }

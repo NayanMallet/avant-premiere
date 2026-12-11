@@ -164,8 +164,14 @@ describe("Écran 2 : le tableau de bord d'un projet", () => {
     });
     const tracklist = await screen.findByRole("region", { name: /Tracklist/u });
     await waitFor(() => {
-      expect(within(tracklist).getAllByRole("listitem")).toHaveLength(2);
+      expect(
+        within(within(tracklist).getByRole("list", { name: "Ordre de la tracklist" })).getAllByRole(
+          "button",
+          { name: /^Retirer/u },
+        ),
+      ).toHaveLength(2);
     });
+    expect(within(tracklist).getByText("Encore 2 places à pourvoir")).toBeDefined();
   });
 
   it("valide puis déverrouille la tracklist (R8)", async () => {
@@ -272,7 +278,7 @@ describe("Écran 10 : créer un projet et ranger ses sons", () => {
 
   it("partage le projet entier depuis son tableau de bord", async () => {
     const corps: unknown[] = [];
-    await monterApplication(
+    const { routeur } = await monterApplication(
       `/projets/${ID_PROJET}`,
       api(
         { projet: PROJET, sons: [ligne(MINUIT, "Minuit", "retenu", 1)] },
@@ -304,10 +310,16 @@ describe("Écran 10 : créer un projet et ranger ses sons", () => {
       ),
     );
 
-    const section = await screen.findByRole("region", { name: "Partager le projet" });
-    await fireEvent.click(within(section).getByRole("button", { name: "Créer le lien" }));
+    const partager = await screen.findByRole("link", { name: "Partager « Avant l’aube »" });
+    expect(partager.getAttribute("href")).toBe(`/partages?projet=${ID_PROJET}`);
+    await routeur.push(`/partages?projet=${ID_PROJET}`);
+    const fenetre = await screen.findByRole("dialog", { name: "Créer un partage" });
+    expect(within(fenetre).getByLabelText<HTMLSelectElement>("Projet à partager").value).toBe(
+      ID_PROJET,
+    );
+    await fireEvent.click(within(fenetre).getByRole("button", { name: "Créer le lien" }));
     expect(
-      await within(section).findByRole("textbox", { name: "Lien de partage créé" }),
+      await within(fenetre).findByRole("textbox", { name: "Lien de partage créé" }),
     ).toBeDefined();
     expect(corps).toEqual([expect.objectContaining({ cible: { type: "projet", id: ID_PROJET } })]);
   });

@@ -232,6 +232,8 @@ SonResume:
     - dureeMs
     - versions
     - pochetteUrl
+    - creeLe
+    - apercu
   properties:
     id:
       $ref: ./communs.yaml#/IdSon
@@ -261,6 +263,87 @@ SonResume:
         - "null"
       format: uri
       maxLength: 2048
+    creeLe:
+      description: Ajout du son, pour le regroupement par mois de l'écran 6.
+      type: string
+      format: date-time
+      maxLength: 35
+    apercu:
+      $ref: "#/ApercuSon"
+  additionalProperties: false
+ApercuSon:
+  description: >-
+    Ce que l'écran 6 montre d'un son sans ouvrir ses statistiques : chiffres
+    de toutes les versions, pic, forme d'onde de la version principale et
+    dernier projet qui le contient (écart M7d).
+  type: object
+  required:
+    - ecoutes
+    - commentaires
+    - tauxEcouteComplete
+    - pic
+    - formeOndeUrl
+    - projet
+  properties:
+    ecoutes:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+    commentaires:
+      type: integer
+      format: int32
+      minimum: 0
+      maximum: 1000000000
+    tauxEcouteComplete:
+      description: Comme dans `Statistiques` ; null sans écoute jouée.
+      type:
+        - number
+        - "null"
+      format: double
+      minimum: 0
+      maximum: 1
+    pic:
+      description: Fenêtre de 15 s la plus jouée, ou null sans écoute.
+      type:
+        - object
+        - "null"
+      required:
+        - debutMs
+        - finMs
+      properties:
+        debutMs:
+          $ref: ./communs.yaml#/PositionMs
+        finMs:
+          $ref: ./communs.yaml#/PositionMs
+      additionalProperties: false
+    formeOndeUrl:
+      description: URL signée (5 min) du JSON de forme d'onde de la version principale, ou null tant qu'il n'est pas calculé.
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
+    projet:
+      description: Le projet le plus récent qui contient ce son, ou null pour un single.
+      type:
+        - object
+        - "null"
+      required:
+        - id
+        - titre
+        - type
+      properties:
+        id:
+          $ref: ./communs.yaml#/IdProjet
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[^\x00-\x1F\x7F]*$
+        type:
+          $ref: ./communs.yaml#/TypeProjet
+      additionalProperties: false
   additionalProperties: false
 ListeSons:
   type: object

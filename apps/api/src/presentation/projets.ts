@@ -58,6 +58,8 @@ export function presenterResumeProjet(
     sons: resume.sons,
     placesVisees: resume.projet.placesVisees,
     valide: resume.projet.valideLe !== null,
+    visibilite: resume.projet.visibilite,
+    creeLe: resume.projet.creeLe.toISOString(),
   };
 }
 

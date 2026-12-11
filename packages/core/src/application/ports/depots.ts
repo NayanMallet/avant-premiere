@@ -212,6 +212,8 @@ export interface DepotCommentaires {
   aCommente(sonId: IdSon, votant: Votant): Promise<boolean>;
   /** Combien de commentaires cette personne a laissés sur chacun de ces sons (écran 16). */
   compterDuVotant(sonIds: readonly IdSon[], votant: Votant): Promise<ReadonlyMap<IdSon, number>>;
+  /** Combien de commentaires chacun de ces sons a reçus, tous partages confondus (écran 6). */
+  compterParSon(sonIds: readonly IdSon[]): Promise<ReadonlyMap<IdSon, number>>;
 }
 
 /** Une ligne de l'écran 14 : le sondage et son nombre de votants. */

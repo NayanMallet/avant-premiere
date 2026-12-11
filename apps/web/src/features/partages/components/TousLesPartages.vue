@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from "vue";
-import { RouterLink } from "vue-router";
+import { computed, nextTick, ref, watch } from "vue";
+import { RouterLink, useRoute } from "vue-router";
 
 import { Button } from "@/shared/ui/button";
 import Icone from "@/shared/ui/Icone.vue";
@@ -59,8 +59,8 @@ const cible = computed<CibleLien | undefined>(() =>
   choisi.value === "" ? undefined : { type: type.value, id: choisi.value },
 );
 
-async function ouvrir(): Promise<void> {
-  choisi.value = choix.value[0]?.id ?? "";
+async function ouvrir(preselection?: string): Promise<void> {
+  choisi.value = preselection ?? choix.value[0]?.id ?? "";
   await nextTick();
   const dialogue = boite.value;
   if (dialogue === null) return;
@@ -76,6 +76,26 @@ function changerType(nouveau: CibleLien["type"]): void {
 function fermer(): void {
   boite.value?.close();
 }
+
+// « Partager » depuis la liste des sons : /partages?son=… ou ?projet=… ouvre la fenêtre.
+const route = useRoute();
+const demandee = computed((): CibleLien | null => {
+  const { son, projet } = route.query;
+  if (typeof son === "string") return { type: "son", id: son };
+  if (typeof projet === "string") return { type: "projet", id: projet };
+  return null;
+});
+let dejaOuverte = false;
+watch(
+  () => cibles.data.value,
+  async (donnees) => {
+    if (dejaOuverte || donnees === undefined || demandee.value === null) return;
+    dejaOuverte = true;
+    type.value = demandee.value.type;
+    await ouvrir(demandee.value.id);
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
@@ -87,7 +107,7 @@ function fermer(): void {
           Chaque lien est privé : seules les personnes qui l’ont reçu peuvent écouter.
         </p>
       </div>
-      <Button type="button" :disabled="cibles.isPending.value" @click="ouvrir">
+      <Button type="button" :disabled="cibles.isPending.value" @click="ouvrir()">
         <Icone nom="plus" /> Créer un partage
       </Button>
     </header>

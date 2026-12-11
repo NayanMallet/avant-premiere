@@ -120,6 +120,8 @@ projets:
                   sons: 6
                   placesVisees: 4
                   valide: false
+                  visibilite: privee
+                  creeLe: "2026-12-05T18:30:00Z"
               pagination:
                 page: 1
                 limit: 20

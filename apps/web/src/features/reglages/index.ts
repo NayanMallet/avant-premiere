@@ -5,3 +5,4 @@ export { default as ReglagesNotifications } from "./components/ReglagesNotificat
 export { default as ReglagesPreferences } from "./components/ReglagesPreferences.vue";
 export { default as ReglagesStockage } from "./components/ReglagesStockage.vue";
 export { default as ReglagesDonnees } from "./components/ReglagesDonnees.vue";
+export { default as ReglagesBientot } from "./components/ReglagesBientot.vue";

@@ -61,6 +61,22 @@ export function presenterResumeSon(
     visibilite: resume.son.visibilite,
     dureeMs: resume.dureeMs,
     versions: resume.versions,
+    creeLe: resume.son.creeLe.toISOString(),
+    apercu: presenterApercu(resume.apercu),
+  };
+}
+
+function presenterApercu(
+  apercu: VueResumeSon["apercu"],
+): CorpsReponse<"listerSons", 200>["elements"][number]["apercu"] {
+  const { projet } = apercu;
+  return {
+    ecoutes: apercu.ecoutes,
+    commentaires: apercu.commentaires,
+    tauxEcouteComplete: apercu.tauxEcouteComplete,
+    pic: apercu.pic,
+    formeOndeUrl: apercu.formeOnde?.url ?? null,
+    projet: projet === null ? null : { id: projet.id, titre: projet.titre, type: projet.type },
   };
 }
 

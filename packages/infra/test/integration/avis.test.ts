@@ -326,6 +326,14 @@ describe("écran 16 : suivi d'un proche sur un lien", () => {
       await depots.commentaires.compterDuVotant([minuit.id], { compteId: null, inviteId: null }),
     ).toEqual(new Map());
     expect(await depots.commentaires.compterDuVotant([], votant)).toEqual(new Map());
+    const parSon = await depots.commentaires.compterParSon([minuit.id, brume.id]);
+    expect(parSon).toEqual(
+      new Map([
+        [minuit.id, 2],
+        [brume.id, 1],
+      ]),
+    );
+    expect(await depots.commentaires.compterParSon([])).toEqual(new Map());
   });
 });
 
