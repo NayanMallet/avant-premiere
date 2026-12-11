@@ -245,6 +245,64 @@ describe("révoquer un partage (ligne 58)", () => {
   });
 });
 
+describe("supprimer un lien inactif (ligne 87)", () => {
+  it("retire de la liste un lien révoqué, sans toucher à ses écoutes", async () => {
+    const garde = await creer();
+    const { jeton, partage } = await creer();
+    await monde.casDUsage.revoquerPartage.executer(identite, jeton);
+    const avant = monde.depots.partages.lignes.size;
+
+    await monde.casDUsage.supprimerPartage.executer(identite, jeton);
+
+    const page = await monde.casDUsage.listerPartages.executer(identite, {}, PAGE);
+    expect(page.elements.map((vue) => vue.jeton)).toEqual([garde.jeton]);
+    expect(page.total).toBe(1);
+    // Suppression logique : la ligne reste, et le proche voit toujours le 410.
+    expect(monde.depots.partages.lignes.size).toBe(avant);
+    expect((await monde.depots.partages.trouverParId(partage.id))?.masqueLe).toEqual(
+      monde.horloge.maintenant(),
+    );
+    await expect(monde.casDUsage.ouvrirPartage.executer(jeton)).rejects.toThrow(PartageRevoque);
+  });
+
+  it("retire aussi un lien expiré", async () => {
+    const { jeton } = await creer({
+      expireLe: new Date(monde.horloge.maintenant().getTime() + 1000),
+    });
+    monde.horloge.avancer(2000);
+    await monde.casDUsage.supprimerPartage.executer(identite, jeton);
+    const page = await monde.casDUsage.listerPartages.executer(identite, {}, PAGE);
+    expect(page.total).toBe(0);
+  });
+
+  it("refuse un lien encore valide : il se révoque d'abord", async () => {
+    const { jeton } = await creer();
+    await expect(monde.casDUsage.supprimerPartage.executer(identite, jeton)).rejects.toThrow(
+      PartageEncoreValide,
+    );
+  });
+
+  it("répond partage-inconnu une fois supprimé, et à qui n'en est pas le propriétaire", async () => {
+    const { jeton } = await creer();
+    await monde.casDUsage.revoquerPartage.executer(identite, jeton);
+    await expect(monde.casDUsage.supprimerPartage.executer(ANONYME, jeton)).rejects.toThrow(
+      NonAuthentifie,
+    );
+    const autre = await monde.artiste({ email: "autre@example.com" as Compte["email"] });
+    await expect(
+      monde.casDUsage.supprimerPartage.executer(monde.connecte(autre), jeton),
+    ).rejects.toThrow(PartageInconnu);
+
+    await monde.casDUsage.supprimerPartage.executer(identite, jeton);
+    await expect(monde.casDUsage.supprimerPartage.executer(identite, jeton)).rejects.toThrow(
+      PartageInconnu,
+    );
+    await expect(monde.casDUsage.revoquerPartage.executer(identite, jeton)).rejects.toThrow(
+      PartageInconnu,
+    );
+  });
+});
+
 describe("demander un nouveau lien (lignes 59 et 60)", () => {
   it("R16 — enregistre la demande d'un proche dont le lien est révoqué", async () => {
     const { jeton } = await creer();

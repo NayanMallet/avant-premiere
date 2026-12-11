@@ -46,8 +46,9 @@ export async function partageDuJeton(
 }
 
 /**
- * Le partage, s'il appartient à la personne connectée. Sinon le même 404 que
- * pour un jeton inconnu : rien ne dit qu'il existe (OWASP API1).
+ * Le partage, s'il appartient à la personne connectée et qu'elle ne l'a pas
+ * supprimé (ligne 87). Sinon le même 404 que pour un jeton inconnu : rien ne
+ * dit qu'il existe (OWASP API1).
  */
 export async function partageDuProprietaire(
   dependances: { readonly partages: DepotPartages; readonly jetons: GenerateurJetons },
@@ -55,7 +56,9 @@ export async function partageDuProprietaire(
   jeton: string,
 ): Promise<Partage> {
   const partage = await partageDuJeton(dependances, jeton);
-  if (partage.artisteId !== identite.compte?.id) throw new PartageInconnu();
+  if (partage.artisteId !== identite.compte?.id || partage.masqueLe !== null) {
+    throw new PartageInconnu();
+  }
   return partage;
 }
 

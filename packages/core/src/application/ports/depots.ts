@@ -97,6 +97,8 @@ export interface FiltresPartages {
   readonly cibleId?: string;
   /** Vrai : seulement les liens qui donnent encore accès ; faux : seulement les autres. */
   readonly actif?: boolean;
+  /** Vrai : garde aussi les liens supprimés par l'artiste (export RGPD, ligne 17). */
+  readonly avecMasques?: boolean;
 }
 
 export interface DepotPartages {
@@ -110,6 +112,8 @@ export interface DepotPartages {
     maintenant: Date,
     page: Page,
   ): Promise<PageDe<Partage>>;
+  /** Suppression logique (ligne 87) : faux si le lien était déjà masqué. */
+  masquer(id: IdPartage, masqueLe: Date): Promise<boolean>;
   /** Écriture conditionnelle : faux si le partage était déjà révoqué (ligne 58). */
   revoquer(id: IdPartage, revoqueLe: Date, motif: string | null): Promise<boolean>;
   /** R17 : coupe d'un coup les liens encore ouverts de l'artiste, avec ce motif. */

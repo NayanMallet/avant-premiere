@@ -85,6 +85,7 @@ export * from "./application/partages/lister-partages.js";
 export * from "./application/partages/ouvrir-partage.js";
 export * from "./application/partages/sons-du-partage.js";
 export * from "./application/partages/revoquer-partage.js";
+export * from "./application/partages/supprimer-partage.js";
 export type * from "./application/partages/vues.js";
 export * from "./application/ecoutes/changer-version-ecoute.js";
 export * from "./application/ecoutes/enregistrer-segment.js";

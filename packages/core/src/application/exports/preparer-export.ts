@@ -118,7 +118,7 @@ export class PreparerExport {
     const { partages, horloge } = this.dependances;
     const resultat: Partage[] = [];
     for (let page = 1; ; page += 1) {
-      const lot = await partages.lister(compte.id, {}, horloge.maintenant(), {
+      const lot = await partages.lister(compte.id, { avecMasques: true }, horloge.maintenant(), {
         page,
         limit: TAILLE_PAGE,
       });

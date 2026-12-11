@@ -96,6 +96,7 @@ export class CreerPartage {
       sondageId,
       revoqueLe: null,
       motifRevocation: null,
+      masqueLe: null,
       ecoutesUtilisees: 0,
       creeLe: maintenant,
       ...reglages(demande, defauts, maintenant),
