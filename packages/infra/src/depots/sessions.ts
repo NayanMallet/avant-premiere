@@ -1,4 +1,4 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, lt, ne } from "drizzle-orm";
 
 import { sessions } from "../base/schema.js";
 
@@ -33,5 +33,13 @@ export class DepotSessionsDrizzle implements DepotSessions {
     await this.executeur
       .delete(sessions)
       .where(and(eq(sessions.compteId, compteId), ne(sessions.id, sauf)));
+  }
+
+  async supprimerExpirees(avant: Date): Promise<number> {
+    const effacees = await this.executeur
+      .delete(sessions)
+      .where(lt(sessions.expireLe, avant))
+      .returning({ id: sessions.id });
+    return effacees.length;
   }
 }

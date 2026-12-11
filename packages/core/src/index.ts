@@ -56,6 +56,7 @@ export * from "./application/invites/creer-invite.js";
 export * from "./application/invites/modifier-mon-invite.js";
 export type * from "./application/sessions/demarrer-session.js";
 export * from "./application/sessions/demander-lien-connexion.js";
+export * from "./application/sessions/effacer-jetons-perimes.js";
 export * from "./application/sessions/fermer-session.js";
 export * from "./application/sessions/identifier.js";
 export * from "./application/sessions/ouvrir-session.js";

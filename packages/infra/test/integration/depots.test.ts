@@ -286,6 +286,41 @@ describe("sessions et confirmations d'adresse", () => {
     ]);
     expect([premier, second].filter(Boolean)).toHaveLength(1);
   });
+
+  it("efface les sessions, liens et confirmations périmés, pas les autres (RGPD)", async () => {
+    const a = compte();
+    await depots.comptes.ajouter(a);
+    const hier = new Date(MAINTENANT.getTime() - 86_400_000);
+    const demain = new Date(MAINTENANT.getTime() + 86_400_000);
+    for (const [n, expireLe] of [
+      ["vieille", hier],
+      ["neuve", demain],
+    ] as const) {
+      await depots.sessions.ajouter({
+        id: ids.generer("session"),
+        compteId: a.id,
+        empreinteJeton: `session-${n}`,
+        creeLe: hier,
+        expireLe,
+      });
+      const lien = { compteId: a.id, creeLe: hier, expireLe, utiliseLe: null };
+      await depots.liensConnexion.ajouter({ ...lien, empreinteJeton: `lien-${n}` });
+      await depots.confirmationsEmail.ajouter({
+        ...lien,
+        empreinteJeton: `conf-${n}`,
+        nouvelEmail: "neuve@example.com" as Email,
+      });
+    }
+
+    await expect(depots.sessions.supprimerExpirees(MAINTENANT)).resolves.toBe(1);
+    await expect(depots.liensConnexion.supprimerExpires(MAINTENANT)).resolves.toBe(1);
+    await expect(depots.confirmationsEmail.supprimerExpirees(MAINTENANT)).resolves.toBe(1);
+    await expect(depots.sessions.trouverParEmpreinte("session-neuve")).resolves.not.toBeNull();
+    await expect(depots.liensConnexion.trouverParEmpreinte("lien-vieille")).resolves.toBeNull();
+    await expect(
+      depots.confirmationsEmail.trouverParEmpreinte("conf-neuve"),
+    ).resolves.not.toBeNull();
+  });
 });
 
 describe("dépôt des préférences", () => {
