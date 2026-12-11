@@ -4,7 +4,7 @@ import type { ProfilArtiste } from "../../domain/artistes/artiste.js";
 import type { IdProjet } from "../../domain/valeurs/identifiants.js";
 import type { Slug } from "../../domain/valeurs/slug.js";
 import type { DepotArtistes, DepotComptes, DepotProjets } from "../ports/depots.js";
-import type { Horloge, StockageFichiers } from "../ports/services.js";
+import type { Horloge, StockageFichiers, UrlSignee } from "../ports/services.js";
 
 export interface ProchaineSortie {
   readonly projetId: IdProjet;
@@ -14,12 +14,23 @@ export interface ProchaineSortie {
   readonly pochetteUrl: string | null;
 }
 
+/** Ce qu'un lien de partage ouvre, vu depuis la page de son artiste (écart M7g). */
+export interface PartageAvecToi {
+  readonly cible: "son" | "projet";
+  readonly titre: string;
+  readonly pochette: UrlSignee | null;
+  readonly partageLe: Date;
+  readonly expireLe: Date | null;
+}
+
 /** La page d'un artiste (écran 11) : son profil, ses images signées, sa prochaine sortie. */
 export interface VueArtiste {
   readonly profil: ProfilArtiste;
   readonly photoUrl: string | null;
   readonly banniereUrl: string | null;
   readonly prochaineSortie: ProchaineSortie | null;
+  /** Seulement quand la page est lue avec un jeton (ligne 23, ?jeton=). */
+  readonly partageAvecToi?: PartageAvecToi | null;
 }
 
 export interface DependancesVueArtiste {

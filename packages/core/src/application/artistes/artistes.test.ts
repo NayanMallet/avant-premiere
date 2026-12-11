@@ -90,6 +90,32 @@ describe("page publique d'un artiste (lignes 23 à 25)", () => {
     expect(inverse.elements.map((element) => element.son.titre)).toEqual(["Ancien", "Récent"]);
   });
 
+  it("donne le fichier d'écoute de la version principale d'un son public (écart M7g)", async () => {
+    await monde.son(artiste, { titre: "Public", visibilite: "publique" });
+    const page = await monde.casDUsage.listerSonsArtiste.executer(slug, "-publieLe", PAGE);
+    expect(page.elements[0]?.ecoute?.url).toMatch(/^https:\/\//u);
+  });
+
+  it("vue d'un invité : rappelle ce que son lien partage, sinon null (écart M7g)", async () => {
+    const { son } = await monde.son(artiste, { titre: "Minuit" });
+    const { jeton } = await monde.casDUsage.creerPartage.executer(identite, {
+      cible: { type: "son", id: son.id },
+    });
+    expect((await monde.casDUsage.lireArtiste.executer(slug)).partageAvecToi).toBeUndefined();
+    const vue = await monde.casDUsage.lireArtiste.executer(slug, jeton);
+    expect(vue.partageAvecToi).toMatchObject({ cible: "son", titre: "Minuit", pochette: null });
+    expect((await monde.casDUsage.lireArtiste.executer(slug, "inconnu")).partageAvecToi).toBeNull();
+
+    const autre = await monde.artiste({ email: "autre@example.com" as Compte["email"] });
+    const profilAutre = await monde.depots.artistes.trouverParCompte(autre.id);
+    if (profilAutre === null) throw new Error("Profil absent");
+    const chezAutre = await monde.casDUsage.lireArtiste.executer(profilAutre.slug, jeton);
+    expect(chezAutre.partageAvecToi).toBeNull();
+
+    await monde.casDUsage.revoquerPartage.executer(identite, jeton);
+    expect((await monde.casDUsage.lireArtiste.executer(slug, jeton)).partageAvecToi).toBeNull();
+  });
+
   it("404 pour une adresse inconnue ou un compte en cours de suppression (R17)", async () => {
     await expect(monde.casDUsage.lireArtiste.executer("personne" as Slug)).rejects.toThrow(
       RessourceIntrouvable,
