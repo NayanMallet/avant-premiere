@@ -7,7 +7,7 @@ import {
   verifierAccessibilite,
 } from "./outils.js";
 
-test.describe("Écrans 4, 1 et 13 : partager un son, l'écouter, couper le lien", () => {
+test.describe("Écrans 4, 1, 16 et 13 : partager un son, l'écouter, y revenir, couper le lien", () => {
   test("un proche écoute par le lien, change de version, puis le lien est désactivé", async ({
     page,
     browser,
@@ -45,6 +45,19 @@ test.describe("Écrans 4, 1 et 13 : partager un son, l'écouter, couper le lien"
     await expect(proche.getByRole("alert")).toHaveCount(0);
     await verifierAccessibilite(proche, "Écouter un son partagé, en lecture");
     await proche.getByRole("button", { name: "Pause" }).click();
+
+    // Écran 16 : le proche revient ; il reprend où il en était, ou garde ses sons.
+    await proche.reload();
+    await expect(proche.getByRole("heading", { level: 1, name: "Bon retour" })).toBeVisible();
+    await expect(proche.getByRole("region", { name: "Tes écoutes" })).toContainText("Minuit");
+    await verifierAccessibilite(proche, "Invité qui revient");
+    const garder = proche.getByRole("region", { name: "Garde tes sons" });
+    await garder.getByLabel("Ton prénom").fill("Léa");
+    await garder.getByLabel("Ton e-mail").fill(adresseUnique("lea"));
+    await garder.getByRole("button", { name: "Garder mes sons" }).click();
+    await expect(garder.getByRole("status")).toContainText("Un lien de connexion part à");
+    await proche.getByRole("button", { name: "Voir le son" }).click();
+    await expect(proche.getByRole("heading", { level: 1, name: "Minuit" })).toBeVisible();
 
     // L'écoute est comptée une fois pour le lien.
     await page.reload();
