@@ -191,6 +191,41 @@ describe("ouvrir un lien (ligne 57)", () => {
     expect(vue.partage.ecoutesUtilisees).toBe(0);
   });
 
+  it("écart M7f — résume le sondage joint et compte les commentaires du son", async () => {
+    const { son, principale } = await monde.son(artiste, { titre: "Brume" });
+    const mix2 = await monde.version(son, { libelle: "Mix 2", position: 1 });
+    const sondage = await monde.casDUsage.creerSondage.executer(identite, {
+      question: "Quel mix préfères-tu ?",
+      options: [
+        { libelle: "Mix 1", versionId: principale.id },
+        { libelle: "Mix 2", versionId: mix2.id },
+      ],
+    });
+    const { jeton, partage } = await monde.casDUsage.creerPartage.executer(identite, {
+      cible: { type: "son", id: son.id },
+      sondageId: sondage.id,
+    });
+    const { identite: lea } = await monde.invite(partage.id);
+    await monde.casDUsage.commenterSon.executer(lea, son.id, {
+      positionMs: 1000,
+      versionId: principale.id,
+      texte: "Le refrain, frissons.",
+    });
+
+    const vue = await monde.casDUsage.ouvrirPartage.executer(jeton);
+
+    expect(vue.sondage?.sondage.question).toBe("Quel mix préfères-tu ?");
+    expect(vue.sondage?.statut).toBe("ouvert");
+    expect(vue.commentaires?.get(son.id)).toBe(1);
+  });
+
+  it("écart M7f — ni sondage ni compte de commentaires quand le lien ne les ouvre pas", async () => {
+    const { jeton } = await creer({ commentairesAutorises: false });
+    const vue = await monde.casDUsage.ouvrirPartage.executer(jeton);
+    expect(vue.sondage).toBeNull();
+    expect(vue.commentaires).toBeNull();
+  });
+
   it("répond partage-inconnu pour un jeton qui ne mène nulle part", async () => {
     await expect(monde.casDUsage.ouvrirPartage.executer("inconnu")).rejects.toThrow(PartageInconnu);
   });
