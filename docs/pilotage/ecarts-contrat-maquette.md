@@ -53,7 +53,7 @@ test de conformité.
 | M1e | Ligne 21 : un partage dont les écoutes sont épuisées.                                                     | `POST /invites` l'accepte : l'invité peut relire ses commentaires ; seule l'écoute sera refusée (410 en M4).                                                         |
 | M1f | Table `partages` du schéma.                                                                               | Minimale en M1 (jeton, réglages d'accès) ; complétée en M4. Le nom de scène est lu dans `comptes.prenom` en attendant Q6.                                            |
 | M1g | Ligne 3 : `POST /sessions/liens` répond toujours 202, que l'adresse existe ou non.                        | L'e-mail part avant la réponse : le temps de réponse peut trahir une adresse connue. Limite de 5 demandes par minute ; la file d'envoi (M3) supprimera l'écart.      |
-| M1h | Journaux : l'adresse IP du client est écrite (limites de débit, enquêtes).                                | Gardée en M1 ; durée de conservation et pseudonymisation traitées avec le RGPD en M8.                                                                                |
+| M1h | Journaux : l'adresse IP du client est écrite (limites de débit, enquêtes).                                | Résolu en M8 : IP tronquée (IPv4 /24, IPv6 /48), jetons masqués, valeurs SQL retirées (ADR 0030).                                                                    |
 
 ## 4. Choix faits en M2 (sons, versions, import)
 
