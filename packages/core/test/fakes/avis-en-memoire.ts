@@ -106,6 +106,14 @@ export class CommentairesEnMemoire implements DepotCommentaires {
     }
     return Promise.resolve(resultat);
   }
+  compterParSon(sonIds: readonly IdSon[]): Promise<ReadonlyMap<IdSon, number>> {
+    const resultat = new Map<IdSon, number>();
+    for (const commentaire of this.lignes.values()) {
+      if (!sonIds.includes(commentaire.sonId)) continue;
+      resultat.set(commentaire.sonId, (resultat.get(commentaire.sonId) ?? 0) + 1);
+    }
+    return Promise.resolve(resultat);
+  }
 }
 
 export class VotesEnMemoire implements DepotVotes {

@@ -151,6 +151,76 @@ describe("lire, lister, supprimer un son (lignes 30, 31, 33)", () => {
     expect(page2).toMatchObject({ total: 2, elements: [{ son: { titre: "Pont neuf" } }] });
   });
 
+  it("joint à chaque son son aperçu : chiffres, pic, forme d'onde et projet", async () => {
+    const { son, principale } = await monde.son(artiste, { titre: "Minuit" });
+    const seul = await monde.son(artiste, { titre: "Single" });
+    const { projet } = await monde.casDUsage.creerProjet.executer(nayan, {
+      titre: "Avant l'aube",
+      type: "ep",
+      placesVisees: 4,
+    });
+    await monde.casDUsage.remplacerSonsDuProjet.executer(nayan, projet.id, [
+      { sonId: son.id, decision: "retenu" },
+    ]);
+    const ecouteId = monde.ids.generer("ecoute");
+    monde.depots.ecoutes.lignes.set(ecouteId, {
+      id: ecouteId,
+      sonId: son.id,
+      versionId: principale.id,
+      partageId: "pa_00000000000000000000000000",
+      compteId: null,
+      inviteId: monde.ids.generer("invite"),
+      positionMs: 0,
+      segmentSuivant: 2,
+      ouverteLe: monde.horloge.maintenant(),
+    });
+    monde.depots.segments.lignes.set(`${ecouteId}#1`, {
+      ecouteId,
+      numero: 1,
+      versionId: principale.id,
+      passages: [{ debutMs: 0, finMs: 192_000 }],
+      positionMs: 192_000,
+      recuLe: monde.horloge.maintenant(),
+    });
+    const commentaireId = monde.ids.generer("commentaire");
+    monde.depots.commentaires.lignes.set(commentaireId, {
+      id: commentaireId,
+      sonId: son.id,
+      versionId: principale.id,
+      partageId: null,
+      compteId: artiste.id,
+      inviteId: null,
+      auteur: { prenom: null, anonyme: false },
+      positionMs: 1000,
+      texte: "Beau pont",
+      creeLe: monde.horloge.maintenant(),
+    });
+
+    const liste = await monde.casDUsage.listerSons.executer(
+      nayan,
+      { tri: "titre" },
+      PAGE_PAR_DEFAUT,
+    );
+
+    const [minuit, single] = liste.elements;
+    expect(minuit?.apercu).toMatchObject({
+      ecoutes: 1,
+      commentaires: 1,
+      tauxEcouteComplete: 1,
+      pic: { debutMs: 0, finMs: 15_000 },
+      projet: { id: projet.id, titre: "Avant l'aube", type: "ep" },
+    });
+    expect(single?.son.id).toBe(seul.son.id);
+    expect(single?.apercu).toEqual({
+      ecoutes: 0,
+      commentaires: 0,
+      tauxEcouteComplete: null,
+      pic: null,
+      formeOnde: null,
+      projet: null,
+    });
+  });
+
   it("filtre par statut et par visibilité", async () => {
     await monde.son(artiste, { titre: "Brume" }, { statut: "en_traitement" });
     await monde.son(artiste, { titre: "Pont neuf", visibilite: "publique" });
