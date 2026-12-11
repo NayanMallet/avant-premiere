@@ -3901,6 +3901,7 @@ paths:
                       libelle: Mix 1 · basse ronde
                     - id: v_01jfq8m4w6x2t9r3k5n7p00022
                       libelle: Mix 2 · voix en avant
+                  commentaires: null
                 expireLe: '2026-12-15T23:59:00+01:00'
                 aveugle: true
                 anonymatAutorise: true
@@ -3910,6 +3911,11 @@ paths:
                     methode: POST
                   sondage:
                     href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00005
+                sondage:
+                  id: sd_01jfq8m4w6x2t9r3k5n7p00005
+                  question: Quel mix pour Minuit sur la Garonne ?
+                  statut: ouvert
+                  clotureLe: '2026-12-15T23:59:00+01:00'
                 suivi:
                   prenom: Léa
                   anonyme: false
@@ -9570,6 +9576,7 @@ components:
         - dureeMs
         - versions
         - pochetteUrl
+        - commentaires
       properties:
         type:
           type: string
@@ -9595,6 +9602,17 @@ components:
             - 'null'
           format: uri
           maxLength: 2048
+        commentaires:
+          description: |-
+            Nombre de commentaires reçus par le son, tous partages confondus ; null quand le lien
+            n'ouvre pas les commentaires. Un nombre, jamais leur contenu : R4 reste respectée.
+            Ajout au contrat v1.2 (écart M7f, écran 5).
+          type:
+            - integer
+            - 'null'
+          format: int32
+          minimum: 0
+          maximum: 1000000
       additionalProperties: false
     SonPartage:
       type: object
@@ -9604,6 +9622,7 @@ components:
         - dureeMs
         - versions
         - pochetteUrl
+        - commentaires
       properties:
         id:
           $ref: '#/components/schemas/IdSon'
@@ -9626,6 +9645,17 @@ components:
             - 'null'
           format: uri
           maxLength: 2048
+        commentaires:
+          description: |-
+            Nombre de commentaires reçus par le son, tous partages confondus ; null quand le lien
+            n'ouvre pas les commentaires. Un nombre, jamais leur contenu : R4 reste respectée.
+            Ajout au contrat v1.2 (écart M7f, écran 5).
+          type:
+            - integer
+            - 'null'
+          format: int32
+          minimum: 0
+          maximum: 1000000
       additionalProperties: false
     CibleProjet:
       type: object
@@ -9679,6 +9709,35 @@ components:
           minLength: 1
           maxLength: 140
           pattern: ^[^\x00-\x1F\x7F]*$
+      additionalProperties: false
+    StatutSondage:
+      type: string
+      enum:
+        - ouvert
+        - clos
+    SondageDuPartage:
+      type: object
+      required:
+        - id
+        - question
+        - statut
+        - clotureLe
+      properties:
+        id:
+          $ref: '#/components/schemas/IdSondage'
+        question:
+          type: string
+          minLength: 1
+          maxLength: 140
+          pattern: ^[^\x00-\x1F\x7F]*$
+        statut:
+          $ref: '#/components/schemas/StatutSondage'
+        clotureLe:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          maxLength: 35
       additionalProperties: false
     SuiviSon:
       type: object
@@ -9777,6 +9836,7 @@ components:
         - anonymatAutorise
         - liens
         - suivi
+        - sondage
       properties:
         artiste:
           $ref: '#/components/schemas/ArtisteResume'
@@ -9801,6 +9861,14 @@ components:
           type: boolean
         liens:
           $ref: '#/components/schemas/Liens'
+        sondage:
+          description: |-
+            Le sondage joint au lien, résumé pour la carte de l'écran 5 avant toute écoute ; null
+            sans sondage. Le vote passe toujours par le lien `sondage`. Ajout au contrat v1.2
+            (écart M7f).
+          oneOf:
+            - $ref: '#/components/schemas/SondageDuPartage'
+            - type: 'null'
         suivi:
           description: |-
             Ce que la personne reconnue (cookie d'invité de ce lien ou session) a déjà fait par ce lien
@@ -10120,11 +10188,6 @@ components:
           maxLength: 500
           pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
       additionalProperties: false
-    StatutSondage:
-      type: string
-      enum:
-        - ouvert
-        - clos
     SondageResume:
       type: object
       required:
