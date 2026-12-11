@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/vue";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { genresDepuisTexte, hote, joursAvant } from "@/features/artistes/format";
 
@@ -34,6 +34,8 @@ const SONS = {
       titre: "Brume",
       dureeMs: 238_000,
       publieLe: "2026-11-20T17:00:00Z",
+      pochetteUrl: null,
+      ecouteUrl: "https://media.example/brume.m4a",
     },
   ],
   pagination: { page: 1, limit: 50, total: 1 },
@@ -96,6 +98,43 @@ describe("écran 11 : page publique d'un artiste", () => {
     );
     expect(screen.getByText(/s’écoutent en privé avant leur sortie/u)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Changer la bannière" })).toBeNull();
+  });
+
+  it("vue invitée : rappelle le lien de l'invité et joue un son public (écart M7g)", async () => {
+    const jeton = "Zx8Kp2Lm9Qw4Rt6Yu1Io3A";
+    const { routes } = api();
+    routes["GET /comptes/moi"] = SANS_SESSION;
+    const requetes: string[] = [];
+    routes["GET /artistes/lea-nova"] = (requete) => {
+      requetes.push(new URL(requete.url).search);
+      return {
+        statut: 200,
+        corps: {
+          ...ARTISTE,
+          partageAvecToi: {
+            cible: "projet",
+            titre: "Avant l'aube",
+            pochetteUrl: null,
+            partageLe: "2026-12-02T10:00:00Z",
+            expireLe: null,
+          },
+        },
+      };
+    };
+    const jouer = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    await monterApplication({ path: "/a/lea-nova", state: { jeton } }, routes);
+
+    const carte = await screen.findByRole("region", { name: "Partagé avec toi" });
+    expect(requetes).toEqual([`?jeton=${jeton}`]);
+    expect(within(carte).getByText("Projet · partagé avec toi le 2 déc.")).toBeTruthy();
+    expect(
+      within(carte).getByRole("link", { name: "Écouter « Avant l'aube »" }).getAttribute("href"),
+    ).toBe(`/p/${jeton}`);
+    expect(screen.queryByText(/s’écoutent en privé avant leur sortie/u)).toBeNull();
+
+    await fireEvent.click(await screen.findByRole("button", { name: "Écouter « Brume »" }));
+    expect(jouer).toHaveBeenCalled();
+    jouer.mockRestore();
   });
 
   it("dit qu'une adresse inconnue n'existe pas", async () => {

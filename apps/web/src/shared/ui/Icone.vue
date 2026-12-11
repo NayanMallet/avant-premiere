@@ -25,6 +25,7 @@ const TRACES = {
   partager: ["M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7", "m16 6-4-4-4 4", "M12 2v13"],
   cadenas: ["M5 11h14v10H5z", "M8 11V7a4 4 0 0 1 8 0v4"],
   lecture: ["M7 4.5v15l12.5-7.5z"],
+  pause: ["M8 5v14", "M16 5v14"],
   plus: ["M12 5v14", "M5 12h14"],
   moins: ["M5 12h14"],
   statistiques: ["M3 3v18h18", "M18 17V9", "M13 17V5", "M8 17v-3"],

@@ -7,6 +7,18 @@ import {
   verifierAccessibilite,
 } from "./outils.js";
 
+import type { Page } from "@playwright/test";
+
+/** Écran 11, vue invitée : le nom de l'artiste mène à sa page, qui rappelle ce lien. */
+async function pageArtisteVueParLInvite(proche: Page): Promise<void> {
+  await proche.getByRole("link", { name: "Nayan" }).click();
+  const avecToi = proche.getByRole("region", { name: "Partagé avec toi" });
+  await expect(avecToi).toContainText("Minuit");
+  await verifierAccessibilite(proche, "Page de l'artiste vue par un invité");
+  await avecToi.getByRole("link", { name: "Écouter « Minuit »" }).click();
+  await expect(proche.getByRole("heading", { level: 1, name: "Bon retour" })).toBeVisible();
+}
+
 test.describe("Écrans 4, 1, 16 et 13 : partager un son, l'écouter, y revenir, couper le lien", () => {
   test("un proche écoute par le lien, change de version, puis le lien est désactivé", async ({
     page,
@@ -58,6 +70,7 @@ test.describe("Écrans 4, 1, 16 et 13 : partager un son, l'écouter, y revenir, 
     await expect(garder.getByRole("status")).toContainText("Un lien de connexion part à");
     await proche.getByRole("button", { name: "Voir le son" }).click();
     await expect(proche.getByRole("heading", { level: 1, name: "Minuit" })).toBeVisible();
+    await pageArtisteVueParLInvite(proche);
 
     // L'écoute est comptée une fois pour le lien.
     await page.reload();
