@@ -6,7 +6,8 @@ test.describe("Écrans 6 à 9 : importer, compléter et modifier un son", () => 
   test("un WAV importé devient un son prêt, avec une seconde version", async ({ page }) => {
     await inscrireArtiste(page, "Nayan", adresseUnique("sons"));
 
-    // Écran 7 : import d'un fichier, envoyé en flux puis converti par le worker.
+    // Écran 7 : import d'un fichier (depuis la page Sons), envoyé en flux puis converti par le worker.
+    await page.getByRole("link", { name: "Sons", exact: true }).click();
     await page.getByRole("link", { name: "Importer", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Importe tes sons." })).toBeVisible();
     await verifierAccessibilite(page, "Importer");

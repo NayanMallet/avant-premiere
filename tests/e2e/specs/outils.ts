@@ -79,6 +79,7 @@ export async function inscrireArtiste(page: Page, prenom: string, email: string)
 
 /** Importe un son de 6 s, attend qu'il soit prêt, puis lui ajoute un « Mix 2 ». */
 export async function sonAvecDeuxVersions(page: Page, titre: string): Promise<void> {
+  await page.getByRole("link", { name: "Sons", exact: true }).click();
   await page.getByRole("link", { name: "Importer", exact: true }).click();
   await page.getByLabel("Choisir des fichiers").setInputFiles({
     name: `${titre}.wav`,

@@ -173,3 +173,13 @@ export function useSupprimerProjet() {
     onSuccess: invalider,
   });
 }
+
+/** GET /projets?limit=2 (ligne 44) : les deux derniers projets, sous la navigation du studio. */
+export function useProjetsRecents() {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: [...cles.liste(), "recents"] as const,
+    queryFn: () =>
+      appeler(client.GET("/projets", { params: { query: { limit: 2, tri: "-creeLe" } } })),
+  });
+}
