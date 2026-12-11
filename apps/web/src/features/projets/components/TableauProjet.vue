@@ -2,9 +2,15 @@
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
+import Icone from "@/shared/ui/Icone.vue";
 import Pochette from "@/shared/ui/Pochette.vue";
 
-import { useProjet, useSonsDuProjet, useStatistiquesProjet } from "../api/requetes";
+import {
+  useBibliotheque,
+  useProjet,
+  useSonsDuProjet,
+  useStatistiquesProjet,
+} from "../api/requetes";
 import { LIBELLES_TYPE, selection, sortiePrevue } from "../format";
 
 import PanneauTracklist from "./PanneauTracklist.vue";
@@ -13,12 +19,9 @@ import TuilesChiffres from "./TuilesChiffres.vue";
 
 /**
  * Écran 2 : le tableau de bord d'un projet (chiffres, classement, décisions,
- * tracklist). Partager le projet vient d'une autre fonctionnalité, par le slot « partages ».
+ * tracklist). « Partager » ouvre la fenêtre de la page Partages sur ce projet.
  */
 const props = defineProps<{ projetId: string }>();
-defineSlots<{
-  partages?: (portee: { projetId: string; titre: string; pret: boolean }) => unknown;
-}>();
 
 const projet = useProjet(() => props.projetId);
 const sons = useSonsDuProjet(() => props.projetId);
@@ -26,6 +29,24 @@ const stats = useStatistiquesProjet(() => props.projetId);
 
 const elements = computed(() => sons.data.value?.elements ?? []);
 const candidats = computed(() => elements.value.filter((son) => son.decision !== "ecarte").length);
+
+// Durée et versions de chaque son : la liste des sons de l'artiste (ligne 30).
+const bibliotheque = useBibliotheque();
+const infos = computed(
+  () =>
+    new Map(
+      (bibliotheque.data.value?.elements ?? []).map((son) => [
+        son.id,
+        { dureeMs: son.dureeMs, versions: son.versions },
+      ]),
+    ),
+);
+const durees = computed(
+  () => new Map([...infos.value].map(([id, info]) => [id, info.dureeMs] as const)),
+);
+
+const BOUTON =
+  "inline-flex min-h-11 items-center gap-2 rounded-[22px] border border-input bg-muted px-4 text-sm font-bold text-foreground no-underline hover:bg-muted-2";
 </script>
 
 <template>
@@ -49,17 +70,34 @@ const candidats = computed(() => elements.value.filter((son) => son.decision !==
         <h1 class="m-0 text-[34px] leading-10 font-extrabold tracking-[-0.035em]">
           {{ projet.data.value.titre }}
         </h1>
-        <p class="m-0 text-sm text-foreground-2">
+        <p class="m-0 flex items-center gap-2 text-sm text-foreground-2">
+          <Icone nom="calendrier" :taille="16" />
           {{ sortiePrevue(projet.data.value.sortiePrevueLe) }} ·
           {{ selection(candidats, projet.data.value.placesVisees) }}
         </p>
       </div>
-      <RouterLink
-        :to="`/projets/${projetId}/modifier`"
-        class="inline-flex min-h-11 items-center rounded-[22px] border border-input bg-muted px-4 text-sm font-bold text-foreground no-underline"
-      >
-        Modifier le projet
-      </RouterLink>
+      <nav aria-label="Actions du projet" class="flex flex-wrap gap-2">
+        <RouterLink to="/importer" :class="BOUTON">
+          <Icone nom="importer" :taille="16" />
+          Importer
+        </RouterLink>
+        <RouterLink to="/sondages" :class="BOUTON">
+          <Icone nom="sondages" :taille="16" />
+          Nouveau sondage
+        </RouterLink>
+        <RouterLink :to="`/projets/${projetId}/modifier`" :class="BOUTON">
+          <Icone nom="modifier" :taille="16" />
+          Modifier le projet
+        </RouterLink>
+        <RouterLink
+          :to="{ path: '/partages', query: { projet: projetId } }"
+          :aria-label="`Partager « ${projet.data.value.titre} »`"
+          class="inline-flex min-h-11 items-center gap-2 rounded-[22px] bg-primary px-5 text-sm font-extrabold text-primary-foreground no-underline hover:brightness-105"
+        >
+          <Icone nom="partager" :taille="16" />
+          Partager
+        </RouterLink>
+      </nav>
     </header>
 
     <TuilesChiffres v-if="stats.data.value" :stats="stats.data.value" />
@@ -71,30 +109,15 @@ const candidats = computed(() => elements.value.filter((son) => son.decision !==
       Attends l’avis d’au moins 5 proches avant de comparer ou de décider.
     </p>
 
-    <div class="grid gap-6 xl:grid-cols-[1fr_320px]">
+    <div class="grid items-start gap-6 xl:grid-cols-[1fr_320px]">
       <TableClassement
         :projet-id="projetId"
+        :titre-projet="projet.data.value.titre"
         :sons="elements"
         :verrouille="projet.data.value.valide"
+        :infos="infos"
       />
-      <PanneauTracklist :projet="projet.data.value" :sons="elements" />
+      <PanneauTracklist :projet="projet.data.value" :sons="elements" :durees="durees" />
     </div>
-
-    <section
-      v-if="$slots.partages"
-      aria-labelledby="titre-partager-projet"
-      class="flex flex-col gap-4 border-t border-border pt-8"
-    >
-      <h2 id="titre-partager-projet" class="m-0 text-2xl font-extrabold">Partager le projet</h2>
-      <p class="m-0 text-sm text-foreground-2">
-        Tes proches écoutent les sons que tu n’as pas écartés, dans l’ordre du projet.
-      </p>
-      <slot
-        name="partages"
-        :projet-id="projetId"
-        :titre="projet.data.value.titre"
-        :pret="candidats > 0"
-      />
-    </section>
   </div>
 </template>

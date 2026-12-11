@@ -49,16 +49,21 @@ test.describe("Écrans 10, 2, 5 et 3 : projet, tracklist, partage et statistique
     await verifierAccessibilite(page, "Tableau de bord du projet");
     await page.getByRole("combobox", { name: "Décision pour Nocturne" }).selectOption("retenu");
     const tracklist = page.getByRole("region", { name: /Tracklist/u });
-    await expect(tracklist.getByRole("listitem")).toHaveCount(1);
+    const ordre = tracklist.getByRole("list", { name: "Ordre de la tracklist" });
+    await expect(
+      ordre.getByRole("button", { name: "Retirer « Nocturne » de la tracklist" }),
+    ).toBeVisible();
     await tracklist.getByRole("button", { name: "Valider la tracklist" }).click();
     await expect(tracklist.getByRole("button", { name: "Déverrouiller" })).toBeVisible();
     await expect(page.getByRole("combobox", { name: "Décision pour Nocturne" })).toBeDisabled();
     await verifierAccessibilite(page, "Tracklist validée");
 
     // Écran 5 : l'artiste partage le projet entier ; un proche l'écoute dans l'ordre.
-    const partager = page.getByRole("region", { name: "Partager le projet" });
+    await page.getByRole("link", { name: "Partager « Avant l’aube »" }).click();
+    const partager = page.getByRole("dialog", { name: "Créer un partage" });
     await partager.getByRole("button", { name: "Créer le lien" }).click();
     const url = await partager.getByRole("textbox", { name: "Lien de partage créé" }).inputValue();
+    await partager.getByRole("button", { name: "Fermer" }).click();
     const proche = await (await browser.newContext({ locale: "fr-FR" })).newPage();
     await proche.goto(url);
     await expect(proche.getByRole("heading", { level: 1, name: "Avant l’aube" })).toBeVisible();
@@ -74,8 +79,7 @@ test.describe("Écrans 10, 2, 5 et 3 : projet, tracklist, partage et statistique
 
     // La stat remonte à l'écran 3.
     await page.getByRole("link", { name: "Sons", exact: true }).click();
-    await page.getByRole("link", { name: "Modifier « Nocturne »" }).click();
-    await page.getByRole("main").getByRole("link", { name: "Statistiques" }).click();
+    await page.getByRole("link", { name: "Statistiques de « Nocturne »" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Nocturne" })).toBeVisible();
     const tuile = page
       .getByRole("term")
