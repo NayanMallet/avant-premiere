@@ -152,6 +152,13 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : Menu du studio de la maquette
 - **partages** : Page Partages du studio
 - **statistiques** : Page Statistiques du studio
+- **contrat** : Aperçu de chaque son dans la liste (ligne 30)
+- **sons** : Aperçu de chaque son de la liste (écran 6)
+- **api** : CreeLe et aperçu dans GET /sons (ligne 30)
+- **contrat** : Visibilité et date de création dans ProjetResume (ligne 46)
+- **partages** : Ouvrir « Créer un partage » depuis un lien
+- **web** : Forme d'onde par URL signée et icônes de l'écran 6
+- **sons** : Écran 6 au niveau de la maquette
 
 ### Corrections
 
@@ -173,6 +180,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : Afficher les pochettes déposées hors de l'écran de modification
 - **web** : Ouvrir chaque page en haut
 - **ecoutes** : Ne reconnaître un invité que sur son propre lien
+- **web** : Type PisteStudio interne au store du lecteur
 
 ### Remaniements
 
@@ -246,6 +254,9 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **adr** : 0024, le suivi du proche joint à l'ouverture du lien
 - **adr** : L'artiste écoute ses versions dans le studio
 - Audit, écart M7c et recette du studio
+- Matrice et CHANGELOG à jour
+- **adr** : Aperçu des chiffres d'un son joint à la liste
+- Écran 6, écart M7d et recette RM-10 à RM-11
 
 ### Tests
 
@@ -266,6 +277,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **projets** : Pochette recadrée dans les parcours projet et profil
 - **web** : PochetteUrl dans les données simulées
 - **partages** : Parcours du proche qui revient sur un lien (écran 16)
+- **web** : Dates, pic et mois des cartes de l'écran 6
 
 ### Intégration continue
 
