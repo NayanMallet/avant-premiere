@@ -27,6 +27,8 @@ allowBuilds:
 overrides:
   # openapi-typescript 7 déclare typescript ^5 mais fonctionne avec la 6 (ADR 0005).
   "openapi-typescript>typescript:peer": "6.0.3"
+  # GHSA-w5hq-g745-h8pq (uuid < 11.1.1) : typeid-js n'appelle que v7, même API en 11 (M8).
+  "typeid-js>uuid": "11.1.1"
 
 packageExtensions:
   # drizzle-kit charge drizzle-orm sans le déclarer : sans hoisting, il faut le lui dire.
