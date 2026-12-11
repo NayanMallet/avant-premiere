@@ -1,5 +1,5 @@
 import type { CorpsReponse } from "../contrat/types.js";
-import type { ResumeSon, SonDetaille, Version, VersionDetaillee } from "@avant-premiere/core";
+import type { SonDetaille, Version, VersionDetaillee, VueResumeSon } from "@avant-premiere/core";
 
 const V1 = "/v1";
 
@@ -51,9 +51,10 @@ export function presenterSon(detail: SonDetaille): CorpsReponse<"lireSon", 200> 
 }
 
 export function presenterResumeSon(
-  resume: ResumeSon,
+  resume: VueResumeSon,
 ): CorpsReponse<"listerSons", 200>["elements"][number] {
   return {
+    pochetteUrl: resume.pochette?.url ?? null,
     id: resume.son.id,
     titre: resume.son.titre,
     statut: resume.statut,

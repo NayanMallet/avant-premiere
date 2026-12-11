@@ -7,6 +7,7 @@ import type {
   ResumeProjet,
   StatistiquesProjet,
   StatistiquesSon,
+  UrlSignee,
   Validation,
   VersionComparee,
 } from "@avant-premiere/core";
@@ -47,9 +48,10 @@ export function presenterProjet(detail: ProjetDetaille): CorpsReponse<"lireProje
 }
 
 export function presenterResumeProjet(
-  resume: ResumeProjet,
+  resume: ResumeProjet & { readonly pochette: UrlSignee | null },
 ): CorpsReponse<"listerProjets", 200>["elements"][number] {
   return {
+    pochetteUrl: resume.pochette?.url ?? null,
     id: resume.projet.id,
     type: resume.projet.type,
     titre: resume.projet.titre,
@@ -73,6 +75,7 @@ export function presenterSonsDuProjet(
       tauxEcouteComplete: ligne.resume.tauxEcouteComplete,
       reecoutes: ligne.resume.reecoutes,
       votes: ligne.resume.votes,
+      pochetteUrl: ligne.pochette?.url ?? null,
     })),
   };
 }

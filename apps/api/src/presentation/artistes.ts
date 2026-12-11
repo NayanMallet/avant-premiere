@@ -1,5 +1,7 @@
 import type { CorpsReponse } from "../contrat/types.js";
-import type { Projet, SonPublie, VueArtiste } from "@avant-premiere/core";
+import type { Projet, SonPublie, UrlSignee, VueArtiste } from "@avant-premiere/core";
+
+type AvecPochette<T> = T & { readonly pochette: UrlSignee | null };
 
 /** Ligne 23 : le profil public, ses images signées et le lien vers ses sons. */
 export function presenterArtiste(vue: VueArtiste): CorpsReponse<"lireArtiste", 200> {
@@ -22,9 +24,10 @@ export function presenterArtiste(vue: VueArtiste): CorpsReponse<"lireArtiste", 2
 }
 
 export function presenterSonPublic(
-  publie: SonPublie,
+  publie: AvecPochette<SonPublie>,
 ): CorpsReponse<"listerSonsArtiste", 200>["elements"][number] {
   return {
+    pochetteUrl: publie.pochette?.url ?? null,
     id: publie.son.id,
     titre: publie.son.titre,
     dureeMs: publie.dureeMs,
@@ -32,10 +35,15 @@ export function presenterSonPublic(
   };
 }
 
-export function presenterProjetPublic(
-  projet: Projet,
-): CorpsReponse<"listerProjetsArtiste", 200>["elements"][number] {
+export function presenterProjetPublic({
+  projet,
+  pochette,
+}: AvecPochette<{ readonly projet: Projet }>): CorpsReponse<
+  "listerProjetsArtiste",
+  200
+>["elements"][number] {
   return {
+    pochetteUrl: pochette?.url ?? null,
     id: projet.id,
     type: projet.type,
     titre: projet.titre,
