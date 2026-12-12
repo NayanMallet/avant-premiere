@@ -33,6 +33,7 @@
   --color-danger-line: var(--danger-line);
   --color-success-line: var(--success-line);
   --color-ring: var(--ring);
+  --color-marque: var(--marque);
   --color-disabled: var(--disabled);
   --radius-md: var(--radius);
 }

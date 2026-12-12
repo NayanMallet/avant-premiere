@@ -101,10 +101,10 @@ async function seDeconnecter(): Promise<void> {
           <li v-for="lien in LIENS" :key="lien.vers">
             <RouterLink
               :to="lien.vers"
-              class="flex min-h-11 items-center gap-3 rounded-[10px] px-2.5 text-[15px] font-medium text-foreground-2 no-underline hover:bg-muted"
-              active-class="bg-muted-2 font-semibold text-foreground"
+              class="flex min-h-11 items-center gap-3 rounded-[10px] px-2.5 text-[15px] font-medium text-foreground-2 no-underline hover:bg-muted hover:text-foreground"
+              active-class="bg-muted-2 font-semibold text-foreground [&_svg]:text-marque"
             >
-              <Icone :nom="lien.icone" />
+              <Icone :nom="lien.icone" :epaisseur="2.25" />
               {{ lien.libelle }}
             </RouterLink>
           </li>
