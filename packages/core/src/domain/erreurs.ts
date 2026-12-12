@@ -138,6 +138,18 @@ export class EcoutesMaxAtteint extends PartageIndisponible {
   }
 }
 
+/** Une limite métier atteinte (OWASP API6) : 429, réessayer plus tard. */
+export class TropDeRequetes extends ErreurMetier {
+  readonly slug = "trop-de-requetes";
+
+  constructor(
+    detail: string,
+    readonly reessaiDansSecondes: number,
+  ) {
+    super(detail);
+  }
+}
+
 /** R18 : un lien de connexion périmé ou déjà utilisé. */
 export class LienExpire extends ErreurMetier {
   readonly slug = "lien-expire";

@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, count, eq, gte } from "drizzle-orm";
 
 import { invites } from "../base/schema.js";
 
@@ -47,5 +47,13 @@ export class DepotInvitesDrizzle implements DepotInvites {
   async enregistrer(invite: Invite): Promise<void> {
     const { id, ...colonnes } = invite;
     await this.executeur.update(invites).set(colonnes).where(eq(invites.id, id));
+  }
+
+  async compterDepuis(partageId: IdPartage, depuis: Date): Promise<number> {
+    const [ligne] = await this.executeur
+      .select({ total: count() })
+      .from(invites)
+      .where(and(eq(invites.partageId, partageId), gte(invites.creeLe, depuis)));
+    return ligne?.total ?? 0;
   }
 }

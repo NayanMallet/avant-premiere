@@ -215,6 +215,30 @@ describe("dépôts des partages et des invités", () => {
     await expect(depots.invites.trouverParId(invite.id)).resolves.toEqual(modifie);
     await expect(depots.invites.trouverParEmpreinte("inconnu")).resolves.toBeNull();
   });
+
+  it("compte les invités récents d'un partage, pas ceux d'avant ni d'un autre lien", async () => {
+    const nayan = compte();
+    await depots.comptes.ajouter(nayan);
+    const [premier, second] = [await partage(nayan.id), await partage(nayan.id)];
+    const invite = (partageId: IdPartage, creeLe: Date, empreinteJeton: string): Invite => ({
+      id: ids.generer("invite"),
+      empreinteJeton,
+      partageId,
+      prenom: null,
+      anonyme: null,
+      compteId: null,
+      creeLe,
+    });
+    const ilYADeuxHeures = new Date(MAINTENANT.getTime() - 2 * 60 * 60_000);
+    await depots.invites.ajouter(invite(premier, MAINTENANT, "a"));
+    await depots.invites.ajouter(invite(premier, MAINTENANT, "b"));
+    await depots.invites.ajouter(invite(premier, ilYADeuxHeures, "c"));
+    await depots.invites.ajouter(invite(second, MAINTENANT, "d"));
+
+    const ilYAUneHeure = new Date(MAINTENANT.getTime() - 60 * 60_000);
+    await expect(depots.invites.compterDepuis(premier, ilYAUneHeure)).resolves.toBe(2);
+    await expect(depots.invites.compterDepuis(second, ilYAUneHeure)).resolves.toBe(1);
+  });
 });
 
 describe("sessions et confirmations d'adresse", () => {
@@ -261,6 +285,41 @@ describe("sessions et confirmations d'adresse", () => {
       depots.confirmationsEmail.marquerUtilisee("conf", MAINTENANT),
     ]);
     expect([premier, second].filter(Boolean)).toHaveLength(1);
+  });
+
+  it("efface les sessions, liens et confirmations périmés, pas les autres (RGPD)", async () => {
+    const a = compte();
+    await depots.comptes.ajouter(a);
+    const hier = new Date(MAINTENANT.getTime() - 86_400_000);
+    const demain = new Date(MAINTENANT.getTime() + 86_400_000);
+    for (const [n, expireLe] of [
+      ["vieille", hier],
+      ["neuve", demain],
+    ] as const) {
+      await depots.sessions.ajouter({
+        id: ids.generer("session"),
+        compteId: a.id,
+        empreinteJeton: `session-${n}`,
+        creeLe: hier,
+        expireLe,
+      });
+      const lien = { compteId: a.id, creeLe: hier, expireLe, utiliseLe: null };
+      await depots.liensConnexion.ajouter({ ...lien, empreinteJeton: `lien-${n}` });
+      await depots.confirmationsEmail.ajouter({
+        ...lien,
+        empreinteJeton: `conf-${n}`,
+        nouvelEmail: "neuve@example.com" as Email,
+      });
+    }
+
+    await expect(depots.sessions.supprimerExpirees(MAINTENANT)).resolves.toBe(1);
+    await expect(depots.liensConnexion.supprimerExpires(MAINTENANT)).resolves.toBe(1);
+    await expect(depots.confirmationsEmail.supprimerExpirees(MAINTENANT)).resolves.toBe(1);
+    await expect(depots.sessions.trouverParEmpreinte("session-neuve")).resolves.not.toBeNull();
+    await expect(depots.liensConnexion.trouverParEmpreinte("lien-vieille")).resolves.toBeNull();
+    await expect(
+      depots.confirmationsEmail.trouverParEmpreinte("conf-neuve"),
+    ).resolves.not.toBeNull();
   });
 });
 

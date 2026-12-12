@@ -66,6 +66,8 @@ export interface DepotSessions {
   supprimer(id: IdSession): Promise<void>;
   /** Ferme toutes les sessions du compte sauf celle-ci (changement de mot de passe). */
   supprimerAutres(compteId: IdCompte, sauf: IdSession): Promise<void>;
+  /** Efface les sessions expirées avant cette date ; renvoie leur nombre (RGPD). */
+  supprimerExpirees(avant: Date): Promise<number>;
 }
 
 export interface DepotLiensConnexion {
@@ -76,6 +78,8 @@ export interface DepotLiensConnexion {
    * conditionnelle. Faux si une autre requête l'a utilisé entre-temps (R18).
    */
   marquerUtilise(empreinteJeton: string, maintenant: Date): Promise<boolean>;
+  /** Efface les liens expirés avant cette date, utilisés ou non ; renvoie leur nombre. */
+  supprimerExpires(avant: Date): Promise<number>;
 }
 
 export interface DepotConfirmationsEmail {
@@ -83,6 +87,8 @@ export interface DepotConfirmationsEmail {
   trouverParEmpreinte(empreinteJeton: string): Promise<ConfirmationEmail | null>;
   /** Comme pour un lien de connexion : faux si une autre requête l'a utilisé (R18). */
   marquerUtilisee(empreinteJeton: string, maintenant: Date): Promise<boolean>;
+  /** Efface les confirmations expirées avant cette date ; renvoie leur nombre. */
+  supprimerExpirees(avant: Date): Promise<number>;
 }
 
 export interface DepotInvites {
@@ -90,6 +96,8 @@ export interface DepotInvites {
   trouverParId(id: IdInvite): Promise<Invite | null>;
   trouverParEmpreinte(empreinteJeton: string): Promise<Invite | null>;
   enregistrer(invite: Invite): Promise<void>;
+  /** Les invités créés par ce partage depuis cette date (limite d'API6). */
+  compterDepuis(partageId: IdPartage, depuis: Date): Promise<number>;
 }
 
 export interface FiltresPartages {

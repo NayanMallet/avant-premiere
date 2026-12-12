@@ -35,3 +35,4 @@ Une décision acceptée ne se modifie pas : on en écrit une nouvelle qui la rem
 | [0027](0027-suppression-logique-des-liens.md)                | Supprimer un lien de partage le masque, sans effacer ses écoutes       | accepté |
 | [0028](0028-vue-invitee-et-sons-publics.md)                  | La page d’un artiste vue par un invité, et ses sons publics écoutables | accepté |
 | [0029](0029-strategie-de-tests-et-fuzzing.md)                | La stratégie de tests, et le contrat éprouvé par fuzzing               | accepté |
+| [0030](0030-durcissement-owasp-et-conservation.md)           | Limite par lien, journaux pseudonymisés, purge des jetons              | accepté |

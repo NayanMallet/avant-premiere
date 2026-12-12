@@ -109,6 +109,21 @@ export class ComptesEnMemoire implements DepotComptes {
   }
 }
 
+/** Efface d'une table en mémoire les lignes expirées avant la date ; renvoie leur nombre. */
+function effacerExpirees<K, V extends { readonly expireLe: Date }>(
+  lignes: Map<K, V>,
+  avant: Date,
+): Promise<number> {
+  let effacees = 0;
+  for (const [cle, ligne] of [...lignes]) {
+    if (ligne.expireLe < avant) {
+      lignes.delete(cle);
+      effacees += 1;
+    }
+  }
+  return Promise.resolve(effacees);
+}
+
 export class SessionsEnMemoire implements DepotSessions {
   readonly lignes = new Map<IdSession, Session>();
 
@@ -141,6 +156,10 @@ export class SessionsEnMemoire implements DepotSessions {
     }
     return Promise.resolve();
   }
+
+  supprimerExpirees(avant: Date): Promise<number> {
+    return effacerExpirees(this.lignes, avant);
+  }
 }
 
 export class LiensConnexionEnMemoire implements DepotLiensConnexion {
@@ -162,6 +181,10 @@ export class LiensConnexionEnMemoire implements DepotLiensConnexion {
     this.lignes.set(empreinteJeton, { ...lien, utiliseLe: maintenant });
     return Promise.resolve(true);
   }
+
+  supprimerExpires(avant: Date): Promise<number> {
+    return effacerExpirees(this.lignes, avant);
+  }
 }
 
 export class ConfirmationsEmailEnMemoire implements DepotConfirmationsEmail {
@@ -181,6 +204,10 @@ export class ConfirmationsEmailEnMemoire implements DepotConfirmationsEmail {
     if (confirmation?.utiliseLe !== null) return Promise.resolve(false);
     this.lignes.set(empreinteJeton, { ...confirmation, utiliseLe: maintenant });
     return Promise.resolve(true);
+  }
+
+  supprimerExpirees(avant: Date): Promise<number> {
+    return effacerExpirees(this.lignes, avant);
   }
 }
 
@@ -206,6 +233,13 @@ export class InvitesEnMemoire implements DepotInvites {
   enregistrer(invite: Invite): Promise<void> {
     this.lignes.set(invite.id, invite);
     return Promise.resolve();
+  }
+
+  compterDepuis(partageId: IdPartage, depuis: Date): Promise<number> {
+    const recents = [...this.lignes.values()].filter(
+      (ligne) => ligne.partageId === partageId && ligne.creeLe >= depuis,
+    );
+    return Promise.resolve(recents.length);
   }
 }
 

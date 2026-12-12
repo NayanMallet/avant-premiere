@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, lt } from "drizzle-orm";
 
 import { liensConnexion } from "../base/schema.js";
 
@@ -30,5 +30,13 @@ export class DepotLiensConnexionDrizzle implements DepotLiensConnexion {
       )
       .returning({ empreinteJeton: liensConnexion.empreinteJeton });
     return lignes.length === 1;
+  }
+
+  async supprimerExpires(avant: Date): Promise<number> {
+    const effaces = await this.executeur
+      .delete(liensConnexion)
+      .where(lt(liensConnexion.expireLe, avant))
+      .returning({ empreinteJeton: liensConnexion.empreinteJeton });
+    return effaces.length;
   }
 }

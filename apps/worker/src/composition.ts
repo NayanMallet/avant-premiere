@@ -1,6 +1,7 @@
 import {
   EffacerComptesEchus,
   EffacerExportsExpires,
+  EffacerJetonsPerimes,
   GenererFormeOnde,
   PreparerExport,
   TACHES,
@@ -58,6 +59,7 @@ export function composer(config: ConfigWorker): CompositionWorker {
     planifies: {
       [TACHES_PLANIFIEES.effacerComptesEchus.nom]: new EffacerComptesEchus(dependances),
       [TACHES_PLANIFIEES.effacerExportsExpires.nom]: new EffacerExportsExpires(dependances),
+      [TACHES_PLANIFIEES.effacerJetonsPerimes.nom]: new EffacerJetonsPerimes(dependances),
     },
   };
 }

@@ -7,8 +7,10 @@ import {
   PartageExpire,
   PartageInconnu,
   PartageRevoque,
+  TropDeRequetes,
   ValeursInvalides,
 } from "../../domain/erreurs.js";
+import { INVITES_MAX_PAR_HEURE } from "../../domain/invites/invite.js";
 import { ANONYME } from "../identite.js";
 
 import type { Identite } from "../identite.js";
@@ -23,7 +25,7 @@ beforeEach(() => {
 describe("devenir invité d'un partage (ligne 21)", () => {
   it("crée un invité sans prénom ni choix d'anonymat présélectionné", async () => {
     const { invite, jeton } = await monde.casDUsage.creerInvite.executer(
-      { jetonPartage: monde.partage() },
+      { jetonPartage: monde.partage({}, "AutreLienAutreLienAutre1") },
       ANONYME,
     );
 
@@ -59,7 +61,7 @@ describe("devenir invité d'un partage (ligne 21)", () => {
   it("crée un nouvel invité si l'appareil présente un invité disparu", async () => {
     const identite: Identite = { compte: null, invite: { id: "i_00000000000000000000000099" } };
     const { jeton } = await monde.casDUsage.creerInvite.executer(
-      { jetonPartage: monde.partage() },
+      { jetonPartage: monde.partage({}, "AutreLienAutreLienAutre1") },
       identite,
     );
     expect(jeton).not.toBeNull();
@@ -97,6 +99,50 @@ describe("devenir invité d'un partage (ligne 21)", () => {
     await expect(
       monde.casDUsage.creerInvite.executer({ jetonPartage, anonyme: true }, ANONYME),
     ).rejects.toThrow(ValeursInvalides);
+  });
+});
+
+describe("bourrage d'invités sur un même lien (OWASP API6)", () => {
+  async function remplir(jetonPartage: string, nombre = INVITES_MAX_PAR_HEURE): Promise<void> {
+    for (let index = 0; index < nombre; index += 1) {
+      await monde.casDUsage.creerInvite.executer({ jetonPartage }, ANONYME);
+    }
+  }
+
+  it("refuse un nouvel invité au-delà de la limite horaire du partage", async () => {
+    const jetonPartage = monde.partage();
+    await remplir(jetonPartage);
+
+    const essai = monde.casDUsage.creerInvite.executer({ jetonPartage }, ANONYME);
+
+    await expect(essai).rejects.toBeInstanceOf(TropDeRequetes);
+    await expect(essai).rejects.toMatchObject({ reessaiDansSecondes: 900 });
+  });
+
+  it("accepte de nouveau une heure plus tard, et sur un autre lien aussitôt", async () => {
+    const jetonPartage = monde.partage();
+    await remplir(jetonPartage);
+
+    const autreLien = await monde.casDUsage.creerInvite.executer(
+      { jetonPartage: monde.partage({}, "AutreLienAutreLienAutre1") },
+      ANONYME,
+    );
+    monde.horloge.avancer(60 * 60_000 + 1);
+    const uneHeurePlusTard = await monde.casDUsage.creerInvite.executer({ jetonPartage }, ANONYME);
+
+    expect(autreLien.jeton).not.toBeNull();
+    expect(uneHeurePlusTard.jeton).not.toBeNull();
+  });
+
+  it("laisse un appareil déjà reconnu revenir, même limite atteinte", async () => {
+    const jetonPartage = monde.partage();
+    const { invite } = await monde.casDUsage.creerInvite.executer({ jetonPartage }, ANONYME);
+    await remplir(jetonPartage, INVITES_MAX_PAR_HEURE - 1);
+    const identite: Identite = { compte: null, invite: { id: invite.id } };
+
+    await expect(
+      monde.casDUsage.creerInvite.executer({ jetonPartage, prenom: "Léa" }, identite),
+    ).resolves.toMatchObject({ jeton: null });
   });
 });
 

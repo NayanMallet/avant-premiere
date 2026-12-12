@@ -39,7 +39,12 @@ for valeur in "$FUZZ_SON" "$FUZZ_VERSION" "$FUZZ_PROJET" "$FUZZ_SLUG"; do
 done
 
 # Les corps audio n'ont pas de sérialiseur par défaut : voir hooks.py.
+# Schemathesis cherche le module de hooks depuis le dossier courant : un
+# PYTHONPATH ne suffit pas quand il est installé par pipx (CI).
+RAPPORTS=${FUZZ_RAPPORTS:-$ICI/rapports}
+case $RAPPORTS in /*) ;; *) RAPPORTS="$PWD/$RAPPORTS" ;; esac
 export PYTHONPATH="$ICI${PYTHONPATH:+:$PYTHONPATH}" SCHEMATHESIS_HOOKS=hooks
+cd "$ICI"
 exec st --config-file "$ICI/schemathesis.toml" run "$ICI/../../packages/contract/dist/openapi.yaml" \
   --url "$URL" \
   --checks all \
@@ -47,5 +52,5 @@ exec st --config-file "$ICI/schemathesis.toml" run "$ICI/../../packages/contract
   --phases examples,coverage,fuzzing \
   --max-examples "${FUZZ_EXEMPLES:-25}" \
   --workers 4 \
-  --report junit --report-dir "${FUZZ_RAPPORTS:-$ICI/rapports}" \
+  --report junit --report-dir "$RAPPORTS" \
   "$@"

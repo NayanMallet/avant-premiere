@@ -1,5 +1,10 @@
-import { PartageInconnu, ValeursInvalides } from "../../domain/erreurs.js";
-import { choisirIdentite, OCTETS_JETON_INVITE } from "../../domain/invites/invite.js";
+import { PartageInconnu, TropDeRequetes, ValeursInvalides } from "../../domain/erreurs.js";
+import {
+  choisirIdentite,
+  FENETRE_INVITES_MS,
+  INVITES_MAX_PAR_HEURE,
+  OCTETS_JETON_INVITE,
+} from "../../domain/invites/invite.js";
 import { exigerPartageAccessible } from "../../domain/partages/partage.js";
 import { creerPrenom } from "../../domain/valeurs/prenom.js";
 
@@ -76,6 +81,14 @@ export class CreerInvite {
     choix: ChoixIdentiteInvite,
   ): Promise<InviteObtenu> {
     const { invites, horloge, ids, jetons } = this.dependances;
+    const maintenant = horloge.maintenant();
+    const depuis = new Date(maintenant.getTime() - FENETRE_INVITES_MS);
+    if ((await invites.compterDepuis(partage.id, depuis)) >= INVITES_MAX_PAR_HEURE) {
+      throw new TropDeRequetes(
+        "Trop de nouvelles personnes sur ce lien en peu de temps. Réessaie dans un moment.",
+        15 * 60,
+      );
+    }
     const jeton = jetons.generer(OCTETS_JETON_INVITE);
     const invite: Invite = {
       id: ids.generer("invite"),
@@ -84,7 +97,7 @@ export class CreerInvite {
       prenom: choix.prenom ?? null,
       anonyme: choix.anonyme ?? null,
       compteId: null,
-      creeLe: horloge.maintenant(),
+      creeLe: maintenant,
     };
     await invites.ajouter(invite);
     return { invite, jeton };

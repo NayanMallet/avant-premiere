@@ -160,6 +160,17 @@ Fichiers de test : `api/…` = `apps/api/test/`, `core/…` = `packages/core/src
 | RT-03 | S    | Caractère nul, caractères de contrôle, 80 champs inconnus, chemin de 200 caractères, QUERY | 422 sur le champ, pointeur encodé, 50 erreurs au plus, 404, 405 : jamais 500 ni 414                 | `api/comptes.test.ts`, `api/artistes.test.ts`, `api/http.test.ts` |
 | RT-04 | S    | Statistiques et comparaison d'un son sans session                                          | 404, comme un son inconnu                                                                           | `core/statistiques.test.ts`                                       |
 
+## Revue OWASP et RGPD (M8)
+
+| #     | Type | Scénario                                                             | Résultat attendu                                                            | Couvert par                                                           |
+| ----- | ---- | -------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| RS-01 | S    | 101e nouvel invité sur un même lien dans l'heure                     | 429 `trop-de-requetes`, `Retry-After: 900` ; un appareil déjà reconnu passe | `core/invites.test.ts`, `api/invites.test.ts`, `infra/depots.test.ts` |
+| RS-02 | S    | Requête sur `/v1/partages/{jeton}` puis lecture du journal           | URL `/v1/partages/***`, IP tronquée, aucun cookie                           | `api/journal.test.ts`                                                 |
+| RS-03 | S    | Échec d'une écriture SQL                                             | Le journal garde la requête SQL, pas ses valeurs                            | `api/journal.test.ts`, `infra` (`erreurs-pg.test.ts`)                 |
+| RS-04 | S    | Nuit après l'expiration d'une session, d'un lien, d'une confirmation | Les trois sont effacés ; ce qui est valable reste                           | `core/effacer-jetons-perimes.test.ts`, `infra/depots.test.ts`         |
+| RS-05 | S    | Opérations V2 (abonnements, notifications, téléchargement…)          | 404                                                                         | `api/http.test.ts`                                                    |
+| RS-06 | S    | Analyses de la CI : secrets, dépendances de production, images       | 0 secret, 0 vulnérabilité de production, 0 HIGH ou CRITICAL corrigible      | Workflow Sécurité, job `images`                                       |
+
 ## Rejouer la recette
 
 ```sh

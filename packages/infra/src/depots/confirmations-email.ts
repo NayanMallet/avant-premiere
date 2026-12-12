@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, lt } from "drizzle-orm";
 
 import { confirmationsEmail } from "../base/schema.js";
 
@@ -43,5 +43,13 @@ export class DepotConfirmationsEmailDrizzle implements DepotConfirmationsEmail {
       )
       .returning({ empreinteJeton: confirmationsEmail.empreinteJeton });
     return lignes.length === 1;
+  }
+
+  async supprimerExpirees(avant: Date): Promise<number> {
+    const effacees = await this.executeur
+      .delete(confirmationsEmail)
+      .where(lt(confirmationsEmail.expireLe, avant))
+      .returning({ empreinteJeton: confirmationsEmail.empreinteJeton });
+    return effacees.length;
   }
 }

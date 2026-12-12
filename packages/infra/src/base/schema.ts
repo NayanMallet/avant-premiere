@@ -180,7 +180,11 @@ export const invites = pgTable(
     compteId: text().references(() => comptes.id, { onDelete: "set null" }),
     creeLe: date().notNull(),
   },
-  (table) => [index("invites_compte_id_index").on(table.compteId)],
+  (table) => [
+    index("invites_compte_id_index").on(table.compteId),
+    // Nouveaux invités d'un partage sur l'heure écoulée (limite d'OWASP API6).
+    index("invites_partage_id_cree_le_index").on(table.partageId, table.creeLe),
+  ],
 );
 
 /** Profil public d'un artiste (écran 11) : créé avec le compte, complété en M6. */

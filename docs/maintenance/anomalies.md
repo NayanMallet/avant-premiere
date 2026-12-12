@@ -267,3 +267,22 @@ sequence for encoding "UTF8": 0x00`).
   paramètre ou requête, avec une erreur sur le champ (commit `ce0cc5e`).
 - **Non-régression** : `apps/api/test/comptes.test.ts`, campagne de fuzzing.
 - **Statut** : corrigée.
+
+### A-014 : l'image web bloque l'audio, les pochettes et les formes d'onde
+
+- **Détectée** le 11 décembre 2026 (M8) à la revue OWASP API8, en relisant la
+  CSP de `apps/web/nginx.conf`.
+- **Reproduire** : `docker compose --profile app up`, ouvrir un son dans le
+  studio : pochette absente, lecture impossible ; la console signale des
+  violations de `Content-Security-Policy`.
+- **Cause** : `default-src 'self'` et `img-src 'self' data:` ; or pochettes,
+  fichiers audio et formes d'onde viennent du stockage, une autre origine,
+  par URL signée. Le serveur de développement (Vite) ne pose pas de CSP : les
+  parcours e2e ne pouvaient pas le voir.
+- **Gravité** : majeure (le profil `app`, base du déploiement, ne lit aucun son).
+- **Correctif** : `nginx.conf.template` ; l'image remplace `${S3_URL_PUBLIQUE}`
+  au démarrage et l'ajoute à `img-src`, `media-src` et `connect-src`, et à rien
+  d'autre (commit `8264681`).
+- **Non-régression** : à ajouter au parcours de recette sur le profil `app`
+  (M10, déploiement) ; en attendant, revue du modèle à chaque PR.
+- **Statut** : corrigée.
