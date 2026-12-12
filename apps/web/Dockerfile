@@ -16,6 +16,11 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 RUN pnpm --filter @avant-premiere/web exec vite build
 
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS execution
+# L'image publiée suit l'Alpine de sa sortie : paquets système mis à jour au
+# build pour ne pas livrer de vulnérabilités déjà corrigées (Trivy).
+USER root
+RUN apk upgrade --no-cache
+USER 101
 # envsubst ne remplace que S3_URL_PUBLIQUE : les variables de nginx ($uri…) restent.
 ENV NGINX_ENVSUBST_FILTER=^S3_URL_PUBLIQUE$ \
     S3_URL_PUBLIQUE=http://localhost:9000
