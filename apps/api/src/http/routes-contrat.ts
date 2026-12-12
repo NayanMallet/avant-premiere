@@ -34,6 +34,7 @@ export function routeDuContrat(
       ...(operation.corps === undefined ? {} : { body: operation.corps }),
       ...(operation.parametres === undefined ? {} : { params: operation.parametres }),
       ...(operation.requete === undefined ? {} : { querystring: operation.requete }),
+      ...(operation.entetes === undefined ? {} : { headers: operation.entetes }),
       response: operation.reponses,
     },
     ...(operation.listesRequete.length === 0

@@ -133,13 +133,13 @@ la revue de code de chaque PR vérifie qu'aucun client HTTP n'est ajouté, et
 | osv-scanner (toutes les dépendances)           | Workflow Sécurité | Rapport             |
 | CodeQL `security-extended`                     | Workflow Sécurité | Alertes GitHub      |
 | Trivy (images, HIGH et CRITICAL corrigibles)   | Job `images`      | Bloquant            |
-| Dependabot (npm, actions, images)              | Chaque semaine    | PR                  |
+| Renovate (npm, actions, images, alertes)       | Chaque semaine    | PR                  |
 
 Résultat au 11 décembre 2026 : aucun secret dans 338 commits ; une
 vulnérabilité de production (uuid < 11.1.1, GHSA-w5hq-g745-h8pq, corrigée par
 une surcharge) ; six alertes modérées dans des outils de développement jamais
 livrés (esbuild sous drizzle-kit, glob et minimatch sous testcontainers et
-js-beautify), suivies par Dependabot.
+js-beautify), suivies par Renovate (`vulnerabilityAlerts`).
 
 ## Limites connues
 

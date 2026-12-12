@@ -52,7 +52,7 @@ jobs:
           node-version-file: .nvmrc
 
       # Bloquant pour ce qui part en production ; les outils de développement
-      # sont suivis par osv-scanner ci-dessous et par Dependabot.
+      # sont suivis par osv-scanner ci-dessous et par Renovate.
       - name: Dépendances de production sans vulnérabilité connue
         run: pnpm audit --prod
 

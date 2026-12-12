@@ -180,6 +180,16 @@ Fichiers de test : `api/…` = `apps/api/test/`, `core/…` = `packages/core/src
 | RPF-03 | P    | Statistiques relues avec l'ETag de la réponse précédente       | 304 sans corps, même ETag ; 200 si l'ETag est périmé                 | `api/projets.test.ts`                        |
 | RPF-04 | P    | Bibliothèque et suivi d'un proche avec des milliers d'écoutes  | Parcours d'index, pas de lecture séquentielle (EXPLAIN)              | Migration 0012, `docs/performance/README.md` |
 
+## Exploitation et démonstration (M10)
+
+| #     | Type | Scénario                                                                                       | Résultat attendu                                                                                                          | Couvert par                               |
+| ----- | ---- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| RE-01 | I    | Sauvegarde de la base (`pg_dump`) puis restauration dans une base neuve                        | Mêmes données (666 sons de part et d'autre le 11 déc. 2026)                                                               | Manuel, `docs/exploitation/README.md` § 7 |
+| RE-02 | I    | Copie du bucket S3 vers un dossier local (`aws s3 sync`)                                       | Tous les objets copiés, aucune erreur (700 objets, 136 Mo le 11 déc. 2026)                                                | Manuel, même section                      |
+| RE-03 | S    | L'API démarre en production sans `CLE_CHIFFREMENT_JETONS`, ou avec `API_LIMITES_DEBIT=fuzzing` | Refus de démarrer, message qui nomme la variable                                                                          | `api/config.test.ts`                      |
+| RE-04 | I    | `pnpm demo` sur une base vide, worker lancé                                                    | Artiste, 6 sons prêts, Mix 2, EP, album, sondage, 2 liens, 5 proches avec écoutes, commentaires et votes ; liens affichés | Manuel (avant chaque répétition)          |
+| RE-05 | F    | Répétition chronométrée de la démonstration                                                    | Scénario tenu en 12 minutes, sans panne non couverte par le plan de repli                                                 | `docs/pilotage/repetition-demo.md`        |
+
 ## Rejouer la recette
 
 ```sh
@@ -188,6 +198,7 @@ pnpm --filter @avant-premiere/infra test:integration    # PostgreSQL, RustFS, ff
 pnpm --filter @avant-premiere/e2e e2e                   # parcours et accessibilité
 pnpm fuzz        # fuzzing du contrat (API lancée avec API_LIMITES_DEBIT=fuzzing)
 pnpm charge      # charge k6 (même API, worker lancé ; k6 installé à part)
+pnpm demo        # données de démonstration (worker lancé)
 ```
 
 Le résultat de chaque exécution est visible dans la CI de la PR du jalon ; un

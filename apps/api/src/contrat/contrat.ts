@@ -14,6 +14,8 @@ export interface SchemasOperation {
   readonly parametres?: SchemaJson;
   /** Paramètres de requête (`?page`, `?tri`…) : un paramètre inconnu est refusé (422). */
   readonly requete?: SchemaJson;
+  /** En-têtes décrits par le contrat (`If-None-Match`…), noms en minuscules ; les autres passent. */
+  readonly entetes?: SchemaJson;
   /** Paramètres de requête en liste `a,b` (style form, explode false), à découper avant validation. */
   readonly listesRequete: readonly string[];
   /** Schéma du corps de chaque réponse 2xx qui en a un. */
@@ -96,6 +98,16 @@ function schemaRequete(parametres: readonly Parametre[] | undefined): SchemaJson
   };
 }
 
+function schemaEntetes(parametres: readonly Parametre[] | undefined): SchemaJson | undefined {
+  const entetes = (parametres ?? []).filter((parametre) => parametre.in === "header");
+  if (entetes.length === 0) return undefined;
+  return {
+    type: "object",
+    required: entetes.filter((p) => p.required === true).map((p) => p.name.toLowerCase()),
+    properties: Object.fromEntries(entetes.map((p) => [p.name.toLowerCase(), p.schema])),
+  };
+}
+
 function schemasReponses(operation: Operation): Record<string, SchemaJson> {
   return Object.fromEntries(
     Object.entries(operation.responses)
@@ -139,6 +151,7 @@ export function chargerContrat(
           schemaParametres([...parametresCommuns, ...(operation.parameters ?? [])]),
         ),
         ...definiSi("requete", schemaRequete(operation.parameters)),
+        ...definiSi("entetes", schemaEntetes(operation.parameters)),
         listesRequete: listesRequete(operation.parameters),
         reponses: schemasReponses(operation),
         version: brute["x-version"],
