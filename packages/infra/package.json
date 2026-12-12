@@ -23,7 +23,7 @@
     "@aws-sdk/s3-request-presigner": "3.1187.0",
     "@node-rs/argon2": "2.2.2",
     "drizzle-orm": "0.45.4",
-    "nodemailer": "10.6.4",
+    "nodemailer": "10.6.5",
     "pg": "8.23.1",
     "pg-boss": "12.41.0",
     "typeid-js": "1.2.0",
