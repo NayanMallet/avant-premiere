@@ -21,7 +21,11 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 
 FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS execution
 # ffprobe lit la durée d'un fichier audio dès sa réception (R5).
-RUN apk add --no-cache ffmpeg
+# npm et ses dépendances (tar…) ne servent qu'à installer : retirés de l'image
+# exécutée, ils n'y laissent pas de vulnérabilités (Trivy).
+RUN apk add --no-cache ffmpeg \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=dependances --chown=node:node /app /app
