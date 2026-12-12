@@ -14,7 +14,7 @@
   "dependencies": {
     "@avant-premiere/core": "workspace:*",
     "@avant-premiere/infra": "workspace:*",
-    "pino": "10.3.1",
+    "pino": "10.4.0",
     "tsx": "4.23.15",
     "zod": "4.6.7"
   },
