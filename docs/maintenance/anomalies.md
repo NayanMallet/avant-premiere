@@ -286,3 +286,20 @@ sequence for encoding "UTF8": 0x00`).
 - **Non-régression** : à ajouter au parcours de recette sur le profil `app`
   (M10, déploiement) ; en attendant, revue du modèle à chaque PR.
 - **Statut** : corrigée.
+
+### A-015 : un en-tête If-None-Match hors contrat est accepté
+
+- **Détectée** le 12 décembre 2026 (M9) par le job CI `fuzzing` de la PR 24
+  (`ST201 Schema-violating request accepted`).
+- **Reproduire** : `GET /v1/projets/{id}/classement?critere=global` avec
+  `If-None-Match: "a<tabulation>b"` (ou plus de 100 caractères).
+- **Attendu / obtenu** : 422 `filtre-invalide` ; obtenu 200.
+- **Cause** : l'API validait les paramètres de chemin et de requête tirés
+  du contrat, pas ses en-têtes ; `If-None-Match` est le premier en-tête
+  décrit (écart M9a).
+- **Gravité** : mineure (aucune donnée exposée ; écart au contrat).
+- **Correctif** : les en-têtes du contrat sont validés comme les autres
+  paramètres, et refusés en 422 `filtre-invalide` (`apps/api/src/contrat/contrat.ts`,
+  `apps/api/src/http/problemes.ts`).
+- **Non-régression** : `apps/api/test/projets.test.ts`, campagne de fuzzing.
+- **Statut** : corrigée.

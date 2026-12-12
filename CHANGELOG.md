@@ -194,6 +194,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **comptes** : Sessions, liens de connexion et confirmations périmés effacés chaque nuit
 - **contrat** : 304 et If-None-Match sur les statistiques (lignes 51, 52, 75, 76)
 - **statistiques** : 304 Not Modified quand l'ETag correspond encore
+- **deploy** : Données de démonstration semées par l'API
 
 ### Corrections
 
@@ -327,6 +328,13 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - CHANGELOG à jour
 - **adr** : 0031 charge mesurée avec k6, budgets bloquants en CI
 - Budgets et résultats de performance, écart M9a, recette RPF
+- CHANGELOG à jour
+- Commandes fuzz, charge et demo dans le README
+- **deploy** : Manuel d'exploitation
+- Scénario de répétition de la démonstration
+- **adr** : 0032 supervision par une sonde externe
+- **deploy** : Supervision et recette d'exploitation
+- Matrice des compétences après M10 (exploitation, supervision, démo)
 
 ### Tests
 
@@ -366,6 +374,8 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Job de fuzzing du contrat
 - Analyses de sécurité (gitleaks, pnpm audit, osv-scanner, CodeQL, Trivy)
 - Job de charge réduite (k6, 200 auditeurs)
+- Sonde de supervision qui ouvre des incidents
+- Renovate seul pour les mises à jour de dépendances
 
 ### Maintenance
 
@@ -379,4 +389,8 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **deploy** : SMTP et adresse web pour le worker
 - **tooling** : Seuils de couverture relevés pour le front et le worker
 - **tooling** : K6 sans rapport d'usage anonyme
+- **tooling** : Graine de charge ignorée à la racine
+- **tooling** : Knip connaît le scénario k6
+- **deploy** : Journaux tournants pour l'api, le worker et le web
+- **tooling** : Modèle d'issue « Anomalie »
 

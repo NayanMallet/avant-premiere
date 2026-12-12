@@ -1,0 +1,79 @@
+# Supervision de l'instance déployée (C4.1.2, docs/exploitation/supervision.md).
+# Toutes les 10 minutes, interroge /v1/sante/pret ; après deux échecs de suite,
+# ouvre une issue « incident » (GitHub prévient par e-mail les personnes qui
+# suivent le dépôt), et la ferme au retour à la normale. Sans la variable
+# SUPERVISION_URL (Settings > Variables), le job ne fait rien.
+name: Supervision
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: supervision
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  sonde:
+    name: sonde /v1/sante/pret
+    if: vars.SUPERVISION_URL != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      URL: ${{ vars.SUPERVISION_URL }}
+      DEPOT: ${{ github.repository }}
+    steps:
+      - name: Interroger la sonde (deux essais, 30 s d'écart)
+        id: sonde
+        run: |
+          for essai in 1 2; do
+            code=$(curl -s -o reponse.json -w '%{http_code} %{time_total}' --max-time 10 "$URL/v1/sante/pret" || true)
+            echo "Essai $essai : $code"
+            set -- $code
+            if [ "$1" = 200 ] && awk "BEGIN { exit !($2 < 2) }"; then
+              echo "etat=ok" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            [ "$essai" = 1 ] && sleep 30
+          done
+          echo "etat=panne" >> "$GITHUB_OUTPUT"
+          echo "code=$1" >> "$GITHUB_OUTPUT"
+          echo "duree=$2" >> "$GITHUB_OUTPUT"
+          head -c 500 reponse.json > extrait.txt 2>/dev/null || true
+
+      - name: Ouvrir une issue « incident »
+        if: steps.sonde.outputs.etat == 'panne'
+        run: |
+          ouverte=$(gh api "repos/$DEPOT/issues?labels=incident&state=open&per_page=1" --jq '.[0].number // empty')
+          if [ -n "$ouverte" ]; then
+            gh api "repos/$DEPOT/issues/$ouverte/comments" -f body="Toujours en panne : HTTP ${{ steps.sonde.outputs.code }} en ${{ steps.sonde.outputs.duree }} s."
+          else
+            {
+              echo "La sonde \`/v1/sante/pret\` a échoué deux fois de suite."
+              echo
+              echo "- Statut HTTP : ${{ steps.sonde.outputs.code }} (000 : pas de réponse)"
+              echo "- Durée : ${{ steps.sonde.outputs.duree }} s (seuil : 2 s)"
+              echo
+              echo '```'
+              cat extrait.txt 2>/dev/null || true
+              echo
+              echo '```'
+              echo
+              echo "Marche à suivre : docs/exploitation/README.md, section Incidents."
+            } > corps.md
+            gh api "repos/$DEPOT/issues" -f title="Incident : l'instance ne répond plus" -F body=@corps.md -f "labels[]=incident"
+          fi
+
+      - name: Fermer l'incident au retour à la normale
+        if: steps.sonde.outputs.etat == 'ok'
+        run: |
+          for numero in $(gh api "repos/$DEPOT/issues?labels=incident&state=open" --jq '.[].number'); do
+            gh api "repos/$DEPOT/issues/$numero/comments" -f body="Rétabli : la sonde répond de nouveau en moins de 2 s."
+            gh api -X PATCH "repos/$DEPOT/issues/$numero" -f state=closed -f state_reason=completed
+          done
