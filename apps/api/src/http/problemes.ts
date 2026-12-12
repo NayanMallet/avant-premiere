@@ -143,7 +143,8 @@ function depuisErreurFastify(erreur: FastifyError): ProblemeAEnvoyer | undefined
         detail: "Cette ressource n'existe pas ou n'est pas accessible.",
       };
     }
-    if (erreur.validationContext === "querystring") {
+    // Un en-tête du contrat (If-None-Match) est un paramètre comme ceux de la requête.
+    if (erreur.validationContext === "querystring" || erreur.validationContext === "headers") {
       return { slug: "filtre-invalide", detail: parametresRefuses(erreur.validation) };
     }
     const champs = traduireErreursValidation(erreur.validation);

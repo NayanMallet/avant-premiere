@@ -257,6 +257,20 @@ describe("statistiques (lignes 51, 52, 75, 76)", () => {
       422,
       await requete("GET", `/v1/projets/${id}/classement?critere=ecoute`),
     );
+    // L'en-tête suit le contrat : au plus 100 caractères, sans caractère de contrôle (fuzzing).
+    for (const invalide of ["x".repeat(101), '"a\tb"']) {
+      const refuse = attendu(
+        "lireClassement",
+        422,
+        await requete("GET", `/v1/projets/${id}/classement?critere=votes`, {
+          entetes: { "if-none-match": invalide },
+        }),
+      );
+      expect(refuse.json()).toMatchObject({
+        type: expect.stringContaining("filtre-invalide") as unknown,
+        detail: "Paramètre refusé : if-none-match.",
+      });
+    }
 
     const stats = attendu(
       "lireStatistiquesProjet",
