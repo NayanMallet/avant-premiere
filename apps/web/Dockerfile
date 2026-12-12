@@ -15,7 +15,7 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 # Le typage est vérifié en CI (vue-tsc) ; ici, seulement le bundle.
 RUN pnpm --filter @avant-premiere/web exec vite build
 
-FROM nginxinc/nginx-unprivileged:1.29-alpine AS execution
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS execution
 # L'image publiée suit l'Alpine de sa sortie : paquets système mis à jour au
 # build pour ne pas livrer de vulnérabilités déjà corrigées (Trivy).
 USER root
