@@ -3,6 +3,7 @@ import { computed, ref, watchEffect } from "vue";
 
 export type Theme = "sombre" | "clair";
 
+/** Lue aussi par public/theme.js, avant le premier rendu. */
 const CLE_STOCKAGE = "avp-theme";
 
 function themeEnregistre(): Theme {
