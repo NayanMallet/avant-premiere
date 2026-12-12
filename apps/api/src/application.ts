@@ -32,7 +32,13 @@ import type { CasDUsage, Sondes } from "./cas-d-usage.js";
 import type { SchemasOperation } from "./contrat/contrat.js";
 import type { IdOperation } from "./contrat/types.js";
 import type { ContexteRoutes, Limite, RegistreMethodes } from "./http/contexte.js";
-import type { FastifyInstance, FastifyServerOptions } from "fastify";
+import type {
+  FastifyError,
+  FastifyInstance,
+  FastifyReply,
+  FastifyRequest,
+  FastifyServerOptions,
+} from "fastify";
 
 const PREFIXE_VERSION = "/v1";
 /** Un corps JSON de l'API tient en quelques kilo-octets (OWASP API4). */
@@ -65,6 +71,15 @@ export const LIMITES_PAR_DEFAUT: LimitesDebit = {
     // Ligne 17 lance un travail lourd (lecture de tout le compte, archive, e-mail).
     demanderExport: { max: 3, fenetreMs: 60 * 60_000 },
   },
+};
+
+/**
+ * Fuzzing du contrat (M7) : des milliers de requêtes par minute depuis une
+ * seule adresse ; les limites renforcées cacheraient tout le reste derrière des 429.
+ */
+export const LIMITES_FUZZING: LimitesDebit = {
+  globale: { max: 100_000, fenetreMs: 60_000 },
+  renforcees: {},
 };
 
 export interface OptionsApplication {
@@ -125,19 +140,16 @@ export async function construireApplication(options: OptionsApplication): Promis
     genReqId: () => randomUUID(),
     bodyLimit: TAILLE_CORPS_MAX_OCTETS,
     trustProxy: options.derriereProxy ?? false,
-    // Les chemins du contrat sont sensibles à la casse et sans barre finale.
-    routerOptions: { ignoreTrailingSlash: false, caseSensitive: true },
+    // Les chemins du contrat sont sensibles à la casse et sans barre finale. Un
+    // paramètre de chemin trop long est validé comme les autres (404), pas
+    // refusé d'un 414 absent du contrat (trouvé par le fuzzing, M7).
+    routerOptions: { ignoreTrailingSlash: false, caseSensitive: true, maxParamLength: 2048 },
   });
   application.setValidatorCompiler(compilateurValidation());
   // L'API ne lit que du JSON : un corps text/plain répond 415, il n'est pas lu.
   application.removeContentTypeParser("text/plain");
-  application.setErrorHandler(gererErreur);
-
-  await enregistrerPlugins(application, options);
-  enregistrerGardes(application, options.originesAutorisees);
-
   const registre: RegistreMethodes = new Map();
-  application.setNotFoundHandler((requete, reponse) => {
+  const horsRoute = (requete: FastifyRequest, reponse: FastifyReply): FastifyReply => {
     const chemin = cheminConnu(registre, requete.url.slice(PREFIXE_VERSION.length));
     if (requete.url.startsWith(PREFIXE_VERSION) && chemin !== undefined) {
       const permises = [...(registre.get(chemin) ?? [])].join(", ");
@@ -151,7 +163,19 @@ export async function construireApplication(options: OptionsApplication): Promis
       slug: "ressource-introuvable",
       detail: "Cette ressource n'existe pas ou n'est pas accessible.",
     });
-  });
+  };
+  application.setErrorHandler((erreur: FastifyError, requete, reponse) =>
+    // Une méthode qui porte un corps (QUERY…) sans Content-Type échoue avant le routage :
+    // sans route, c'est un 405 ou un 404 comme les autres méthodes (trouvé par le fuzzing, M7).
+    erreur.code === "FST_ERR_ROUTE_MISSING_CONTENT_TYPE"
+      ? horsRoute(requete, reponse)
+      : gererErreur(erreur, requete, reponse),
+  );
+
+  await enregistrerPlugins(application, options);
+  enregistrerGardes(application, options.originesAutorisees);
+
+  application.setNotFoundHandler(horsRoute);
 
   await application.register(
     (version, _options, termine) => {

@@ -75,6 +75,34 @@ describe("POST /v1/comptes (ligne 1)", () => {
     verifierContrat("creerCompte", reponse);
   });
 
+  it("422 : un nom de champ envoyé ne revient jamais avec un caractère de contrôle (M7)", async () => {
+    const reponse = await inscrire({ ...ARTISTE, role: "artiste", "a\u0001/b~": 1 });
+
+    expect(reponse.statusCode).toBe(422);
+    const [erreur] = reponse.json<{ errors: { pointer: string }[] }>().errors;
+    expect(erreur?.pointer).toBe("#/a%01~1b~0");
+    verifierContrat("creerCompte", reponse);
+  });
+
+  it("422 : un texte qui porte le caractère nul est refusé, pas un 500 de PostgreSQL (M7)", async () => {
+    const reponse = await inscrire({ ...ARTISTE, role: "artiste", prenom: "Ma\u0000x" });
+
+    expect(reponse.statusCode).toBe(422);
+    expect(reponse.json()).toMatchObject({ errors: [{ pointer: "#/prenom" }] });
+    verifierContrat("creerCompte", reponse);
+  });
+
+  it("422 : au plus 50 erreurs, comme le contrat (M7)", async () => {
+    const champs = Object.fromEntries(
+      Array.from({ length: 80 }, (_, index) => [`champ${String(index)}`, 1]),
+    );
+    const reponse = await inscrire({ ...ARTISTE, role: "artiste", ...champs });
+
+    expect(reponse.statusCode).toBe(422);
+    expect(reponse.json<{ errors: unknown[] }>().errors).toHaveLength(50);
+    verifierContrat("creerCompte", reponse);
+  });
+
   it("422 valeurs-invalides : un champ hors contrat est refusé, pas ignoré (API3)", async () => {
     const reponse = await inscrire({ ...ARTISTE, role: "artiste", estAdmin: true });
 

@@ -1,0 +1,54 @@
+# Fuzzing du contrat (M7, ADR 0029) : Schemathesis génère des requêtes à
+# partir de dist/openapi.yaml (les 79 opérations V1) et vérifie que l'API ne
+# répond jamais 500 et respecte le contrat. Lancé par ./fuzzer.sh.
+
+# Une requête qui porte une Origin autorisée, comme le navigateur (garde CSRF).
+headers = { Origin = "${FUZZ_ORIGINE}" }
+
+# Les images de profil (5 Mo au plus) : Hypothesis écarte trop de chaînes
+# binaires générées pour tenir sous maxLength, ce n'est pas un défaut de l'API.
+suppress-health-check = ["filter_too_much"]
+
+[parameters]
+# La session d'un artiste ouverte par fuzzer.sh : Schemathesis l'envoie, et
+# la retire pour vérifier qu'une opération privée la refuse.
+"cookie.session" = "${FUZZ_SESSION}"
+
+[checks.positive_data_acceptance]
+# 422 : règles métier que le schéma ne peut pas dire (depuis ≤ jusqu_a, pas de
+# mot de passe pour un auditeur, au moins un son retenu, pas de doublon).
+# 415 : un fichier audio ou une image est vérifié par sa signature binaire,
+# que le schéma (format: binary) ne peut pas dire.
+expected-statuses = ["2xx", "401", "403", "404", "409", "415", "422", "429"]
+
+# ignored_auth est écarté par fuzzer.sh (--exclude-checks) : une ressource
+# privée répond 404 à un anonyme, jamais 401 ni 403 quand la ligne du contrat
+# n'en a pas (écarts, § 10) ; les tests d'API le vérifient.
+
+[[operations]]
+# Fermer la session ou supprimer le compte couperait le reste de la campagne ;
+# changer le mot de passe aussi. Ces trois opérations ont leurs tests d'API.
+include-operation-id = ["fermerSession", "demanderSuppressionCompte", "changerMotDePasse"]
+enabled = false
+
+# Des ressources réelles, créées par fuzzer.sh : sans elles, les opérations sur
+# un identifiant répondent presque toujours 404 et le fuzzing reste en surface.
+# DELETE garde des identifiants générés, pour que la graine survive à la campagne.
+[[operations]]
+include-path-regex = "^/sons/\\{id\\}"
+exclude-method = "DELETE"
+parameters = { "path.id" = "${FUZZ_SON}" }
+
+[[operations]]
+include-path-regex = "^/versions/\\{id\\}"
+exclude-method = "DELETE"
+parameters = { "path.id" = "${FUZZ_VERSION}" }
+
+[[operations]]
+include-path-regex = "^/projets/\\{id\\}"
+exclude-method = "DELETE"
+parameters = { "path.id" = "${FUZZ_PROJET}" }
+
+[[operations]]
+include-path-regex = "^/artistes/\\{slug\\}"
+parameters = { "path.slug" = "${FUZZ_SLUG}" }

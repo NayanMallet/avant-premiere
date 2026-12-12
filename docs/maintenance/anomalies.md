@@ -188,3 +188,82 @@
   arrête le serveur sous des connexions au repos ; reproduit l'erreur avant le
   correctif, vert après.
 - **Statut** : corrigée.
+
+### A-008 : QUERY sans Content-Type répond 500
+
+- **Détectée** le 11 décembre 2026 (jalon M7) par le fuzzing du contrat
+  (Schemathesis, contrôle `unsupported_method`).
+- **Reproduire** : `curl -X QUERY http://localhost:3000/v1/sante`.
+- **Attendu / obtenu** : 405 avec `Allow` ; obtenu 500.
+- **Cause** : Fastify exige un Content-Type pour une méthode qui porte un
+  corps et lève `FST_ERR_ROUTE_MISSING_CONTENT_TYPE` avant le routage ; le
+  gestionnaire d'erreurs n'en faisait rien de particulier.
+- **Gravité** : mineure (aucune donnée exposée, mais un 500 hors contrat).
+- **Correctif** : cette erreur suit le même chemin qu'une route absente, 405
+  ou 404 (commit `1d0c856`).
+- **Non-régression** : `apps/api/test/http.test.ts`, campagne de fuzzing.
+- **Statut** : corrigée.
+
+### A-009 : caractères de contrôle recopiés dans une erreur 422
+
+- **Détectée** le 11 décembre 2026 (M7) par le fuzzing (`response_schema_conformance`).
+- **Reproduire** : `POST /v1/comptes` avec un champ nommé `"a\u0001/b"`, ou
+  `GET /v1/artistes/x?%01x=1`.
+- **Attendu / obtenu** : un pointeur et un détail conformes au contrat ;
+  obtenus le caractère `U+0001` tel quel, et un détail sans limite de longueur.
+- **Cause** : le nom du champ envoyé par le client était recopié brut.
+- **Gravité** : mineure (risque d'injection dans un journal ou un affichage).
+- **Correctif** : pointeur en fragment d'URI (RFC 6901, § 6) coupé à 200
+  caractères ; au plus 5 noms cités, 40 caractères chacun (commit `dfe918f`).
+- **Non-régression** : `apps/api/test/comptes.test.ts`, `artistes.test.ts`.
+- **Statut** : corrigée.
+
+### A-010 : un paramètre de chemin démesuré répond 414
+
+- **Détectée** le 11 décembre 2026 (M7) par le fuzzing (`status_code_conformance`).
+- **Reproduire** : `GET /v1/sons/` suivi de 200 caractères.
+- **Attendu / obtenu** : 404 (identifiant inconnu) ; obtenu 414, absent du contrat.
+- **Cause** : `maxParamLength` de Fastify vaut 100 par défaut.
+- **Gravité** : cosmétique.
+- **Correctif** : `maxParamLength: 2048`, la validation du contrat juge le
+  paramètre comme les autres (commit `5a96261`).
+- **Non-régression** : `apps/api/test/http.test.ts`.
+- **Statut** : corrigée.
+
+### A-011 : statistiques d'un son sans session : 401 hors contrat
+
+- **Détectée** le 11 décembre 2026 (M7) par le fuzzing (`status_code_conformance`).
+- **Reproduire** : `GET /v1/sons/{id}/statistiques` et `/comparaison` sans cookie.
+- **Attendu / obtenu** : 404 (lignes 75 et 76 sans 401, règle « 404 jamais
+  403 ») ; obtenu 401, qui confirme en plus l'existence de la route privée.
+- **Cause** : `exigerArtiste` passait avant la recherche du son.
+- **Gravité** : mineure.
+- **Correctif** : sans compte, la ressource est introuvable ; la comparaison
+  ne vérifie plus que la propriété du son (commit `acdfb17`).
+- **Non-régression** : `packages/core/src/application/statistiques/statistiques.test.ts`.
+- **Statut** : corrigée.
+
+### A-012 : plus de 50 erreurs de champ dans un 422
+
+- **Détectée** le 11 décembre 2026 (M7) par le fuzzing (`response_schema_conformance`).
+- **Reproduire** : `POST /v1/comptes` avec 80 champs inconnus.
+- **Attendu / obtenu** : `errors` limité à 50 (`maxItems` du contrat) ; obtenu 80.
+- **Gravité** : cosmétique (réponse hors schéma, gonflée par le client).
+- **Correctif** : les 50 premières erreurs (commit `40fc5dc`).
+- **Non-régression** : `apps/api/test/comptes.test.ts`.
+- **Statut** : corrigée.
+
+### A-013 : un texte avec le caractère nul répond 500
+
+- **Détectée** le 11 décembre 2026 (M7) par le fuzzing (`not_a_server_error`).
+- **Reproduire** : `POST /v1/sons` avec `"tags": ["a\u0000b"]`.
+- **Attendu / obtenu** : 422 sur le champ ; obtenu 500 (`invalid byte
+sequence for encoding "UTF8": 0x00`).
+- **Cause** : PostgreSQL refuse U+0000 dans un `text`, que JSON et le
+  contrat autorisent.
+- **Gravité** : majeure (un client peut provoquer des erreurs serveur en
+  série sur toutes les écritures de texte).
+- **Correctif** : le validateur du contrat refuse U+0000 dans tout corps,
+  paramètre ou requête, avec une erreur sur le champ (commit `ce0cc5e`).
+- **Non-régression** : `apps/api/test/comptes.test.ts`, campagne de fuzzing.
+- **Statut** : corrigée.

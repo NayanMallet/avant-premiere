@@ -64,4 +64,19 @@ describe("configuration", () => {
       /CLE_CHIFFREMENT_JETONS/u,
     );
   });
+
+  it("lève les limites de débit pour le fuzzing, jamais en production (ADR 0029)", () => {
+    expect(lireConfig(ENVIRONNEMENT).limitesDebit).toBe("normales");
+    expect(lireConfig({ ...ENVIRONNEMENT, API_LIMITES_DEBIT: "fuzzing" }).limitesDebit).toBe(
+      "fuzzing",
+    );
+    expect(() =>
+      lireConfig({
+        ...ENVIRONNEMENT,
+        NODE_ENV: "production",
+        CLE_CHIFFREMENT_JETONS: Buffer.alloc(32, 1).toString("base64"),
+        API_LIMITES_DEBIT: "fuzzing",
+      }),
+    ).toThrow(/API_LIMITES_DEBIT/u);
+  });
 });

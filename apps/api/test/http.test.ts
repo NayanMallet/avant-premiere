@@ -97,6 +97,24 @@ describe("chemins et méthodes", () => {
     expect(problemeDe(reponse).type).toBe(TYPE("methode-non-autorisee"));
   });
 
+  it("405 aussi pour QUERY sans Content-Type, qui échoue avant le routage (M7)", async () => {
+    const { application } = await creerApi();
+
+    const connu = await application.inject({ method: "QUERY", url: "/v1/sante" });
+    expect(connu.statusCode).toBe(405);
+    expect(connu.headers.allow).toBe("GET");
+    const inconnu = await application.inject({ method: "QUERY", url: "/v1/nulle-part" });
+    expect(inconnu.statusCode).toBe(404);
+  });
+
+  it("404 pour un paramètre de chemin démesuré, pas de 414 hors contrat (M7)", async () => {
+    const { application } = await creerApi();
+
+    const reponse = await application.inject({ method: "GET", url: `/v1/sons/${"s".repeat(300)}` });
+    expect(reponse.statusCode).toBe(404);
+    expect(problemeDe(reponse).type).toBe(TYPE("ressource-introuvable"));
+  });
+
   it("chaque erreur porte l'identifiant de la requête dans instance", async () => {
     const { application } = await creerApi();
 

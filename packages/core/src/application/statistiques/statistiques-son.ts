@@ -59,6 +59,9 @@ export class LireStatistiquesSon {
     filtres: FiltresStatistiques,
   ): Promise<StatistiquesSon> {
     const { sons, versions, statistiques } = this.dependances;
+    // Ligne 70 sans 401 : sans session, la ressource privée n'existe pas (404) ;
+    // un auditeur connecté reçoit le 403 du contrat (trouvé par le fuzzing, M7).
+    if (identite.compte === null) throw new RessourceIntrouvable();
     exigerArtiste(identite, "Les statistiques sont réservées à l'artiste.");
     const son = await sonDuProprietaire(sons, identite, id);
     verifierPeriode(filtres);

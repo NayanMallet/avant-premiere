@@ -151,12 +151,22 @@ Fichiers de test : `api/…` = `apps/api/test/`, `core/…` = `packages/core/src
 | RM-19 | F    | Écrans 9 et 10 en plein écran                                                                | Pas de menu, ✕ ramène à la page d’origine ; écoute comparée des versions ; EP : bibliothèque cherchable et filtrée, ajout, ordre, visibilité en cartes, enregistrement en bas                          | `web/sons.test.ts`, `web/projets.test.ts`, `e2e/sons.spec.ts`, `e2e/projets.spec.ts`                         |
 | RM-20 | F    | Un proche clique le nom de l’artiste dans son partage                                        | Page publique avec « Partagé avec toi » (titre du lien, date) et « Écouter » qui ramène au lien ; sons publiés jouables ; jeton absent de l’adresse ; `null` pour un jeton coupé ou d’un autre artiste | `core/artistes.test.ts`, `api/artistes.test.ts`, `web/profil.test.ts`, `e2e/partage.spec.ts`                 |
 
+## Durcissement des tests (M7)
+
+| #     | Type | Scénario                                                                                   | Résultat attendu                                                                                    | Couvert par                                                       |
+| ----- | ---- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| RT-01 | S    | Campagne Schemathesis sur les 79 opérations V1 (exemples, couverture, fuzzing)             | 0 erreur serveur, chaque réponse conforme au contrat (statut, schéma, en-têtes) ; environ 6 000 cas | `tests/fuzz/fuzzer.sh`, job CI `fuzzing`                          |
+| RT-02 | S    | `API_LIMITES_DEBIT=fuzzing` avec `NODE_ENV=production`                                     | Démarrage refusé                                                                                    | `api/config.test.ts`                                              |
+| RT-03 | S    | Caractère nul, caractères de contrôle, 80 champs inconnus, chemin de 200 caractères, QUERY | 422 sur le champ, pointeur encodé, 50 erreurs au plus, 404, 405 : jamais 500 ni 414                 | `api/comptes.test.ts`, `api/artistes.test.ts`, `api/http.test.ts` |
+| RT-04 | S    | Statistiques et comparaison d'un son sans session                                          | 404, comme un son inconnu                                                                           | `core/statistiques.test.ts`                                       |
+
 ## Rejouer la recette
 
 ```sh
 pnpm test                                               # unitaires et API
 pnpm --filter @avant-premiere/infra test:integration    # PostgreSQL, RustFS, ffmpeg réels
 pnpm --filter @avant-premiere/e2e e2e                   # parcours et accessibilité
+pnpm fuzz        # fuzzing du contrat (API lancée avec API_LIMITES_DEBIT=fuzzing)
 ```
 
 Le résultat de chaque exécution est visible dans la CI de la PR du jalon ; un

@@ -188,6 +188,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **artistes** : Page vue par un invité et sons publics écoutables
 - **api** : ?jeton= sur GET /artistes/{slug} et ecouteUrl des sons publics
 - **artistes** : Vue invitée de l'écran 11 et écoute des sons publics
+- **api** : Limites de débit levées pour le fuzzing, refusées en production
 
 ### Corrections
 
@@ -210,6 +211,13 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **web** : Ouvrir chaque page en haut
 - **ecoutes** : Ne reconnaître un invité que sur son propre lien
 - **web** : Type PisteStudio interne au store du lecteur
+- **api** : Pointeurs et détails d'erreur sans caractère de contrôle
+- **api** : QUERY sans Content-Type répond 405 ou 404, plus 500
+- **api** : Un paramètre de chemin démesuré répond 404, plus 414
+- **statistiques** : Sans session, statistiques et comparaison d'un son répondent 404
+- **api** : Au plus 50 erreurs de champ par réponse 422
+- **contrat** : 422 filtre-invalide aux lignes 23 et 60
+- **api** : Un texte avec le caractère nul répond 422, plus 500
 
 ### Remaniements
 
@@ -297,6 +305,9 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Journal des modifications à jour
 - **adr** : Vue invitée de la page artiste et sons publics (0028)
 - Écarts M7f et M7g, audit des écrans 5, 9, 10 et 11, recette RM-18 à RM-20
+- CHANGELOG à jour
+- **adr** : 0029 stratégie de tests et fuzzing du contrat
+- Anomalies A-008 à A-013, écart M7h, recette RT-01 à RT-04, matrice
 
 ### Tests
 
@@ -322,6 +333,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - **projets** : En e2e, l'accueil d'un studio vide propose trois premiers pas
 - **projets** : En e2e, le bouton Pause du lecteur se distingue du mini-lecteur
 - **sons** : En e2e, quitter l'écran plein par ✕ avant le menu du studio
+- **api** : Campagne de fuzzing du contrat avec Schemathesis
 
 ### Intégration continue
 
@@ -330,6 +342,7 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Lancer les tests d'intégration et construire les images
 - Tester la chaîne audio avec ffmpeg et construire l'image du worker
 - Lancer les parcours Playwright et la passe d'accessibilité
+- Job de fuzzing du contrat
 
 ### Maintenance
 
@@ -341,4 +354,5 @@ Toutes les évolutions notables d'Avant-première, générées depuis l'historiq
 - Réunir les vérifications dans pnpm verify
 - **deploy** : Poser le docker compose de développement
 - **deploy** : SMTP et adresse web pour le worker
+- **tooling** : Seuils de couverture relevés pour le front et le worker
 

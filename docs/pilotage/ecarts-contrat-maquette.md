@@ -141,6 +141,7 @@ test de conformité.
 | M7e | Nayan : les liens désactivés, expirés ou épuisés restent dans la liste ; aucune opération ne les supprime.                                           | `DELETE /partages/{jeton}` (ligne 87, table v1.2) : suppression logique d'un lien inactif, 409 `partage-encore-valide` sinon ; écoutes, avis et 410 du proche conservés (ADR 0027).                       |
 | M7f | Écran 5 : nombre de commentaires par son et carte du sondage joint ; la ligne 57 ne les donne pas.                                                   | `SonPartage.commentaires` et `CibleSon.commentaires` (null si le lien ferme les commentaires), `PartageOuvert.sondage` (résumé du sondage joint ou null), obligatoires (table v1.2).                      |
 | M7g | Écran 11 : vue « invitée » ; Nayan veut aussi écouter les sons publics depuis la page de l'artiste, où l'on arrive par son nom dans un partage.      | `Artiste.partageAvecToi` (ligne 23 avec `?jeton=`, facultatif, null sans dire pourquoi, `private, no-store`) et `SonPublic.ecouteUrl` (ligne 24, URL signée, écoute non comptée) ; M6i résolu (ADR 0028). |
+| M7h | Fuzzing (M7) : les lignes 23 (`?jeton=`) et 60 (`?statut=`) valident leurs paramètres de requête, mais leur réponse 422 manquait au contrat.         | `422 filtre-invalide` ajouté aux lignes 23 et 60 (table v1.2, journal des versions).                                                                                                                      |
 
 ## 10. Cohérences vérifiées (pas d'écart)
 

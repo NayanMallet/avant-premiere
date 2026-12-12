@@ -34,5 +34,4 @@ Une décision acceptée ne se modifie pas : on en écrit une nouvelle qui la rem
 | [0026](0026-apercu-des-sons-dans-la-liste.md)                | L'aperçu des chiffres d'un son joint à la liste                        | accepté |
 | [0027](0027-suppression-logique-des-liens.md)                | Supprimer un lien de partage le masque, sans effacer ses écoutes       | accepté |
 | [0028](0028-vue-invitee-et-sons-publics.md)                  | La page d’un artiste vue par un invité, et ses sons publics écoutables | accepté |
-
-À venir avec les jalons suivants : stratégie de tests.
+| [0029](0029-strategie-de-tests-et-fuzzing.md)                | La stratégie de tests, et le contrat éprouvé par fuzzing               | accepté |

@@ -1,7 +1,7 @@
 import { FiltreInvalide } from "../../domain/erreurs.js";
 import { resumer } from "../../domain/statistiques/resume.js";
 import { trierVersions } from "../../domain/versions/version.js";
-import { exigerArtiste, sonDuProprietaire } from "../sons/acces.js";
+import { sonDuProprietaire } from "../sons/acces.js";
 
 import { dureeDe } from "./resumes.js";
 import { surLaVersion } from "./statistiques-son.js";
@@ -36,7 +36,7 @@ export class ComparerVersions {
     demandees: readonly IdVersion[] | null,
   ): Promise<readonly VersionComparee[]> {
     const { sons, versions, statistiques } = this.dependances;
-    exigerArtiste(identite, "Les statistiques sont réservées à l'artiste.");
+    // Ligne 76 sans 401 ni 403 : seul l'artiste du son le voit, les autres reçoivent 404 (M7).
     const son = await sonDuProprietaire(sons, identite, id);
     const toutes = trierVersions(await versions.listerDuSon(son.id), son.versionPrincipaleId);
     const choisies = demandees === null ? toutes.slice(0, VERSIONS_COMPAREES_MAX) : [];
