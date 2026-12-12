@@ -35,7 +35,7 @@ const suite = computed(() => {
     >
       <div class="absolute top-10 left-12"><AppLogo fond="sombre" class="h-10" /></div>
       <div class="absolute right-12 bottom-14 left-12 text-white">
-        <p class="m-0 text-[44px] leading-[50px] font-extrabold tracking-[-0.04em]">
+        <p class="m-0 font-display text-[44px] leading-[50px] font-extrabold tracking-[-0.04em]">
           Fais écouter tes sons avant tout le monde.
         </p>
         <p class="mt-3.5 mb-0 text-[17px] leading-[26px] text-white/85">

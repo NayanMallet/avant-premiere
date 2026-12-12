@@ -56,6 +56,18 @@
     outline-offset: 2px;
   }
 
+  /*
+   * Titres en Clash Display, resserrés : titres de pages, de sections, de
+   * cartes (sons, projets, versions). Une classe tracking-* posée sur un
+   * titre garde la main (couche utilities).
+   */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em; /* tracking-tight */
+  }
+
   ::placeholder {
     color: var(--muted-foreground);
     opacity: 1;
