@@ -1,0 +1,21 @@
+/*
+ * Satoshi et Clash Display (Indian Type Foundry, licence ITF Free Font
+ * License), servies par l'application : aucun appel à Fontshare depuis le
+ * navigateur (ADR 0033). Les fichiers variables couvrent toutes les graisses ;
+ * scripts/polices.sh les place dans public/polices/ (non versionné).
+ */
+@font-face {
+  font-family: "Satoshi";
+  src: url("/polices/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Clash Display";
+  src: url("/polices/ClashDisplay-Variable.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}

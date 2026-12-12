@@ -12,6 +12,8 @@ playwright-report/
 .schemathesis/
 tests/fuzz/rapports/
 tests/charge/graine.json
+# Polices Fontshare : servies par l'appli, pas redistribuables (apps/web/scripts/polices.sh)
+apps/web/public/polices/
 test-results/
 *.tsbuildinfo
 

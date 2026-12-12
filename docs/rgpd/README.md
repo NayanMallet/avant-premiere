@@ -20,14 +20,10 @@ Hébergement visé : Union européenne (choix arrêté au déploiement, M10).
 Aucune donnée n'est vendue ni transmise à un tiers ; sous-traitants : hébergeur,
 stockage S3, envoi d'e-mails (à nommer au déploiement).
 
-Polices : à chaque visite, le navigateur télécharge Clash Display et Satoshi
-depuis Fontshare (`api.fontshare.com`, `cdn.fontshare.com`, service d'Indian
-Type Foundry). Fontshare reçoit donc l'adresse IP du visiteur et l'en-tête
-`User-Agent`, comme pour tout fichier servi par un tiers ; aucune donnée de
-compte ni cookie d'Avant-première ne lui est envoyé (`Referrer-Policy:
-no-referrer`). Base légale : intérêt légitime (affichage de l'interface). À
-mentionner dans la politique de confidentialité. Pour supprimer ce transfert,
-les polices peuvent être auto-hébergées sans toucher aux écrans (ADR 0033).
+Polices : Clash Display et Satoshi sont servies par l'application elle-même
+(fichiers téléchargés depuis Fontshare au moment du build, ADR 0034). Le
+navigateur d'un visiteur ne contacte aucun service de polices tiers ; la CSP
+(`font-src 'self'`) l'interdit d'ailleurs.
 
 ## Minimisation et protection par défaut
 
