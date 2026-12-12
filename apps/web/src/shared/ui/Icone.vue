@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Les icônes de la maquette (traits de 24 px), toujours décoratives. */
-defineProps<{ nom: NomIcone; taille?: number }>();
+defineProps<{ nom: NomIcone; taille?: number; epaisseur?: number }>();
 </script>
 
 <script lang="ts">
@@ -63,7 +63,7 @@ type NomIcone = keyof typeof TRACES;
     viewBox="0 0 24 24"
     :fill="nom === 'lecture' ? 'currentColor' : 'none'"
     stroke="currentColor"
-    stroke-width="2"
+    :stroke-width="epaisseur ?? 2"
     stroke-linecap="round"
     stroke-linejoin="round"
     aria-hidden="true"

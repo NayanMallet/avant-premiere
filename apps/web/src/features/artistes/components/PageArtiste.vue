@@ -130,7 +130,9 @@ const moi = computed(() => props.pointDeVue === "moi");
             class="size-[120px] shrink-0 rounded-[14px]"
           />
           <div class="min-w-0">
-            <p class="m-0 text-2xl font-extrabold">{{ sortie.titre }}</p>
+            <p class="m-0 font-display text-2xl font-extrabold tracking-tight">
+              {{ sortie.titre }}
+            </p>
             <p class="m-0 mt-0.5 text-sm text-foreground-2">
               Sortie le {{ dateSortie(sortie.sortieLe) }}
             </p>

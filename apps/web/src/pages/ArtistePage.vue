@@ -2,7 +2,7 @@
 import { useRouter } from "vue-router";
 
 import { PageArtiste, useArtiste, useSonsArtiste } from "@/features/artistes";
-import Logo from "@/shared/ui/Logo.vue";
+import AppLogo from "@/shared/ui/AppLogo.vue";
 
 /** Écran 11 côté public : la page d'un artiste, ouverte sans compte. */
 const props = defineProps<{ slug: string }>();
@@ -18,7 +18,7 @@ const sons = useSonsArtiste(() => props.slug);
 
 <template>
   <div class="mx-auto flex max-w-5xl flex-col gap-5 px-6 py-6">
-    <header><Logo /></header>
+    <header><AppLogo class="h-8" /></header>
     <main id="contenu" tabindex="-1" class="flex flex-col gap-5">
       <h1 class="sr-only">Page d’artiste</h1>
       <p v-if="artiste.isPending.value" class="m-0 text-muted-foreground">Chargement…</p>

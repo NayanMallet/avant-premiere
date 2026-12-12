@@ -133,7 +133,7 @@ const portee = computed<PorteeLecteur>(() => ({
       <component
         :is="niveauTitre"
         id="titre-ecoute"
-        class="m-0 text-[27px] leading-[31px] font-extrabold tracking-[-0.03em]"
+        class="m-0 font-display text-[27px] leading-[31px] font-extrabold tracking-[-0.03em]"
       >
         {{ son.titre }}
       </component>

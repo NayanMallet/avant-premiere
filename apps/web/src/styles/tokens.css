@@ -39,6 +39,8 @@
   --glow-1: rgb(255 170 90 / 0.16);
   --glow-2: rgb(110 80 200 / 0.22);
   --radius: 12px;
+  /* Orange du logo : détails graphiques (icône active du menu), jamais du texte. */
+  --marque: #ff8232;
   color-scheme: dark;
 }
 

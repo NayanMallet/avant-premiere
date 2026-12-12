@@ -1,13 +1,13 @@
 @import "tailwindcss";
-@import "@fontsource-variable/inter";
 @import "./tokens.css";
 
 /* Le thème est porté par l'attribut data-theme, pas par prefers-color-scheme. */
 @custom-variant dark (&:where([data-theme="sombre"], [data-theme="sombre"] *));
 
 @theme inline {
-  --font-sans:
-    "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  /* Satoshi pour tout le texte, Clash Display pour les titres (Fontshare, index.html). */
+  --font-sans: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-display: "Clash Display", "Satoshi", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-foreground-2: var(--foreground-2);
@@ -33,6 +33,7 @@
   --color-danger-line: var(--danger-line);
   --color-success-line: var(--success-line);
   --color-ring: var(--ring);
+  --color-marque: var(--marque);
   --color-disabled: var(--disabled);
   --radius-md: var(--radius);
 }
@@ -54,6 +55,18 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  /*
+   * Titres en Clash Display, resserrés : titres de pages, de sections, de
+   * cartes (sons, projets, versions). Une classe tracking-* posée sur un
+   * titre garde la main (couche utilities).
+   */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em; /* tracking-tight */
   }
 
   ::placeholder {

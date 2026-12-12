@@ -149,7 +149,9 @@ onBeforeUnmount(() => {
         class="size-[52px] shrink-0 rounded-[10px]"
       />
       <div class="min-w-0">
-        <p class="m-0 truncate text-[15px] leading-5 font-bold">{{ piste.titre }}</p>
+        <p class="m-0 truncate font-display text-[15px] leading-5 font-bold tracking-tight">
+          {{ piste.titre }}
+        </p>
         <p class="m-0 mt-0.5 truncate text-[13px] leading-[18px] text-muted-foreground">
           {{ piste.sousTitre }}
         </p>

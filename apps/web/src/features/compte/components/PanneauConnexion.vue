@@ -3,9 +3,9 @@ import { computed, nextTick, ref } from "vue";
 import { RouterLink } from "vue-router";
 
 import { annoncer } from "@/shared/ui/annonce";
+import AppLogo from "@/shared/ui/AppLogo.vue";
 import BoutonTheme from "@/shared/ui/BoutonTheme.vue";
 import { Button } from "@/shared/ui/button";
-import Logo from "@/shared/ui/Logo.vue";
 
 import FormulaireConnexion from "./FormulaireConnexion.vue";
 import FormulaireInscription from "./FormulaireInscription.vue";
@@ -57,7 +57,7 @@ function demanderLien(email: string): void {
 
 <template>
   <div class="flex w-full max-w-[420px] flex-col gap-5">
-    <div class="hidden max-[760px]:flex"><Logo :taille="30" /></div>
+    <div class="hidden max-[760px]:flex"><AppLogo class="h-10" /></div>
 
     <div class="flex items-start justify-between gap-3">
       <h1 class="m-0 text-[30px] leading-9 font-extrabold tracking-[-0.035em]">{{ titre }}</h1>
