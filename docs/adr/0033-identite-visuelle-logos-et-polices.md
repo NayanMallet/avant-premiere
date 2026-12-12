@@ -1,6 +1,6 @@
 # 0033. L'identité visuelle : logos dans le bundle, polices servies par Fontshare
 
-- Statut : accepté
+- Statut : accepté ; partie « polices » remplacée par [0034](0034-polices-auto-hebergees.md)
 - Date : 2026-12-12
 - Décideurs : Nayan
 

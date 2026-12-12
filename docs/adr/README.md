@@ -38,3 +38,5 @@ Une décision acceptée ne se modifie pas : on en écrit une nouvelle qui la rem
 | [0030](0030-durcissement-owasp-et-conservation.md)           | Limite par lien, journaux pseudonymisés, purge des jetons              | accepté |
 | [0031](0031-charge-et-budgets-de-performance.md)             | La charge mesurée avec k6, des budgets bloquants en CI                 | accepté |
 | [0032](0032-supervision-par-sonde-externe.md)                | La supervision par une sonde externe qui ouvre des incidents           | accepté |
+| [0033](0033-identite-visuelle-logos-et-polices.md)           | Logos dans le bundle ; polices par Fontshare (remplacé par 0034)       | accepté |
+| [0034](0034-polices-auto-hebergees.md)                       | Les polices servies par l'application, téléchargées au build           | accepté |
