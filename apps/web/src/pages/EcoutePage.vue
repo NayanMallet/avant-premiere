@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { AvisEcoute } from "@/features/avis";
 import { EcouteLien } from "@/features/ecoute";
+import AppLogo from "@/shared/ui/AppLogo.vue";
 import BoutonTheme from "@/shared/ui/BoutonTheme.vue";
-import Logo from "@/shared/ui/Logo.vue";
 
 /**
  * Ce que voit un proche qui ouvre un lien de partage, sans compte ni
@@ -14,7 +14,7 @@ defineProps<{ jeton: string }>();
 <template>
   <div class="mx-auto flex min-h-dvh max-w-[560px] flex-col gap-8 px-5 py-8">
     <header class="flex items-center justify-between">
-      <Logo :taille="26" />
+      <AppLogo class="h-7" />
       <BoutonTheme />
     </header>
     <main id="contenu" class="flex flex-col">

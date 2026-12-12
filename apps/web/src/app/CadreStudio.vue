@@ -5,10 +5,10 @@ import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 import { useArtiste } from "@/features/artistes";
 import { useDeconnexion, useMonCompte } from "@/features/compte";
 import { ProjetsRecents } from "@/features/projets";
+import AppLogo from "@/shared/ui/AppLogo.vue";
 import BoutonTheme from "@/shared/ui/BoutonTheme.vue";
 import { Button } from "@/shared/ui/button";
 import Icone from "@/shared/ui/Icone.vue";
-import Logo from "@/shared/ui/Logo.vue";
 
 import MiniLecteur from "./MiniLecteur.vue";
 
@@ -56,7 +56,7 @@ async function seDeconnecter(): Promise<void> {
       class="sticky top-0 z-10 flex min-h-[74px] items-center gap-4 border-b border-border bg-background/90 px-6 backdrop-blur-md"
     >
       <RouterLink to="/studio" class="rounded-[10px] text-foreground no-underline">
-        <Logo :taille="30" />
+        <AppLogo class="h-7" />
         <span class="sr-only">Accueil du studio</span>
       </RouterLink>
       <span class="h-6 w-px bg-border" aria-hidden="true" />
@@ -94,7 +94,7 @@ async function seDeconnecter(): Promise<void> {
           to="/studio"
           class="self-start rounded-[10px] px-2 text-foreground no-underline"
         >
-          <Logo :taille="30" />
+          <AppLogo class="h-8" />
           <span class="sr-only">Accueil du studio</span>
         </RouterLink>
         <ul class="m-0 flex list-none flex-col gap-0.5 p-0">

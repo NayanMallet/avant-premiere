@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import { PanneauConnexion } from "@/features/compte";
-import Logo from "@/shared/ui/Logo.vue";
+import AppLogo from "@/shared/ui/AppLogo.vue";
 
 import type { VueConnexion } from "@/features/compte";
 
@@ -33,7 +33,7 @@ const suite = computed(() => {
           linear-gradient(172deg, #11143a 0%, #2b2364 46%, #66387a 70%, #d9824f 100%);
       "
     >
-      <div class="absolute top-10 left-12 text-white"><Logo /></div>
+      <div class="absolute top-10 left-12"><AppLogo fond="sombre" class="h-10" /></div>
       <div class="absolute right-12 bottom-14 left-12 text-white">
         <p class="m-0 text-[44px] leading-[50px] font-extrabold tracking-[-0.04em]">
           Fais écouter tes sons avant tout le monde.

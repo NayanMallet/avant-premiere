@@ -4,8 +4,8 @@ import { RouterLink, useRouter } from "vue-router";
 
 import { useUtiliserLienConnexion } from "@/features/compte";
 import { ProblemeApi } from "@/shared/api/probleme";
+import AppLogo from "@/shared/ui/AppLogo.vue";
 import { Button } from "@/shared/ui/button";
-import Logo from "@/shared/ui/Logo.vue";
 
 const props = defineProps<{ jeton: string }>();
 const routeur = useRouter();
@@ -30,7 +30,7 @@ onMounted(async () => {
 
 <template>
   <main class="mx-auto flex min-h-dvh max-w-[420px] flex-col justify-center gap-5 px-5 py-10">
-    <Logo :taille="30" />
+    <AppLogo class="h-10" />
     <template v-if="echec === undefined">
       <h1 class="m-0 text-[30px] leading-9 font-extrabold tracking-[-0.035em]">
         Connexion en cours…
