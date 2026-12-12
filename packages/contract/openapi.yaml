@@ -1530,6 +1530,7 @@ paths:
                   - id: so_01jfq8m4w6x2t9r3k5n7p00004
                     titre: Brume
                     pochetteUrl: https://media.avant-premiere.example/sons/so_01jfq8m4w6x2t9r3k5n7p00012/pochette?signature=3f9a
+                    ecouteUrl: https://media.avant-premiere.example/sons/so_01jfq8m4w6x2t9r3k5n7p00012/ecoute?signature=7c2e
                     dureeMs: 238000
                     publieLe: '2026-11-20T18:00:00+01:00'
                 pagination:
@@ -3901,6 +3902,7 @@ paths:
                       libelle: Mix 1 · basse ronde
                     - id: v_01jfq8m4w6x2t9r3k5n7p00022
                       libelle: Mix 2 · voix en avant
+                  commentaires: null
                 expireLe: '2026-12-15T23:59:00+01:00'
                 aveugle: true
                 anonymatAutorise: true
@@ -3910,6 +3912,11 @@ paths:
                     methode: POST
                   sondage:
                     href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00005
+                sondage:
+                  id: sd_01jfq8m4w6x2t9r3k5n7p00005
+                  question: Quel mix pour Minuit sur la Garonne ?
+                  statut: ouvert
+                  clotureLe: '2026-12-15T23:59:00+01:00'
                 suivi:
                   prenom: Léa
                   anonyme: false
@@ -8032,6 +8039,45 @@ components:
       minLength: 28
       maxLength: 28
       pattern: ^p_[0-7][0-9a-hjkmnp-tv-z]{25}$
+    PartageAvecToi:
+      type: object
+      description: Le son ou le projet qu'un lien de partage ouvre, vu depuis la page de l'artiste.
+      required:
+        - cible
+        - titre
+        - pochetteUrl
+        - partageLe
+        - expireLe
+      properties:
+        cible:
+          type: string
+          enum:
+            - son
+            - projet
+        titre:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: ^[^\x00-\x1F\x7F]*$
+        pochetteUrl:
+          description: URL signée de la pochette (5 min), ou null.
+          type:
+            - string
+            - 'null'
+          format: uri
+          maxLength: 2048
+        partageLe:
+          type: string
+          format: date-time
+          maxLength: 35
+        expireLe:
+          description: Fin de validité du lien ; null s'il n'expire pas.
+          type:
+            - string
+            - 'null'
+          format: date-time
+          maxLength: 35
+      additionalProperties: false
     Artiste:
       type: object
       description: Profil public d'un artiste.
@@ -8116,6 +8162,11 @@ components:
               format: uri
               maxLength: 2048
           additionalProperties: false
+        partageAvecToi:
+          description: 'Vue d''un invité (ligne 23, ?jeton=) : ce que ce lien partage, s''il est de cet artiste et encore ouvert. Absent sans jeton ; null si le jeton ne mène à rien, sans dire pourquoi. Ajout au contrat v1.2 (écart M7g, ADR 0028).'
+          oneOf:
+            - $ref: '#/components/schemas/PartageAvecToi'
+            - type: 'null'
         liensHypermedia:
           $ref: '#/components/schemas/Liens'
       additionalProperties: false
@@ -8133,6 +8184,7 @@ components:
         - dureeMs
         - publieLe
         - pochetteUrl
+        - ecouteUrl
       properties:
         id:
           $ref: '#/components/schemas/IdSon'
@@ -8149,6 +8201,13 @@ components:
           maxLength: 35
         pochetteUrl:
           description: URL signée de la pochette (5 min), ou null sans image.
+          type:
+            - string
+            - 'null'
+          format: uri
+          maxLength: 2048
+        ecouteUrl:
+          description: 'URL signée (5 min) du fichier d''écoute de la version principale : un son public s''écoute depuis la page de l''artiste, sans écoute comptée. Ajout au contrat v1.2 (écart M7g, ADR 0028).'
           type:
             - string
             - 'null'
@@ -9570,6 +9629,7 @@ components:
         - dureeMs
         - versions
         - pochetteUrl
+        - commentaires
       properties:
         type:
           type: string
@@ -9595,6 +9655,17 @@ components:
             - 'null'
           format: uri
           maxLength: 2048
+        commentaires:
+          description: |-
+            Nombre de commentaires reçus par le son, tous partages confondus ; null quand le lien
+            n'ouvre pas les commentaires. Un nombre, jamais leur contenu : R4 reste respectée.
+            Ajout au contrat v1.2 (écart M7f, écran 5).
+          type:
+            - integer
+            - 'null'
+          format: int32
+          minimum: 0
+          maximum: 1000000
       additionalProperties: false
     SonPartage:
       type: object
@@ -9604,6 +9675,7 @@ components:
         - dureeMs
         - versions
         - pochetteUrl
+        - commentaires
       properties:
         id:
           $ref: '#/components/schemas/IdSon'
@@ -9626,6 +9698,17 @@ components:
             - 'null'
           format: uri
           maxLength: 2048
+        commentaires:
+          description: |-
+            Nombre de commentaires reçus par le son, tous partages confondus ; null quand le lien
+            n'ouvre pas les commentaires. Un nombre, jamais leur contenu : R4 reste respectée.
+            Ajout au contrat v1.2 (écart M7f, écran 5).
+          type:
+            - integer
+            - 'null'
+          format: int32
+          minimum: 0
+          maximum: 1000000
       additionalProperties: false
     CibleProjet:
       type: object
@@ -9679,6 +9762,35 @@ components:
           minLength: 1
           maxLength: 140
           pattern: ^[^\x00-\x1F\x7F]*$
+      additionalProperties: false
+    StatutSondage:
+      type: string
+      enum:
+        - ouvert
+        - clos
+    SondageDuPartage:
+      type: object
+      required:
+        - id
+        - question
+        - statut
+        - clotureLe
+      properties:
+        id:
+          $ref: '#/components/schemas/IdSondage'
+        question:
+          type: string
+          minLength: 1
+          maxLength: 140
+          pattern: ^[^\x00-\x1F\x7F]*$
+        statut:
+          $ref: '#/components/schemas/StatutSondage'
+        clotureLe:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          maxLength: 35
       additionalProperties: false
     SuiviSon:
       type: object
@@ -9777,6 +9889,7 @@ components:
         - anonymatAutorise
         - liens
         - suivi
+        - sondage
       properties:
         artiste:
           $ref: '#/components/schemas/ArtisteResume'
@@ -9801,6 +9914,14 @@ components:
           type: boolean
         liens:
           $ref: '#/components/schemas/Liens'
+        sondage:
+          description: |-
+            Le sondage joint au lien, résumé pour la carte de l'écran 5 avant toute écoute ; null
+            sans sondage. Le vote passe toujours par le lien `sondage`. Ajout au contrat v1.2
+            (écart M7f).
+          oneOf:
+            - $ref: '#/components/schemas/SondageDuPartage'
+            - type: 'null'
         suivi:
           description: |-
             Ce que la personne reconnue (cookie d'invité de ce lien ou session) a déjà fait par ce lien
@@ -10120,11 +10241,6 @@ components:
           maxLength: 500
           pattern: ^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F]*$
       additionalProperties: false
-    StatutSondage:
-      type: string
-      enum:
-        - ouvert
-        - clos
     SondageResume:
       type: object
       required:

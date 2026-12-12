@@ -18,6 +18,7 @@ test.describe("Écrans 10, 2, 5 et 3 : projet, tracklist, partage et statistique
     await sonAvecDeuxVersions(page, "Nocturne");
 
     // Écran 10 : un nouveau projet qui embarque le son.
+    await page.getByRole("link", { name: "Fermer : Modifier le son" }).click();
     await page.getByRole("link", { name: "Projets", exact: true }).click();
     await expect(page.getByText(/Aucun projet pour l’instant/u)).toBeVisible();
     await verifierAccessibilite(page, "Projets, vide");
@@ -71,10 +72,10 @@ test.describe("Écrans 10, 2, 5 et 3 : projet, tracklist, partage et statistique
     await verifierAccessibilite(proche, "Projet partagé");
     await proche.getByRole("button", { name: "Tout écouter dans l’ordre" }).click();
     await expect(proche.getByRole("heading", { level: 2, name: "Nocturne" })).toBeVisible();
-    await expect(proche.getByRole("button", { name: "Pause" })).toBeVisible();
+    await expect(proche.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
     await verifierAccessibilite(proche, "Projet partagé, en lecture");
     await proche.waitForTimeout(2_000);
-    await proche.getByRole("button", { name: "Pause" }).click();
+    await proche.getByRole("button", { name: "Pause", exact: true }).click();
     await proche.close();
 
     // La stat remonte à l'écran 3.

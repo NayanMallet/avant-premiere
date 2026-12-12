@@ -2,13 +2,16 @@
 import { computed, reactive, ref } from "vue";
 
 import { ProblemeApi } from "@/shared/api/probleme";
+import { useLecteurStudio } from "@/shared/lecture/studio";
 import { annoncer } from "@/shared/ui/annonce";
 import { Button } from "@/shared/ui/button";
 import ChampFormulaire from "@/shared/ui/ChampFormulaire.vue";
+import Icone from "@/shared/ui/Icone.vue";
 import { Input } from "@/shared/ui/input";
 
 import {
   useAjouterVersion,
+  useComparaisonVersions,
   useModifierSon,
   useOrdonnerVersions,
   useRemplacerAudio,
@@ -19,6 +22,7 @@ import {
 import { EXTENSIONS_AUDIO, formaterDuree, refusFichierAudio, typeAudio } from "../format";
 
 import BadgeStatut from "./BadgeStatut.vue";
+import EcouteComparee from "./EcouteComparee.vue";
 
 import type { TypeAudio } from "../format";
 import type { Son, VersionListee } from "../types";
@@ -39,6 +43,34 @@ const supprimer = useSupprimerVersion();
 const ajouter = useAjouterVersion();
 
 const liste = computed<readonly VersionListee[]>(() => versions.data.value ?? []);
+
+// Les chiffres de chaque version (ligne 76) ; un son sans écoute n'en a pas encore.
+const comparaison = useComparaisonVersions(() => props.son.id);
+function chiffres(versionId: string): string | undefined {
+  const ligne = comparaison.data.value?.versions.find((v) => v.versionId === versionId);
+  if (ligne === undefined || ligne.ecoutes === 0) return undefined;
+  const taux =
+    ligne.tauxEcouteComplete === null
+      ? ""
+      : ` · ${String(Math.round(ligne.tauxEcouteComplete * 100))} % jusqu’au bout`;
+  return `${String(ligne.ecoutes)} écoutes · ${String(ligne.votes)} votes${taux} · ${String(ligne.reecoutes)} réécoutes`;
+}
+
+const lecteur = useLecteurStudio();
+function ecouterVersion(version: VersionListee): void {
+  lecteur.jouer({
+    sonId: props.son.id,
+    titre: props.son.titre,
+    sousTitre: `${props.son.artiste.nomScene} · ${version.libelle}`,
+    pochetteUrl: props.son.pochetteUrl ?? null,
+    dureeMs: props.son.dureeMs ?? 0,
+    versions: liste.value
+      .filter(({ statut }) => statut === "pret")
+      .map(({ id, libelle }) => ({ id, libelle })),
+    versionId: version.id,
+    lien: { vers: `/sons/${props.son.id}/statistiques`, libelle: "Statistiques" },
+  });
+}
 /** Message propre à chaque version (refus de l'API, confirmation…), annoncé aussi. */
 const messages = reactive(new Map<string, string>());
 const aSupprimer = ref<string>();
@@ -177,11 +209,17 @@ async function ajouterVersion(): Promise<void> {
       passent de l’une à l’autre pendant l’écoute, sans perdre leur place.
     </p>
 
+    <EcouteComparee v-if="liste.length > 0" :son="son" :versions="liste" />
+
     <section aria-labelledby="titre-versions" class="flex flex-col gap-3">
-      <h2 id="titre-versions" class="m-0 text-lg font-extrabold">
-        Versions <span class="text-sm text-muted-foreground">{{ liste.length }}</span>
-      </h2>
-      <p class="m-0 text-sm text-muted-foreground">L’ordre est celui du menu de tes proches.</p>
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="titre-versions" class="m-0 text-xl font-extrabold">
+          Versions <span class="text-muted-foreground">{{ liste.length }}</span>
+        </h2>
+        <p class="m-0 text-[13px] text-muted-foreground">
+          L’ordre est celui du menu de tes proches.
+        </p>
+      </div>
 
       <p v-if="versions.isError.value" role="alert" class="m-0 text-sm text-primary-text">
         {{ versions.error.value?.message }}
@@ -191,13 +229,14 @@ async function ajouterVersion(): Promise<void> {
         <li
           v-for="(version, index) in liste"
           :key="version.id"
-          class="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4"
+          class="flex flex-col gap-3 rounded-[20px] border border-border bg-card p-4"
           :aria-labelledby="`version-${version.id}`"
         >
           <div class="flex flex-wrap items-center gap-3">
-            <span class="w-6 text-sm font-bold text-muted-foreground tabular-nums">{{
-              index + 1
-            }}</span>
+            <span
+              class="grid size-8 shrink-0 place-items-center rounded-full bg-muted text-sm font-bold tabular-nums"
+              >{{ index + 1 }}</span
+            >
             <div class="min-w-0 flex-1">
               <h3 :id="`version-${version.id}`" class="m-0 truncate text-base font-extrabold">
                 {{ version.libelle }}
@@ -205,17 +244,30 @@ async function ajouterVersion(): Promise<void> {
               <p
                 class="m-0 mt-1 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground"
               >
-                <span
-                  v-if="version.principale"
-                  class="inline-flex h-[22px] items-center rounded-[11px] bg-primary-soft px-2 text-[11px] font-extrabold text-primary-text"
-                  >Version principale</span
-                >
                 <BadgeStatut :statut="version.statut" />
                 <span class="tabular-nums"
                   ><span class="sr-only">Durée :</span>{{ formaterDuree(version.dureeMs) }}</span
                 >
+                <span v-if="chiffres(version.id)" class="tabular-nums"
+                  >· {{ chiffres(version.id) }}</span
+                >
               </p>
             </div>
+            <span
+              v-if="version.principale"
+              class="inline-flex h-8 items-center gap-1.5 rounded-2xl bg-primary-soft px-3 text-[13px] font-extrabold text-primary-text"
+              ><span aria-hidden="true">★</span><span>Version principale</span></span
+            >
+            <Button
+              v-else
+              variante="secondaire"
+              type="button"
+              :disabled="version.statut !== 'pret' && son.visibilite !== 'privee'"
+              :aria-label="`Définir comme principale « ${version.libelle} »`"
+              @click="definirPrincipale(version)"
+            >
+              Définir comme principale
+            </Button>
           </div>
 
           <form
@@ -256,16 +308,16 @@ async function ajouterVersion(): Promise<void> {
             </Button>
           </div>
 
-          <div v-else class="flex flex-wrap gap-2">
+          <div v-else class="flex flex-wrap items-center gap-2">
             <Button
-              v-if="!version.principale"
               variante="secondaire"
               type="button"
-              :disabled="version.statut !== 'pret' && son.visibilite !== 'privee'"
-              :aria-label="`Définir comme principale « ${version.libelle} »`"
-              @click="definirPrincipale(version)"
+              :disabled="version.statut !== 'pret'"
+              :aria-label="`Écouter « ${version.libelle} »`"
+              @click="ecouterVersion(version)"
             >
-              Définir comme principale
+              <Icone nom="lecture" :taille="16" />
+              Écouter
             </Button>
             <Button
               variante="secondaire"
@@ -289,34 +341,35 @@ async function ajouterVersion(): Promise<void> {
             >
               Remplacer le fichier
             </label>
-            <template v-if="!version.principale">
+            <div v-if="!version.principale" class="ml-auto flex items-center gap-1">
               <Button
-                variante="secondaire"
+                variante="icone"
                 type="button"
                 :disabled="index <= 1"
                 :aria-label="`Monter « ${version.libelle} »`"
                 @click="deplacer(index, -1)"
               >
-                Monter
+                <Icone nom="haut" :taille="18" />
               </Button>
               <Button
-                variante="secondaire"
+                variante="icone"
                 type="button"
                 :disabled="index >= liste.length - 1"
                 :aria-label="`Descendre « ${version.libelle} »`"
                 @click="deplacer(index, 1)"
               >
-                Descendre
+                <Icone nom="haut" :taille="18" class="rotate-180" />
               </Button>
               <Button
-                variante="secondaire"
+                variante="icone"
                 type="button"
+                class="text-primary-text"
                 :aria-label="`Supprimer « ${version.libelle} »`"
                 @click="aSupprimer = version.id"
               >
-                Supprimer
+                <Icone nom="corbeille" :taille="18" />
               </Button>
-            </template>
+            </div>
           </div>
 
           <p v-if="messages.has(version.id)" role="alert" class="m-0 text-sm text-primary-text">
@@ -342,16 +395,25 @@ async function ajouterVersion(): Promise<void> {
           <Input v-bind="attributs" v-model="libelleAjout" maxlength="60" placeholder="Mix 2" />
         </template>
       </ChampFormulaire>
-      <div class="flex flex-col gap-1.5">
-        <label :for="`ajout-fichier-${son.id}`" class="text-sm font-bold">Fichier du mix</label>
+      <div class="flex flex-wrap items-center gap-3">
         <input
           :id="`ajout-fichier-${son.id}`"
           ref="selecteurAjout"
           type="file"
           :accept="EXTENSIONS_AUDIO"
-          class="text-sm"
+          class="peer sr-only"
           @change="fichierAjout = ($event.target as HTMLInputElement).files?.[0]"
         />
+        <label
+          :for="`ajout-fichier-${son.id}`"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[22px] border border-input bg-muted px-4 text-sm font-bold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring hover:bg-muted-2"
+        >
+          <Icone nom="plus" :taille="16" />
+          Fichier du mix
+        </label>
+        <span class="text-[13px] text-muted-foreground">
+          {{ fichierAjout?.name ?? "Aucun fichier choisi" }}
+        </span>
       </div>
       <p v-if="erreurAjout" role="alert" class="m-0 text-sm text-primary-text">
         Version refusée. {{ erreurAjout }}

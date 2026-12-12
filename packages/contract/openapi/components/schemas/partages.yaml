@@ -173,6 +173,7 @@ SonPartage:
     - dureeMs
     - versions
     - pochetteUrl
+    - commentaires
   properties:
     id:
       $ref: ./communs.yaml#/IdSon
@@ -195,6 +196,17 @@ SonPartage:
         - "null"
       format: uri
       maxLength: 2048
+    commentaires:
+      description: |-
+        Nombre de commentaires reçus par le son, tous partages confondus ; null quand le lien
+        n'ouvre pas les commentaires. Un nombre, jamais leur contenu : R4 reste respectée.
+        Ajout au contrat v1.2 (écart M7f, écran 5).
+      type:
+        - integer
+        - "null"
+      format: int32
+      minimum: 0
+      maximum: 1000000
   additionalProperties: false
 CibleSon:
   type: object
@@ -205,6 +217,7 @@ CibleSon:
     - dureeMs
     - versions
     - pochetteUrl
+    - commentaires
   properties:
     type:
       type: string
@@ -230,6 +243,17 @@ CibleSon:
         - "null"
       format: uri
       maxLength: 2048
+    commentaires:
+      description: |-
+        Nombre de commentaires reçus par le son, tous partages confondus ; null quand le lien
+        n'ouvre pas les commentaires. Un nombre, jamais leur contenu : R4 reste respectée.
+        Ajout au contrat v1.2 (écart M7f, écran 5).
+      type:
+        - integer
+        - "null"
+      format: int32
+      minimum: 0
+      maximum: 1000000
   additionalProperties: false
 CibleProjet:
   type: object
@@ -295,6 +319,7 @@ PartageOuvert:
     - anonymatAutorise
     - liens
     - suivi
+    - sondage
   properties:
     artiste:
       $ref: ./communs.yaml#/ArtisteResume
@@ -319,6 +344,14 @@ PartageOuvert:
       type: boolean
     liens:
       $ref: ./communs.yaml#/Liens
+    sondage:
+      description: |-
+        Le sondage joint au lien, résumé pour la carte de l'écran 5 avant toute écoute ; null
+        sans sondage. Le vote passe toujours par le lien `sondage`. Ajout au contrat v1.2
+        (écart M7f).
+      oneOf:
+        - $ref: "#/SondageDuPartage"
+        - type: "null"
     suivi:
       description: |-
         Ce que la personne reconnue (cookie d'invité de ce lien ou session) a déjà fait par ce lien
@@ -326,6 +359,30 @@ PartageOuvert:
       oneOf:
         - $ref: "#/SuiviPartage"
         - type: "null"
+  additionalProperties: false
+SondageDuPartage:
+  type: object
+  required:
+    - id
+    - question
+    - statut
+    - clotureLe
+  properties:
+    id:
+      $ref: ./communs.yaml#/IdSondage
+    question:
+      type: string
+      minLength: 1
+      maxLength: 140
+      pattern: ^[^\x00-\x1F\x7F]*$
+    statut:
+      $ref: ./sondages.yaml#/StatutSondage
+    clotureLe:
+      type:
+        - string
+        - "null"
+      format: date-time
+      maxLength: 35
   additionalProperties: false
 SuiviPartage:
   type: object

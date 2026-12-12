@@ -100,8 +100,55 @@ Artiste:
           format: uri
           maxLength: 2048
       additionalProperties: false
+    partageAvecToi:
+      description: >-
+        Vue d'un invité (ligne 23, ?jeton=) : ce que ce lien partage, s'il est de
+        cet artiste et encore ouvert. Absent sans jeton ; null si le jeton ne mène
+        à rien, sans dire pourquoi. Ajout au contrat v1.2 (écart M7g, ADR 0028).
+      oneOf:
+        - $ref: "#/PartageAvecToi"
+        - type: "null"
     liensHypermedia:
       $ref: ./communs.yaml#/Liens
+  additionalProperties: false
+PartageAvecToi:
+  type: object
+  description: Le son ou le projet qu'un lien de partage ouvre, vu depuis la page de l'artiste.
+  required:
+    - cible
+    - titre
+    - pochetteUrl
+    - partageLe
+    - expireLe
+  properties:
+    cible:
+      type: string
+      enum:
+        - son
+        - projet
+    titre:
+      type: string
+      minLength: 1
+      maxLength: 100
+      pattern: ^[^\x00-\x1F\x7F]*$
+    pochetteUrl:
+      description: URL signée de la pochette (5 min), ou null.
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
+    partageLe:
+      type: string
+      format: date-time
+      maxLength: 35
+    expireLe:
+      description: Fin de validité du lien ; null s'il n'expire pas.
+      type:
+        - string
+        - "null"
+      format: date-time
+      maxLength: 35
   additionalProperties: false
 ModificationArtiste:
   type: object
@@ -150,6 +197,7 @@ SonPublic:
     - dureeMs
     - publieLe
     - pochetteUrl
+    - ecouteUrl
   properties:
     id:
       $ref: ./communs.yaml#/IdSon
@@ -166,6 +214,16 @@ SonPublic:
       maxLength: 35
     pochetteUrl:
       description: URL signée de la pochette (5 min), ou null sans image.
+      type:
+        - string
+        - "null"
+      format: uri
+      maxLength: 2048
+    ecouteUrl:
+      description: >-
+        URL signée (5 min) du fichier d'écoute de la version principale : un son
+        public s'écoute depuis la page de l'artiste, sans écoute comptée. Ajout
+        au contrat v1.2 (écart M7g, ADR 0028).
       type:
         - string
         - "null"

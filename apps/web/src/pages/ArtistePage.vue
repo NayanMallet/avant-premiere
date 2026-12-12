@@ -1,10 +1,18 @@
 <script setup lang="ts">
+import { useRouter } from "vue-router";
+
 import { PageArtiste, useArtiste, useSonsArtiste } from "@/features/artistes";
 import Logo from "@/shared/ui/Logo.vue";
 
 /** Écran 11 côté public : la page d'un artiste, ouverte sans compte. */
 const props = defineProps<{ slug: string }>();
-const artiste = useArtiste(() => props.slug);
+/** Venu du nom de l'artiste dans un partage : le jeton est dans l'état de l'historique (M7g). */
+const etat: unknown = useRouter().options.history.state;
+const jeton =
+  typeof etat === "object" && etat !== null && "jeton" in etat && typeof etat.jeton === "string"
+    ? etat.jeton
+    : undefined;
+const artiste = useArtiste(() => props.slug, jeton);
 const sons = useSonsArtiste(() => props.slug);
 </script>
 
@@ -23,6 +31,7 @@ const sons = useSonsArtiste(() => props.slug);
         :artiste="artiste.data.value"
         :sons="sons.data.value?.elements ?? []"
         point-de-vue="visiteur"
+        :jeton="jeton"
       />
     </main>
   </div>

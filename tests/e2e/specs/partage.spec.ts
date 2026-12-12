@@ -7,6 +7,18 @@ import {
   verifierAccessibilite,
 } from "./outils.js";
 
+import type { Page } from "@playwright/test";
+
+/** Écran 11, vue invitée : le nom de l'artiste mène à sa page, qui rappelle ce lien. */
+async function pageArtisteVueParLInvite(proche: Page): Promise<void> {
+  await proche.getByRole("link", { name: "Nayan" }).click();
+  const avecToi = proche.getByRole("region", { name: "Partagé avec toi" });
+  await expect(avecToi).toContainText("Minuit");
+  await verifierAccessibilite(proche, "Page de l'artiste vue par un invité");
+  await avecToi.getByRole("link", { name: "Écouter « Minuit »" }).click();
+  await expect(proche.getByRole("heading", { level: 1, name: "Bon retour" })).toBeVisible();
+}
+
 test.describe("Écrans 4, 1, 16 et 13 : partager un son, l'écouter, y revenir, couper le lien", () => {
   test("un proche écoute par le lien, change de version, puis le lien est désactivé", async ({
     page,
@@ -58,6 +70,7 @@ test.describe("Écrans 4, 1, 16 et 13 : partager un son, l'écouter, y revenir, 
     await expect(garder.getByRole("status")).toContainText("Un lien de connexion part à");
     await proche.getByRole("button", { name: "Voir le son" }).click();
     await expect(proche.getByRole("heading", { level: 1, name: "Minuit" })).toBeVisible();
+    await pageArtisteVueParLInvite(proche);
 
     // L'écoute est comptée une fois pour le lien.
     await page.reload();
@@ -65,6 +78,7 @@ test.describe("Écrans 4, 1, 16 et 13 : partager un son, l'écouter, y revenir, 
     await expect(page.getByText("· 1 écoute")).toBeVisible();
 
     // La page Partages du studio liste ce lien sous le titre du son.
+    await page.getByRole("link", { name: "Fermer : Modifier le son" }).click();
     await page.getByRole("link", { name: "Partages", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Partages" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Minuit" })).toBeVisible();
@@ -88,6 +102,7 @@ test.describe("Écrans 4, 1, 16 et 13 : partager un son, l'écouter, y revenir, 
     await verifierAccessibilite(proche, "Lien désactivé, demande envoyée");
 
     // Ligne 87 : l'artiste retire le lien désactivé de sa liste ; le proche voit le même message.
+    await page.getByRole("link", { name: "Fermer : Modifier le son" }).click();
     await page.getByRole("link", { name: "Partages", exact: true }).click();
     await page.getByRole("button", { name: "Supprimer le lien 1 : Minuit" }).click();
     await verifierAccessibilite(page, "Partages, confirmer la suppression");

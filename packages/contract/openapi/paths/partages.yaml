@@ -212,6 +212,7 @@ partages-jeton:
                     libelle: Mix 1 · basse ronde
                   - id: v_01jfq8m4w6x2t9r3k5n7p00022
                     libelle: Mix 2 · voix en avant
+                commentaires: null
               expireLe: "2026-12-15T23:59:00+01:00"
               aveugle: true
               anonymatAutorise: true
@@ -221,6 +222,11 @@ partages-jeton:
                   methode: POST
                 sondage:
                   href: /v1/sondages/sd_01jfq8m4w6x2t9r3k5n7p00005
+              sondage:
+                id: sd_01jfq8m4w6x2t9r3k5n7p00005
+                question: Quel mix pour Minuit sur la Garonne ?
+                statut: ouvert
+                clotureLe: "2026-12-15T23:59:00+01:00"
               suivi:
                 prenom: Léa
                 anonyme: false

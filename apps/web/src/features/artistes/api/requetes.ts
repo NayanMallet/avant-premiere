@@ -12,13 +12,28 @@ const cles = {
   sons: (slug: string) => ["artistes", slug, "sons"] as const,
 };
 
-/** GET /artistes/{slug} (ligne 23) : la page publique, sans session. */
-export function useArtiste(slug: MaybeRefOrGetter<string | undefined>) {
+/**
+ * GET /artistes/{slug} (ligne 23) : la page publique, sans session. Avec le
+ * jeton d'un partage, la page vue par cet invité (écart M7g).
+ */
+export function useArtiste(
+  slug: MaybeRefOrGetter<string | undefined>,
+  jeton?: MaybeRefOrGetter<string | undefined>,
+) {
   const client = utiliserClientApi();
   return useQuery({
-    queryKey: computed(() => cles.artiste(toValue(slug) ?? "")),
-    queryFn: () =>
-      appeler(client.GET("/artistes/{slug}", { params: { path: { slug: toValue(slug) ?? "" } } })),
+    queryKey: computed(() => [...cles.artiste(toValue(slug) ?? ""), toValue(jeton) ?? null]),
+    queryFn: () => {
+      const leJeton = toValue(jeton);
+      return appeler(
+        client.GET("/artistes/{slug}", {
+          params: {
+            path: { slug: toValue(slug) ?? "" },
+            ...(leJeton === undefined ? {} : { query: { jeton: leJeton } }),
+          },
+        }),
+      );
+    },
     enabled: computed(() => toValue(slug) !== undefined),
     retry: false,
   });
@@ -48,7 +63,7 @@ export function useModifierProfil() {
     mutationFn: (modification: ModificationArtiste) =>
       appeler(client.PATCH("/artistes/moi", { body: modification })),
     onSuccess: async (artiste) => {
-      cache.setQueryData(cles.artiste(artiste.slug), artiste);
+      cache.setQueryData([...cles.artiste(artiste.slug), null], artiste);
       await cache.invalidateQueries({ queryKey: ["compte"] });
     },
   });
@@ -72,7 +87,7 @@ export function useRemplacerImage() {
       );
     },
     onSuccess: (artiste) => {
-      cache.setQueryData(cles.artiste(artiste.slug), artiste);
+      cache.setQueryData([...cles.artiste(artiste.slug), null], artiste);
     },
   });
 }

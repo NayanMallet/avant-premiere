@@ -289,3 +289,24 @@ export function useOrdonnerVersions() {
     onSettled: invalider,
   });
 }
+
+/**
+ * GET /sons/{id}/comparaison (ligne 76, écrans 3 et 9) : écoutes, votes et
+ * écoute complète de chaque version, sous ses commandes.
+ */
+export function useComparaisonVersions(id: MaybeRefOrGetter<string>) {
+  const client = utiliserClientApi();
+  return useQuery({
+    queryKey: computed(() => [...clesSons.son(toValue(id)), "comparaison"] as const),
+    // La réponse se garde 60 s dans le navigateur (private, max-age=60) : lue ici
+    // pendant qu'une version se prépare, elle masquerait la nouvelle aux statistiques.
+    queryFn: () =>
+      appeler(
+        client.GET("/sons/{id}/comparaison", {
+          params: { path: { id: toValue(id) } },
+          cache: "no-store",
+        }),
+      ),
+    retry: false,
+  });
+}

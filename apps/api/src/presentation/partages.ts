@@ -50,27 +50,38 @@ export function presenterPartageResume({
 type CibleOuverteContrat = CorpsReponse<"ouvrirPartage", 200>["cible"];
 
 /** Un son tel que le proche le voit : titre, durée de la principale, versions prêtes. */
-function presenterSonOuvert({ son, dureeMs, versions, pochette }: SonEcoutable) {
+/** Écart M7f : le nombre de commentaires du son, null là où le lien ne les ouvre pas. */
+type ComptesCommentaires = VuePartageOuvert["commentaires"];
+
+function presenterSonOuvert(
+  { son, dureeMs, versions, pochette }: SonEcoutable,
+  commentaires: ComptesCommentaires,
+) {
   return {
     id: son.id,
     titre: son.titre,
     dureeMs,
     versions: versions.map((version) => ({ id: version.id, libelle: version.libelle })),
     pochetteUrl: pochette?.url ?? null,
+    commentaires:
+      commentaires === null || !son.commentairesAutorises ? null : (commentaires.get(son.id) ?? 0),
   };
 }
 
-function presenterCible(cible: CibleOuverte): CibleOuverteContrat {
+function presenterCible(
+  cible: CibleOuverte,
+  commentaires: ComptesCommentaires,
+): CibleOuverteContrat {
   const corps =
     cible.type === "son"
-      ? { type: "son", ...presenterSonOuvert(cible) }
+      ? { type: "son", ...presenterSonOuvert(cible, commentaires) }
       : {
           type: "projet",
           id: cible.projet.id,
           titre: cible.projet.titre,
           typeProjet: cible.projet.type,
           pochetteUrl: cible.pochette?.url ?? null,
-          sons: cible.sons.map(presenterSonOuvert),
+          sons: cible.sons.map((son) => presenterSonOuvert(son, commentaires)),
         };
   // openapi-typescript type le discriminant d'après le nom du schéma (CibleSon) au lieu de
   // sa constante « son » : le schéma, lui, attend « son », vérifié par les tests de contrat.
@@ -96,7 +107,7 @@ export function presenterPartageOuvert(
   const commentaires = lienCommentaires(vue);
   return {
     artiste: { slug: artiste.slug, nomScene: artiste.nomScene },
-    cible: presenterCible(vue.cible),
+    cible: presenterCible(vue.cible, vue.commentaires),
     expireLe: dateOuNull(partage.expireLe),
     aveugle: partage.aveugle,
     anonymatAutorise: partage.anonymatAutorise,
@@ -108,6 +119,15 @@ export function presenterPartageOuvert(
         ? {}
         : { sondage: { href: `/v1/sondages/${partage.sondageId}` } }),
     },
+    sondage:
+      vue.sondage === null
+        ? null
+        : {
+            id: vue.sondage.sondage.id,
+            question: vue.sondage.sondage.question,
+            statut: vue.sondage.statut,
+            clotureLe: dateOuNull(vue.sondage.sondage.clotureLe),
+          },
     suivi: suivi === null ? null : { ...suivi, sons: [...suivi.sons] },
   };
 }

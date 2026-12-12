@@ -1,5 +1,6 @@
 import { RessourceIntrouvable } from "../../domain/erreurs.js";
 import { exigerPartageAccessible } from "../../domain/partages/partage.js";
+import { statutSondage } from "../../domain/sondages/sondage.js";
 import { urlImage } from "../pochettes.js";
 
 import { decrireSon, sonIdsDuPartage, sonsEcoutablesDuProjet } from "./sons-du-partage.js";
@@ -8,10 +9,14 @@ import { partageDuJeton } from "./vues.js";
 import type { ProfilArtiste } from "../../domain/artistes/artiste.js";
 import type { Partage } from "../../domain/partages/partage.js";
 import type { Projet } from "../../domain/projets/projet.js";
+import type { Sondage, StatutSondage } from "../../domain/sondages/sondage.js";
+import type { IdSon } from "../../domain/valeurs/identifiants.js";
 import type {
   DepotArtistes,
+  DepotCommentaires,
   DepotPartages,
   DepotProjets,
+  DepotSondages,
   DepotSons,
   DepotVersions,
 } from "../ports/depots.js";
@@ -33,6 +38,14 @@ export interface VuePartageOuvert {
   readonly partage: Partage;
   readonly artiste: ProfilArtiste;
   readonly cible: CibleOuverte;
+  /** Le sondage joint au lien, pour sa carte (écran 5, écart M7f) ; null sans sondage. */
+  readonly sondage: { readonly sondage: Sondage; readonly statut: StatutSondage } | null;
+  /**
+   * Commentaires reçus par chaque son de la cible, tous partages confondus ;
+   * null quand le lien n'ouvre pas les commentaires (écart M7f). Un nombre,
+   * jamais un contenu : R4 tient toujours.
+   */
+  readonly commentaires: ReadonlyMap<IdSon, number> | null;
 }
 
 /**
@@ -47,6 +60,8 @@ export class OuvrirPartage {
       readonly versions: DepotVersions;
       readonly projets: DepotProjets;
       readonly artistes: DepotArtistes;
+      readonly sondages: DepotSondages;
+      readonly commentaires: DepotCommentaires;
       readonly horloge: Horloge;
       readonly jetons: GenerateurJetons;
       readonly stockage: Pick<StockageFichiers, "urlSignee">;
@@ -56,15 +71,26 @@ export class OuvrirPartage {
   async executer(jeton: string): Promise<VuePartageOuvert> {
     const { artistes, horloge } = this.dependances;
     const partage = await partageDuJeton(this.dependances, jeton);
-    exigerPartageAccessible(partage, horloge.maintenant());
+    const maintenant = horloge.maintenant();
+    exigerPartageAccessible(partage, maintenant);
 
-    const [cible, artiste] = await Promise.all([
+    const [cible, artiste, sondage] = await Promise.all([
       this.cible(partage),
       artistes.trouverParCompte(partage.artisteId),
+      partage.sondageId === null ? null : this.dependances.sondages.trouverParId(partage.sondageId),
     ]);
     // Supprimer la cible emporte ses partages (cascade) : ce cas ne se produit qu'en pleine suppression.
     if (cible === null || artiste === null) throw new RessourceIntrouvable();
-    return { partage, artiste, cible };
+    const commentaires = partage.commentairesAutorises
+      ? await this.dependances.commentaires.compterParSon(sonsDe(cible))
+      : null;
+    return {
+      partage,
+      artiste,
+      cible,
+      sondage: sondage === null ? null : { sondage, statut: statutSondage(sondage, maintenant) },
+      commentaires,
+    };
   }
 
   private async cible(partage: Partage): Promise<CibleOuverte | null> {
@@ -84,4 +110,8 @@ export class OuvrirPartage {
       sons: await sonsEcoutablesDuProjet(this.dependances, projet, ids),
     };
   }
+}
+
+function sonsDe(cible: CibleOuverte): IdSon[] {
+  return cible.type === "son" ? [cible.son.id] : cible.sons.map(({ son }) => son.id);
 }

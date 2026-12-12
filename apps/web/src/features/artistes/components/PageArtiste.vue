@@ -2,7 +2,6 @@
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 
-import { formaterPosition } from "@/shared/lib/temps";
 import Icone from "@/shared/ui/Icone.vue";
 import Pochette from "@/shared/ui/Pochette.vue";
 
@@ -10,6 +9,8 @@ import { dateSortie, hote, joursAvant } from "../format";
 
 import CoulissesProfil from "./CoulissesProfil.vue";
 import PartageAvecProches from "./PartageAvecProches.vue";
+import PartageAvecToi from "./PartageAvecToi.vue";
+import SonsPublies from "./SonsPublies.vue";
 
 import type { Artiste, PointDeVue, SonPublic } from "../types";
 
@@ -22,6 +23,8 @@ const props = defineProps<{
   artiste: Artiste;
   sons: readonly SonPublic[];
   pointDeVue: PointDeVue;
+  /** Le jeton du lien d'où vient l'invité (écart M7g), pour l'y ramener. */
+  jeton?: string | undefined;
 }>();
 const emit = defineEmits<{ modifier: [] }>();
 
@@ -83,7 +86,7 @@ const moi = computed(() => props.pointDeVue === "moi");
         <ul aria-label="Liens de l’artiste" class="m-0 flex list-none flex-wrap gap-2 p-0">
           <li>
             <span
-              class="inline-flex min-h-9 items-center gap-1.5 rounded-[18px] bg-muted px-3 text-sm font-bold text-foreground-2"
+              class="inline-flex min-h-11 items-center gap-2 rounded-[22px] border border-input bg-muted px-4 text-sm font-bold text-foreground-2"
             >
               <Icone nom="lien" :taille="14" />
               avant-premiere/a/{{ artiste.slug }}
@@ -148,34 +151,29 @@ const moi = computed(() => props.pointDeVue === "moi");
       </section>
 
       <PartageAvecProches v-if="moi" />
+      <PartageAvecToi
+        v-else-if="artiste.partageAvecToi && jeton"
+        :partage="artiste.partageAvecToi"
+        :jeton="jeton"
+        :nom-scene="artiste.nomScene"
+      />
 
       <section
         aria-labelledby="titre-sons-publics"
         class="flex flex-col gap-3.5 rounded-[22px] border border-border bg-card p-5"
       >
         <h2 id="titre-sons-publics" class="m-0 text-xl font-extrabold">Sons publiés</h2>
-        <div v-if="!moi" class="flex items-start gap-3.5 rounded-2xl bg-muted p-4">
+        <div
+          v-if="!moi && !artiste.partageAvecToi"
+          class="flex items-start gap-3.5 rounded-2xl bg-muted p-4"
+        >
           <span class="shrink-0 text-primary-text"><Icone nom="cadenas" :taille="22" /></span>
           <p class="m-0 text-[15px] text-foreground-2">
             Les inédits de {{ artiste.nomScene }} s’écoutent en privé avant leur sortie. Si tu as
             reçu un lien de partage, ouvre-le pour écouter et donner ton avis.
           </p>
         </div>
-        <ul v-if="sons.length > 0" class="m-0 flex list-none flex-col gap-1 p-0">
-          <li v-for="son in sons" :key="son.id" class="flex min-h-16 items-center gap-3 py-1">
-            <Pochette
-              :graine="son.id"
-              :url="son.pochetteUrl"
-              class="size-[52px] shrink-0 rounded-[9px]"
-            />
-            <span class="min-w-0 flex-auto">
-              <span class="block text-[15px] font-bold">{{ son.titre }}</span>
-              <span class="block text-[13px] text-muted-foreground">
-                {{ formaterPosition(son.dureeMs) }}
-              </span>
-            </span>
-          </li>
-        </ul>
+        <SonsPublies v-if="sons.length > 0" :sons="sons" />
         <p v-else class="m-0 text-muted-foreground">
           {{
             moi

@@ -172,6 +172,7 @@ describe("sondages (lignes 68 à 74)", () => {
         sondage: { href: `/v1/sondages/${id}` },
         commentaires: { href: `/v1/sons/${son.id}/commentaires` },
       },
+      sondage: { id, statut: "ouvert" },
     });
     verifierContrat("ouvrirPartage", ouvert);
   });

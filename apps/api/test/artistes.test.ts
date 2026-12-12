@@ -63,6 +63,24 @@ describe("GET /v1/artistes/{slug} et ses listes (lignes 23 à 25)", () => {
     verifierContrat("listerProjetsArtiste", projets);
   });
 
+  it("vue d'un invité avec ?jeton= : le lien rappelé, la réponse jamais en cache (M7g)", async () => {
+    const { son } = await api.monde.son(artiste, { titre: "Minuit", visibilite: "publique" });
+    const { jeton } = await api.monde.casDUsage.creerPartage.executer(api.monde.connecte(artiste), {
+      cible: { type: "son", id: son.id },
+    });
+    const page = await requete("GET", `/v1/artistes/${slug}?jeton=${jeton}`, { cookie: null });
+    expect(page.statusCode).toBe(200);
+    expect(page.headers["cache-control"]).toBe("private, no-store");
+    expect(page.json()).toMatchObject({ partageAvecToi: { cible: "son", titre: "Minuit" } });
+    verifierContrat("lireArtiste", page);
+
+    const sons = await requete("GET", `/v1/artistes/${slug}/sons`, { cookie: null });
+    expect(
+      sons.json<{ elements: { ecouteUrl: string | null }[] }>().elements[0]?.ecouteUrl,
+    ).toMatch(/^https?:\/\//u);
+    verifierContrat("listerSonsArtiste", sons);
+  });
+
   it("404 pour une adresse inconnue", async () => {
     const reponse = await requete("GET", "/v1/artistes/personne", { cookie: null });
     expect(reponse.statusCode).toBe(404);

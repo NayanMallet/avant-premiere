@@ -12,6 +12,8 @@ import Pochette from "@/shared/ui/Pochette.vue";
 import { useGarderMesSons, useSondageDuVote } from "../api/requetes";
 import { etatDuSon, libelleVersion, phraseRattachee, progression } from "../retour";
 
+import LienArtiste from "./LienArtiste.vue";
+
 import type { Depart, PartageOuvert, SonPartage, SuiviPartage } from "../types";
 
 /**
@@ -117,7 +119,7 @@ const expiration = computed(() =>
         {{ salutation }}
       </h1>
       <p class="m-0 text-[15px] leading-[22px] text-foreground-2">
-        Tu reprends « {{ titre }} », partagé par {{ partage.artiste.nomScene }}.
+        Tu reprends « {{ titre }} », partagé par <LienArtiste :artiste="partage.artiste" />.
         {{
           suivi.inviteId === null
             ? "Tes écoutes sont gardées sur ton compte."

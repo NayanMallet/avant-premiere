@@ -33,27 +33,3 @@ export function useFormeOnde(
     },
   });
 }
-
-/**
- * Le JSON de forme d'onde par une URL signée déjà reçue (aperçu de la liste
- * des sons, ligne 30), rangé sous la version : l'URL change à chaque lecture
- * de la liste, pas le fichier.
- */
-export function useFormeOndeParUrl(
-  cle: MaybeRefOrGetter<string>,
-  url: MaybeRefOrGetter<string | null>,
-): UseQueryReturnType<FormeOndeJson | null, Error> {
-  return useQuery({
-    queryKey: computed(() => ["forme-onde", "url", toValue(cle)] as const),
-    enabled: computed(() => toValue(url) !== null),
-    staleTime: Number.POSITIVE_INFINITY,
-    retry: false,
-    queryFn: async (): Promise<FormeOndeJson | null> => {
-      const adresse = toValue(url);
-      if (adresse === null) return null;
-      const reponse = await fetch(adresse);
-      if (!reponse.ok) return null;
-      return (await reponse.json()) as FormeOndeJson;
-    },
-  });
-}

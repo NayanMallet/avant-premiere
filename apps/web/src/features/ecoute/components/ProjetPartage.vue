@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 
 import { formaterPosition } from "@/shared/lib/temps";
 import { annoncer } from "@/shared/ui/annonce";
+import Icone from "@/shared/ui/Icone.vue";
 import Pochette from "@/shared/ui/Pochette.vue";
 
+import BandeauIdentite from "./BandeauIdentite.vue";
 import LecteurEcoute from "./LecteurEcoute.vue";
+import LienArtiste from "./LienArtiste.vue";
 
 import type {
   CibleProjet,
@@ -72,9 +75,45 @@ function suivant(): void {
   }
 }
 
+function nombreCommentaires(nombre: number | null): string {
+  if (nombre === null) return "";
+  if (nombre === 0) return " · aucun commentaire";
+  return ` · ${String(nombre)} ${nombre > 1 ? "commentaires" : "commentaire"}`;
+}
+
 function meta(son: SonPartage): string {
   const versions = son.versions.length > 1 ? ` · ${String(son.versions.length)} versions` : "";
-  return `${formaterPosition(son.dureeMs)}${versions}`;
+  return `${formaterPosition(son.dureeMs)}${versions}${nombreCommentaires(son.commentaires)}`;
+}
+
+/** La carte du sondage (écran 5) : on vote sous le lecteur, une fois un son lancé. */
+// `?? null` : un ancien cache sans le champ (avant l'écart M7f) ne casse pas l'écran.
+const sondage = computed(() => props.partage.sondage ?? null);
+const suivi = computed(() => props.partage.suivi ?? null);
+const etatSondage = computed(() => {
+  const resume = sondage.value;
+  if (resume === null) return "";
+  if (resume.statut === "clos") return "Sondage · clos";
+  if (resume.clotureLe === null) return "Sondage · ouvert";
+  const date = new Date(resume.clotureLe).toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "short",
+  });
+  return `Sondage · ouvert jusqu’au ${date}`;
+});
+
+async function allerAuSondage(): Promise<void> {
+  if (courant.value === undefined) ecouter(0);
+  await nextTick();
+  // Le sondage s'affiche sous le lecteur, une fois l'identité de l'invité prête.
+  for (let essai = 0; essai < 20; essai += 1) {
+    const cible = document.getElementById("titre-sondage");
+    if (cible !== null) {
+      cible.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    await new Promise((resoudre) => setTimeout(resoudre, 100));
+  }
 }
 
 const expiration = computed(() =>
@@ -88,7 +127,14 @@ const expiration = computed(() =>
 </script>
 
 <template>
-  <div class="flex flex-col gap-6">
+  <!-- Place pour le mini-lecteur flottant, qui ne doit masquer ni la liste ni le pied de page. -->
+  <div class="flex flex-col gap-6" :class="sonCourant === undefined ? '' : 'pb-20'">
+    <BandeauIdentite
+      v-if="suivi !== null && suivi.anonyme !== null"
+      :jeton="jeton"
+      :suivi="suivi"
+      :anonymat-autorise="partage.anonymatAutorise"
+    />
     <header class="flex items-end gap-4">
       <Pochette
         :graine="projet.id"
@@ -103,7 +149,7 @@ const expiration = computed(() =>
           {{ projet.titre }}
         </h1>
         <p class="m-0 text-sm text-muted-foreground">
-          {{ partage.artiste.nomScene }} · {{ projet.sons.length }}
+          <LienArtiste :artiste="partage.artiste" /> · {{ projet.sons.length }}
           {{ projet.sons.length > 1 ? "inédits" : "inédit" }} · {{ minutes }} min
         </p>
       </div>
@@ -131,6 +177,7 @@ const expiration = computed(() =>
       :reprise="reprise"
       niveau-titre="h2"
       demarrer
+      mini-lecteur
       :pied-de-page="false"
       @indisponible="emit('indisponible', $event)"
       @termine="suivant"
@@ -174,6 +221,27 @@ const expiration = computed(() =>
         </li>
       </ol>
     </section>
+
+    <button
+      v-if="sondage !== null"
+      type="button"
+      class="flex items-center gap-3.5 rounded-[18px] border border-border bg-card p-4 text-left hover:bg-muted"
+      @click="allerAuSondage()"
+    >
+      <span
+        class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary-text"
+        aria-hidden="true"
+      >
+        <Icone nom="sondages" />
+      </span>
+      <span class="flex min-w-0 flex-auto flex-col gap-0.5">
+        <span class="text-xs font-extrabold tracking-[0.07em] text-primary-text uppercase">
+          {{ etatSondage }}
+        </span>
+        <span class="text-[15px] leading-5 font-bold">{{ sondage.question }}</span>
+      </span>
+      <Icone nom="suivant" class="shrink-0 text-muted-foreground" />
+    </button>
 
     <footer class="text-center text-xs text-muted-foreground">
       Lien de partage de {{ partage.artiste.nomScene }} · {{ expiration }} · sans compte

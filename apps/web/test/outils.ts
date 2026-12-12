@@ -9,7 +9,7 @@ import { creerClientApi, fournirClientApi } from "@/shared/api/client";
 
 import type { components } from "@avant-premiere/contract";
 import type { RenderResult } from "@testing-library/vue";
-import type { Router } from "vue-router";
+import type { RouteLocationRaw, Router } from "vue-router";
 
 type Compte = components["schemas"]["Compte"];
 
@@ -75,7 +75,10 @@ export interface Application extends RenderResult {
 }
 
 /** Monte l'application entière (routeur, gardes, état serveur) sur un chemin de départ. */
-export async function monterApplication(chemin: string, api: ApiSimulee): Promise<Application> {
+export async function monterApplication(
+  chemin: RouteLocationRaw,
+  api: ApiSimulee,
+): Promise<Application> {
   const client = creerClientApi({ baseUrl: "http://localhost/v1", fetch: fetchSimule(api) });
   const cache = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const routeur = creerRouteur(client, cache, createMemoryHistory());
