@@ -12,6 +12,10 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm fetch
 COPY . .
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --offline --frozen-lockfile --ignore-scripts --filter "@avant-premiere/web..."
+# Satoshi et Clash Display, servies par l'image (ADR 0033) : sans elles, le build
+# échoue (POLICES_OBLIGATOIRES=0 pour construire quand même, en police système).
+ARG POLICES_OBLIGATOIRES=1
+RUN POLICES_OBLIGATOIRES=$POLICES_OBLIGATOIRES sh apps/web/scripts/polices.sh
 # Le typage est vérifié en CI (vue-tsc) ; ici, seulement le bundle.
 RUN pnpm --filter @avant-premiere/web exec vite build
 
