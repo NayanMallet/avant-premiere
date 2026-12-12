@@ -21,6 +21,7 @@ sons-id-statistiques:
       - R11
       - R21
     parameters:
+      - $ref: ../components/parameters.yaml#/IfNoneMatch
       - name: version_id
         in: query
         required: false
@@ -93,6 +94,8 @@ sons-id-statistiques:
                 finMs: 87000
                 lectures: 31
               assezDeDonnees: true
+      "304":
+        $ref: ../components/responses/cache.yaml#/NonModifie
       "403":
         $ref: ../components/responses/problemes.yaml#/AccesRefuse
       "404":
@@ -129,6 +132,7 @@ sons-id-comparaison:
       - R11
       - R21
     parameters:
+      - $ref: ../components/parameters.yaml#/IfNoneMatch
       - name: versions
         in: query
         required: false
@@ -177,6 +181,8 @@ sons-id-comparaison:
                   votes: 5
                   tauxEcouteComplete: 0.79
                   reecoutes: 21
+      "304":
+        $ref: ../components/responses/cache.yaml#/NonModifie
       "404":
         $ref: ../components/responses/problemes.yaml#/RessourceIntrouvable
       "406":

@@ -5,7 +5,7 @@ test automatisé qui la vérifie à chaque intégration. Une ligne sans test
 automatisé est rejouée à la main avant chaque livraison. Les numéros de ligne
 renvoient à la table du contrat v1.1 ; R*n* aux règles métier.
 
-Types : **F** fonctionnel · **S** sécurité · **A** accessibilité · **I** intégration technique.
+Types : **F** fonctionnel · **S** sécurité · **A** accessibilité · **I** intégration technique · **P** performance.
 
 Fichiers de test : `api/…` = `apps/api/test/`, `core/…` = `packages/core/src/`,
 `infra/…` = `packages/infra/test/integration/`, `web/…` = `apps/web/test/`,
@@ -171,6 +171,15 @@ Fichiers de test : `api/…` = `apps/api/test/`, `core/…` = `packages/core/src
 | RS-05 | S    | Opérations V2 (abonnements, notifications, téléchargement…)          | 404                                                                         | `api/http.test.ts`                                                    |
 | RS-06 | S    | Analyses de la CI : secrets, dépendances de production, images       | 0 secret, 0 vulnérabilité de production, 0 HIGH ou CRITICAL corrigible      | Workflow Sécurité, job `images`                                       |
 
+## Charge et performance (M9)
+
+| #      | Type | Scénario                                                       | Résultat attendu                                                     | Couvert par                                  |
+| ------ | ---- | -------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| RPF-01 | P    | 500 auditeurs, un segment toutes les 10 s, palier de 3 minutes | Segment p95 < 200 ms, ouverture p95 < 300 ms, moins de 1 % d'erreurs | `pnpm charge` (`tests/charge`)               |
+| RPF-02 | P    | 200 auditeurs, un segment toutes les 2 s, à chaque PR          | Mêmes seuils                                                         | Job CI `charge`                              |
+| RPF-03 | P    | Statistiques relues avec l'ETag de la réponse précédente       | 304 sans corps, même ETag ; 200 si l'ETag est périmé                 | `api/projets.test.ts`                        |
+| RPF-04 | P    | Bibliothèque et suivi d'un proche avec des milliers d'écoutes  | Parcours d'index, pas de lecture séquentielle (EXPLAIN)              | Migration 0012, `docs/performance/README.md` |
+
 ## Rejouer la recette
 
 ```sh
@@ -178,6 +187,7 @@ pnpm test                                               # unitaires et API
 pnpm --filter @avant-premiere/infra test:integration    # PostgreSQL, RustFS, ffmpeg réels
 pnpm --filter @avant-premiere/e2e e2e                   # parcours et accessibilité
 pnpm fuzz        # fuzzing du contrat (API lancée avec API_LIMITES_DEBIT=fuzzing)
+pnpm charge      # charge k6 (même API, worker lancé ; k6 installé à part)
 ```
 
 Le résultat de chaque exécution est visible dans la CI de la PR du jalon ; un

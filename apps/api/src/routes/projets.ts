@@ -103,7 +103,7 @@ function routesSuiviProjets(
       id,
       critere ?? "global",
     );
-    return statistiquesEnCache(reponse, presenterClassement(classement));
+    return statistiquesEnCache(requete, reponse, presenterClassement(classement));
   });
 
   routeDuContrat(application, contexte, "lireStatistiquesProjet", async (requete, reponse) => {
@@ -114,7 +114,7 @@ function routesSuiviProjets(
       id,
       periodeDe(parametres),
     );
-    return statistiquesEnCache(reponse, presenterStatistiquesProjet(stats));
+    return statistiquesEnCache(requete, reponse, presenterStatistiquesProjet(stats));
   });
 
   routeDuContrat(application, contexte, "validerTracklist", async (requete, reponse) => {

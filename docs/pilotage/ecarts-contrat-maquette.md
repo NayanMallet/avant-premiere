@@ -142,6 +142,7 @@ test de conformité.
 | M7f | Écran 5 : nombre de commentaires par son et carte du sondage joint ; la ligne 57 ne les donne pas.                                                   | `SonPartage.commentaires` et `CibleSon.commentaires` (null si le lien ferme les commentaires), `PartageOuvert.sondage` (résumé du sondage joint ou null), obligatoires (table v1.2).                      |
 | M7g | Écran 11 : vue « invitée » ; Nayan veut aussi écouter les sons publics depuis la page de l'artiste, où l'on arrive par son nom dans un partage.      | `Artiste.partageAvecToi` (ligne 23 avec `?jeton=`, facultatif, null sans dire pourquoi, `private, no-store`) et `SonPublic.ecouteUrl` (ligne 24, URL signée, écoute non comptée) ; M6i résolu (ADR 0028). |
 | M7h | Fuzzing (M7) : les lignes 23 (`?jeton=`) et 60 (`?statut=`) valident leurs paramètres de requête, mais leur réponse 422 manquait au contrat.         | `422 filtre-invalide` ajouté aux lignes 23 et 60 (table v1.2, journal des versions).                                                                                                                      |
+| M9a | Charge (M9) : les statistiques portaient un ETag (lignes 51, 52, 75, 76) sans dire ce qu'en fait une requête conditionnelle.                         | `If-None-Match` accepté, `304` sans corps quand l'ETag correspond (table v1.2, ADR 0031).                                                                                                                 |
 
 ## 10. Cohérences vérifiées (pas d'écart)
 

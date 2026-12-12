@@ -27,7 +27,12 @@ type Methode = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 function requete(
   method: Methode,
   url: string,
-  options: { payload?: object | Buffer; type?: string; session?: string } = {},
+  options: {
+    payload?: object | Buffer;
+    type?: string;
+    session?: string;
+    entetes?: Record<string, string>;
+  } = {},
 ) {
   return api.application.inject({
     method,
@@ -35,6 +40,7 @@ function requete(
     headers: {
       origin: ORIGINE_WEB,
       ...(options.type === undefined ? {} : { "content-type": options.type }),
+      ...options.entetes,
     },
     cookies: options.session === "" ? {} : { session: options.session ?? session },
     ...(options.payload === undefined ? {} : { payload: options.payload }),
@@ -212,7 +218,7 @@ describe("sons du projet et tracklist (lignes 35, 49, 50, 53, 54)", () => {
 });
 
 describe("statistiques (lignes 51, 52, 75, 76)", () => {
-  it("classement et chiffres du projet, avec cache privé d'une minute et ETag", async () => {
+  it("classement et chiffres du projet, avec cache privé d'une minute, ETag et 304 (M9a)", async () => {
     const id = await creerProjet();
     await remplacer(id, [
       { sonId: minuit.id, decision: "retenu" },
@@ -229,6 +235,23 @@ describe("statistiques (lignes 51, 52, 75, 76)", () => {
     });
     expect(classement.headers["cache-control"]).toBe("private, max-age=60");
     expect(classement.headers.etag).toMatch(/^"[\w-]{27}"$/u);
+    const etag = String(classement.headers.etag);
+    const inchange = attendu(
+      "lireClassement",
+      304,
+      await requete("GET", `/v1/projets/${id}/classement?critere=votes`, {
+        entetes: { "if-none-match": etag },
+      }),
+    );
+    expect(inchange.body).toBe("");
+    expect(inchange.headers.etag).toBe(etag);
+    attendu(
+      "lireClassement",
+      200,
+      await requete("GET", `/v1/projets/${id}/classement?critere=votes`, {
+        entetes: { "if-none-match": '"perime"' },
+      }),
+    );
     attendu(
       "lireClassement",
       422,

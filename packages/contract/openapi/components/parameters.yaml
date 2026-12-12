@@ -32,6 +32,15 @@ LimiteCommentaires:
     minimum: 1
     maximum: 100
     default: 50
+IfNoneMatch:
+  name: If-None-Match
+  in: header
+  required: false
+  description: ETag d'une réponse précédente ; s'il correspond encore, la réponse est 304 sans corps (écart M9a).
+  schema:
+    type: string
+    maxLength: 100
+    pattern: ^[^\x00-\x1F\x7F]*$
 IdSonChemin:
   name: id
   in: path
